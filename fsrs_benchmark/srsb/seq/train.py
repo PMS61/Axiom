@@ -46,7 +46,9 @@ def _pad_batch(users: list[dict], max_events: int | None, device) -> dict:
     deck = np.zeros((B, T), np.int64)
     y = np.zeros((B, T), np.float32)
     loss = np.zeros((B, T), bool)
+    nonfirst = np.zeros((B, T), bool)
     active = np.zeros((B, T), bool)
+    first_col = E.PRE_COLS.index("is_first")
     for b, (u, n) in enumerate(zip(users, cut)):
         pre[b, :n] = u["pre"][:n]
         post[b, :n] = u["post"][:n]
@@ -55,6 +57,7 @@ def _pad_batch(users: list[dict], max_events: int | None, device) -> dict:
         deck[b, :n] = u["deck"][:n]
         y[b, :n] = u["y"][:n]
         loss[b, :n] = u["loss"][:n]
+        nonfirst[b, :n] = u["pre"][:n, first_col] < 0.5
         active[b, :n] = True
     sizes = dict(
         n_cards=max(1, max(int(u["card"][:n].max()) + 1 if n else 1 for u, n in zip(users, cut))),
@@ -63,15 +66,23 @@ def _pad_batch(users: list[dict], max_events: int | None, device) -> dict:
     )
     to = lambda a: torch.as_tensor(a, device=device)
     return dict(pre=to(pre), post=to(post), card=to(card), note=to(note), deck=to(deck), y=to(y),
-                loss=to(loss), active=to(active), lengths=cut, T=T, B=B, **sizes)
+                loss=to(loss), nonfirst=to(nonfirst), active=to(active), lengths=cut, T=T, B=B, **sizes)
 
 
-def run_chunk(model, state: dict, batch: dict, t0: int, t1: int):
-    """Run reviews t0..t1-1 of a padded batch. Returns (logits [B, t1-t0], state after t1-1)."""
+def run_chunk(model, state: dict, batch: dict, t0: int, t1: int, return_aux: bool = False):
+    """Run reviews t0..t1-1 of a padded batch. Returns (logits [B, t1-t0], state after t1-1).
+
+    With return_aux=True also returns aux [B, t1-t0]: the model's optional auxiliary loss per row
+    (model.aux_loss(state, pre_t, post_t, card_t, note_t, deck_t), computed before the update, so it
+    may use the current answer as a target but not as an input). Models without aux_loss get zeros.
+    """
     B = batch["B"]
+    device = batch["pre"].device
     if t1 <= t0:
-        return torch.zeros(B, 0, device=batch["pre"].device), state
-    logits = []
+        empty = torch.zeros(B, 0, device=device)
+        return (empty, state, empty) if return_aux else (empty, state)
+    aux_fn = getattr(model, "aux_loss", None) if return_aux else None
+    logits, aux = [], []
     for t in range(t0, t1):
         pre_t = batch["pre"][:, t]
         post_t = batch["post"][:, t]
@@ -79,7 +90,12 @@ def run_chunk(model, state: dict, batch: dict, t0: int, t1: int):
         note_t = batch["note"][:, t]
         deck_t = batch["deck"][:, t]
         logits.append(model.step(state, pre_t, card_t, note_t, deck_t))
+        if return_aux:
+            aux.append(aux_fn(state, pre_t, post_t, card_t, note_t, deck_t) if aux_fn is not None
+                       else torch.zeros(B, device=device))
         state = model.update(state, pre_t, post_t, card_t, note_t, deck_t, batch["active"][:, t])
+    if return_aux:
+        return torch.stack(logits, dim=1), state, torch.stack(aux, dim=1)
     return torch.stack(logits, dim=1), state
 
 
@@ -103,8 +119,13 @@ def _batches(users: list[dict], batch_users: int, max_events: int, rng) -> list[
 
 
 def train(model, users: list[dict], epochs: int, lr: float, batch_users: int = 32, chunk: int = 2048,
-          max_events: int = 32768, seed: int = 0, device="cpu", log=print) -> list[float]:
-    """Train with AdamW (gradient clip 1.0). Returns the mean loss-row BCE of each epoch (weighted by rows)."""
+          max_events: int = 32768, seed: int = 0, device="cpu", log=print,
+          train_all_rows: bool = False) -> list[float]:
+    """Train with AdamW (gradient clip 1.0). Returns the mean loss-row BCE of each epoch (weighted by rows).
+
+    The loss uses the loss rows (scored and not first). With train_all_rows=True it uses every non-first
+    row, including unscored ones. The model's optional aux_loss (see run_chunk) is added to the loss on the
+    same rows; the returned and logged numbers are the BCE part only."""
     if not users:
         raise ValueError("no users to train on")
     torch.manual_seed(seed)
@@ -120,14 +141,16 @@ def train(model, users: list[dict], epochs: int, lr: float, batch_users: int = 3
             state = _init_state(model, batch, device)
             for t0 in range(0, batch["T"], chunk):
                 t1 = min(batch["T"], t0 + chunk)
-                logits, state = run_chunk(model, state, batch, t0, t1)
-                m = batch["loss"][:, t0:t1]
+                logits, state, aux = run_chunk(model, state, batch, t0, t1, return_aux=True)
+                key = "nonfirst" if train_all_rows else "loss"
+                m = batch[key][:, t0:t1]
                 cnt = int(m.sum())
                 if cnt > 0:
                     y = batch["y"][:, t0:t1][m]
                     l_sum = F.binary_cross_entropy_with_logits(logits[m], y, reduction="sum")
+                    total = l_sum + aux[m].sum()
                     opt.zero_grad()
-                    (l_sum / cnt).backward()
+                    (total / cnt).backward()
                     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                     opt.step()
                     tot += float(l_sum.detach())
