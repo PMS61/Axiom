@@ -134,7 +134,7 @@ def average_logits(p_a: np.ndarray, p_b: np.ndarray) -> np.ndarray:
 def _parse(argv):
     ap = argparse.ArgumentParser(description="Train and score the cheap sequence models (A, B or avg).")
     ap.add_argument("--model", choices=["a", "b", "avg"], required=True)
-    ap.add_argument("--size", choices=["S", "M", "L"], default="S")
+    ap.add_argument("--size", choices=["S", "M", "L"], default=None, help="default S; with --load it must match")
     ap.add_argument("--train_users", default="2301-2302", help="ids, a range like 2301-5300, or a file")
     ap.add_argument("--eval_users", default="8002", help="ids, a range like 8001-8100, or a file")
     ap.add_argument("--data", default=str(E.REPO / "data" / "anki10k"))
@@ -171,8 +171,19 @@ def main(argv=None) -> int:
         raise ValueError("grade_head, deck_slot and time_cycles are model A switches; model B has none")
     train_ids = parse_ids(args.train_users) if args.model != "avg" and args.load is None else []
     eval_ids = parse_ids(args.eval_users)
-    for u in train_ids + eval_ids:
-        E.check_user(u, args.final)                       # refuses before any download or data read
+    overlap = sorted(set(train_ids) & set(eval_ids))
+    if overlap:
+        raise ValueError(f"train and eval user sets overlap: {overlap[:10]}")
+    # Training never uses the final range: those ids are dropped (and listed in run_info.json). Everything else in
+    # the training list is checked without --final. Only the eval ids may use --final. Refused before any download.
+    train_excluded = [u for u in train_ids if E.FINAL_LO <= u <= E.FINAL_HI]
+    train_ids = [u for u in train_ids if u not in train_excluded]
+    for u in train_ids:
+        E.check_user(u, final=False)
+    for u in eval_ids:
+        E.check_user(u, args.final)
+    if train_excluded:
+        print(f"training skips the final range (9000-9999): {train_excluded[:10]}", flush=True)
 
     data_dir = Path(args.data)
     cache = Path(args.cache_dir) if args.cache_dir else data_dir / "seq_cache"
@@ -191,26 +202,37 @@ def main(argv=None) -> int:
                          "fetch them with --download")
 
     switches = {k: bool(getattr(args, k)) for k in SWITCHES_A}
-    info = {"args": vars(args), "started": time.strftime("%Y-%m-%d %H:%M:%S"), "device": args.device}
+    size = args.size or "S"
+    info = {"args": vars(args), "started": time.strftime("%Y-%m-%d %H:%M:%S"), "device": args.device,
+            "train_users_excluded_final_range": train_excluded}
     model = None
-    kind_meta = {"kind": args.model, "size": args.size, "switches": switches}
+    kind_meta = {"kind": args.model, "size": size, "switches": switches}
 
     if args.model != "avg":
         if args.load is not None:
             model, meta = load_model(args.load)
+            mismatch = []
+            if args.model != meta["kind"]:
+                mismatch.append(f"--model {args.model} but the file is {meta['kind']}")
+            if args.size is not None and args.size != meta["size"]:
+                mismatch.append(f"--size {args.size} but the file is {meta['size']}")
+            file_sw = meta.get("switches", {})
+            for k in SWITCHES_A:
+                if switches[k] != bool(file_sw.get(k, False)):
+                    mismatch.append(f"--{k} is {switches[k]} but the file has {bool(file_sw.get(k, False))}")
+            if mismatch:
+                raise SystemExit("--load: the flags disagree with the model file: " + "; ".join(mismatch))
             kind_meta = {k: meta[k] for k in ("kind", "size", "switches")}
             info["loaded_from"] = str(args.load)
         else:
-            model = build_model(args.model, args.size, switches)
+            model = build_model(args.model, size, switches)
             train_evs, skipped_train = [], []
             for u in train_ids:
-                ev = E.user_events(u, data_dir, cache, final=args.final)
+                ev = E.user_events(u, data_dir, cache, final=False)
                 if ev["loss"].any():
                     train_evs.append(ev)
                 else:
                     skipped_train.append(int(u))
-            if not train_evs:
-                raise SystemExit("no training user has loss rows")
             torch.manual_seed(args.seed)
             epoch_losses = T.train(model, train_evs, epochs=args.epochs, lr=args.lr,
                                    batch_users=args.batch_users, chunk=args.chunk, max_events=args.max_events,

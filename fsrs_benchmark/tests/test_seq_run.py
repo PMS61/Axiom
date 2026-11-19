@@ -119,3 +119,22 @@ def test_avg_equals_manual_logit_average(cache, tmp_path):
     expected = 1.0 / (1.0 + np.exp(-z))
     assert np.allclose(saved, expected, rtol=0, atol=1e-9)
     assert json.loads(out.read_text().splitlines()[0])["size"] == n
+
+
+def test_train_and_eval_overlap_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="overlap"):
+        RUN.main(["--model", "a", "--train_users", "2301-2302", "--eval_users", "2302",
+                  "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])
+
+
+def test_load_refuses_flags_that_disagree_with_the_file(monkeypatch, tmp_path):
+    model = RUN.build_model("a", "S", {})
+    path = tmp_path / "m.pt"
+    RUN.save_model(model, path, {"kind": "a", "size": "S", "switches": {}})
+    monkeypatch.setattr(RUN, "missing_users", lambda ids, d: [])
+    with pytest.raises(SystemExit, match="--size M but the file is S"):
+        RUN.main(["--model", "a", "--size", "M", "--load", str(path), "--eval_users", "8002",
+                  "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])
+    with pytest.raises(SystemExit, match="--grade_head is True but the file has False"):
+        RUN.main(["--model", "a", "--grade_head", "--load", str(path), "--eval_users", "8002",
+                  "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])

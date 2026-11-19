@@ -78,9 +78,9 @@ class LiveFeatures:
         return out
 
 
-def time_per_review(model, rows: list[tuple], max_card_reviews: int, n_cards: int, n_warm: int = 200) -> float:
-    """Median milliseconds per kept review of the live loop (features + step + update), one thread, batch 1.
-    The first n_warm reviews are not counted (when there are more than n_warm + 1)."""
+def time_per_review_stats(model, rows: list[tuple], max_card_reviews: int, n_cards: int, n_warm: int = 200) -> dict:
+    """Milliseconds per kept review of the live loop (features + step + update), one thread, batch 1:
+    {"median_ms", "p90_ms", "n"}. The first n_warm reviews are not counted (when there are more than n_warm + 1)."""
     model.eval()
     lf = LiveFeatures(max_card_reviews)
     state = model.init_state(1, max(1, n_cards), 1, 1, "cpu")
@@ -105,8 +105,14 @@ def time_per_review(model, rows: list[tuple], max_card_reviews: int, n_cards: in
         torch.set_num_threads(threads)
     if not times:
         raise ValueError("no reviews survive the stream filter; nothing to time")
-    counted = times[n_warm:] if len(times) > n_warm + 1 else times
-    return float(np.median(counted)) / 1e6
+    counted = np.asarray(times[n_warm:] if len(times) > n_warm + 1 else times, dtype=np.float64) / 1e6
+    return {"median_ms": float(np.median(counted)), "p90_ms": float(np.percentile(counted, 90)),
+            "n": int(counted.size)}
+
+
+def time_per_review(model, rows: list[tuple], max_card_reviews: int, n_cards: int, n_warm: int = 200) -> float:
+    """Median milliseconds per kept review (see time_per_review_stats)."""
+    return time_per_review_stats(model, rows, max_card_reviews, n_cards, n_warm)["median_ms"]
 
 
 def main(argv=None) -> int:
@@ -135,11 +141,14 @@ def main(argv=None) -> int:
         if args.max_rows is not None:
             raw = raw.iloc[: args.max_rows]
         rows = rows_from_raw(raw)
-        ms = time_per_review(model, rows, cfg.max_seq_len * 2, raw["card_id"].nunique(), args.n_warm)
-        per_user[u] = ms
-        print(f"user {u}: {len(rows)} raw rows, median {ms:.4f} ms/review", flush=True)
-    overall = float(np.median(list(per_user.values())))
-    print(f"median over users: {overall:.4f} ms/review (1 thread, batch 1, live features included)")
+        st = time_per_review_stats(model, rows, cfg.max_seq_len * 2, raw["card_id"].nunique(), args.n_warm)
+        per_user[u] = st
+        print(f"user {u}: {len(rows)} raw rows, {st['n']} timed reviews, median {st['median_ms']:.4f} ms/review, "
+              f"p90 {st['p90_ms']:.4f} ms/review", flush=True)
+    med = float(np.median([st["median_ms"] for st in per_user.values()]))
+    p90 = float(np.median([st["p90_ms"] for st in per_user.values()]))
+    print(f"over users (median of per-user values): median {med:.4f} ms/review, p90 {p90:.4f} ms/review "
+          "(1 thread, batch 1, live features included)")
     return 0
 
 
