@@ -174,16 +174,16 @@ def main(argv=None) -> int:
     overlap = sorted(set(train_ids) & set(eval_ids))
     if overlap:
         raise ValueError(f"train and eval user sets overlap: {overlap[:10]}")
-    # Training never uses the final range: those ids are dropped (and listed in run_info.json). Everything else in
-    # the training list is checked without --final. Only the eval ids may use --final. Refused before any download.
-    train_excluded = [u for u in train_ids if E.FINAL_LO <= u <= E.FINAL_HI]
-    train_ids = [u for u in train_ids if u not in train_excluded]
+    # Training never uses the final range (9000-9999): a training list that names any of them is refused outright,
+    # before any download or training. Everything else in the training list is checked without --final. Only the
+    # eval ids may use --final.
+    final_in_train = [u for u in train_ids if E.FINAL_LO <= u <= E.FINAL_HI]
+    if final_in_train:
+        raise ValueError(f"training ids in the final range (9000-9999) are refused: {final_in_train[:10]}")
     for u in train_ids:
         E.check_user(u, final=False)
     for u in eval_ids:
         E.check_user(u, args.final)
-    if train_excluded:
-        print(f"training skips the final range (9000-9999): {train_excluded[:10]}", flush=True)
 
     data_dir = Path(args.data)
     cache = Path(args.cache_dir) if args.cache_dir else data_dir / "seq_cache"
@@ -203,8 +203,7 @@ def main(argv=None) -> int:
 
     switches = {k: bool(getattr(args, k)) for k in SWITCHES_A}
     size = args.size or "S"
-    info = {"args": vars(args), "started": time.strftime("%Y-%m-%d %H:%M:%S"), "device": args.device,
-            "train_users_excluded_final_range": train_excluded}
+    info = {"args": vars(args), "started": time.strftime("%Y-%m-%d %H:%M:%S"), "device": args.device}
     model = None
     kind_meta = {"kind": args.model, "size": size, "switches": switches}
 
@@ -233,6 +232,8 @@ def main(argv=None) -> int:
                     train_evs.append(ev)
                 else:
                     skipped_train.append(int(u))
+            if not train_evs:
+                raise SystemExit("no training user has loss rows")
             torch.manual_seed(args.seed)
             epoch_losses = T.train(model, train_evs, epochs=args.epochs, lr=args.lr,
                                    batch_users=args.batch_users, chunk=args.chunk, max_events=args.max_events,
