@@ -193,6 +193,16 @@ def _write_cache_atomic(path: Path, arrays: dict) -> None:
         raise
 
 
+def has_cache(uid: int, data_dir, cache_dir, final: bool = False) -> bool:
+    """True when <cache_dir>/u<uid>.npz exists with meta matching this cfg and data dir (user_events would hit
+    it without reading raw data). Runs the user guard first; a refused user raises ValueError."""
+    check_user(uid, final)
+    if cache_dir is None:
+        return False
+    cfg, _ = _ctx(Path(data_dir))
+    return _read_cache(Path(cache_dir) / f"u{int(uid)}.npz", _cache_meta(cfg, Path(data_dir))) is not None
+
+
 def user_events(uid: int, data_dir, cache_dir=None, final: bool = False) -> dict:
     """Event arrays for one local user (see events_from_raw). With cache_dir, reads or writes
     <cache_dir>/u<uid>.npz, reused only when its meta matches this cfg and data dir. The guard runs first,

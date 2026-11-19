@@ -190,12 +190,15 @@ def main(argv=None) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    if args.download:
-        want = sorted(set(train_ids) | set(eval_ids))
+    # Users with a valid event cache need no raw data (see build_cache.py); only the others are downloaded/checked.
+    need = [u for u in sorted(set(train_ids) | set(eval_ids)) if not E.has_cache(u, data_dir, cache, final=args.final)]
+    print(f"{len(set(train_ids) | set(eval_ids)) - len(need)} users read from the event cache, {len(need)} need raw data",
+          flush=True)
+    if args.download and need:
+        want = need
         _, missing_rev = D.download_revlogs(want, str(data_dir))
         side = D.download_side_tables(want, str(data_dir))
         print(f"download: revlogs missing {missing_rev}; side-table files missing {len(side['missing'])}", flush=True)
-    need = sorted(set(train_ids) | set(eval_ids))
     missing = missing_users(need, data_dir)
     if missing:
         raise SystemExit(f"revlogs missing for {len(missing)} users, first 10: {missing[:10]}; "
