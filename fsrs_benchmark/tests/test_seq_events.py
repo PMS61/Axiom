@@ -170,3 +170,17 @@ def test_user_without_scored_rows():
     raw2 = _synthetic_raw([(1, 0, 3, 0, 4000, -1, -1), (2, 0, 2, 0, 4000, -1, -1)])
     ev2 = E.events_from_raw(raw2, None, SYN_CFG)
     assert ev2["scored"].sum() == 0 and np.isfinite(ev2["pre"]).all()
+
+
+def test_missing_or_empty_side_tables_read_as_none(tmp_path):
+    """Regression (Kaggle run 2026-11-19): users without a cards file on the Hub left an empty user_id=N
+    directory; reading it gave a table with no columns and events_from_raw raised KeyError 'card_id'."""
+    from fsrs_benchmark.srsb.seq.events import _read_opt
+    d = tmp_path / "cards" / "user_id=5"
+    d.mkdir(parents=True)
+    assert _read_opt(d, "card_id") is None                       # empty directory
+    assert _read_opt(tmp_path / "nope", "card_id") is None        # missing
+    pd.DataFrame({"x": [1]}).to_parquet(d / "data.parquet")
+    assert _read_opt(d, "card_id") is None                       # no key column
+    pd.DataFrame({"card_id": [1], "deck_id": [2], "note_id": [3]}).to_parquet(d / "data.parquet")
+    assert _read_opt(d, "card_id") is not None

@@ -33,7 +33,20 @@ import numpy as np
 import pandas as pd
 
 from fsrs_benchmark.srsb import run_gbdt as R
-from fsrs_benchmark.srsb.tam import _int_ids, _map_attr, _read_opt
+from fsrs_benchmark.srsb.tam import _int_ids, _map_attr
+
+
+def _read_opt(path: Path, key: str) -> pd.DataFrame | None:
+    """One user's side table (cards or decks), or None when it is missing, empty, or lacks its key column.
+    Some users have no cards file on the Hub; the download then leaves an empty user_id=N directory, which
+    pd.read_parquet reads as a table with no columns. `path` is the user's directory or the parquet file."""
+    p = Path(path)
+    if p.is_dir():
+        p = p / "data.parquet"
+    if not p.is_file():
+        return None
+    df = pd.read_parquet(p)
+    return df if len(df) and key in df.columns else None
 
 REPO = Path(__file__).resolve().parents[3]
 PREREG = "paper/docs/PREREG-SEQ.md"
@@ -195,8 +208,8 @@ def user_events(uid: int, data_dir, cache_dir=None, final: bool = False) -> dict
             return hit
     ds = loader.load_user_data(uid)
     raw = pd.read_parquet(data_dir / "revlogs" / f"user_id={uid}")
-    cards = _read_opt(data_dir / "cards" / f"user_id={uid}")
-    decks = _read_opt(data_dir / "decks" / f"user_id={uid}")
+    cards = _read_opt(data_dir / "cards" / f"user_id={uid}", "card_id")
+    decks = _read_opt(data_dir / "decks" / f"user_id={uid}", "deck_id")
     ev = events_from_raw(raw, ds, cfg, cards, decks)
     if path is not None:
         _write_cache_atomic(path, {**ev, META_KEY: np.array(json.dumps(meta))})
