@@ -210,7 +210,6 @@ def test_p_is_clipped_to_open_interval():
     assert hi.dtype == np.float64
 
 
-@pytest.mark.xfail(strict=True, reason="a NaN logit passes through predict_user and reaches the metrics silently")
 def test_nan_logit_is_refused():
     u = synth_user(np.random.default_rng(11), 5)
     with pytest.raises(ValueError):

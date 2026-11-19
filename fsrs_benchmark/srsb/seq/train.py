@@ -17,6 +17,8 @@ R.user_metrics, and lists users that have no test rows as skipped.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -153,6 +155,8 @@ def predict_users(model, evs: list[dict], device="cpu", chunk: int = 4096) -> li
         out.append(torch.sigmoid(logits).double().cpu().numpy())
     p = np.concatenate(out, axis=1) if out else np.zeros((len(evs), 0))
     model.train(was_training)
+    if not np.isfinite(p).all():
+        raise ValueError("model produced non-finite predictions (NaN or inf logit)")
     return [np.clip(p[b, :n], P_CLIP, 1 - P_CLIP) for b, n in enumerate(batch["lengths"])]
 
 
@@ -166,21 +170,30 @@ def score_users(model, uids, data_dir, cache_dir, out, device="cpu", final: bool
     Users with no test rows are not written and are returned in `skipped`."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    # Write to a temp file in the same directory and rename only when every user is done, so a refused or
+    # failing user never leaves a partial result file behind.
+    fd, tmp = tempfile.mkstemp(dir=out.parent, prefix=out.name + ".", suffix=".tmp")
     written, skipped = [], []
-    with out.open("w", encoding="utf-8") as f:
-        for uid in uids:
-            ev = E.user_events(uid, data_dir, cache_dir, final=final)
-            m = ev["test"]
-            if not m.any():
-                skipped.append(int(uid))
-                continue
-            p = predict_user(model, ev, device)[m]
-            y = ev["y"][m].astype(np.int64)
-            meta = pd.DataFrame({"y": y.astype(np.float64), "elapsed_days": ev["meta_gap"][m],
-                                 "i": ev["meta_i"][m], "rmse_bins_lapse": ev["meta_rmse"][m]})
-            metrics = R.user_metrics(y, p, meta)
-            f.write(json.dumps({"user": int(uid), "size": int(m.sum()), "metrics": metrics}) + "\n")
-            written.append(int(uid))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            for uid in uids:
+                ev = E.user_events(uid, data_dir, cache_dir, final=final)
+                m = ev["test"]
+                if not m.any():
+                    skipped.append(int(uid))
+                    continue
+                p = predict_user(model, ev, device)[m]
+                y = ev["y"][m].astype(np.int64)
+                meta = pd.DataFrame({"y": y.astype(np.float64), "elapsed_days": ev["meta_gap"][m],
+                                     "i": ev["meta_i"][m], "rmse_bins_lapse": ev["meta_rmse"][m]})
+                metrics = R.user_metrics(y, p, meta)
+                f.write(json.dumps({"user": int(uid), "size": int(m.sum()), "metrics": metrics}) + "\n")
+                written.append(int(uid))
+        os.replace(tmp, out)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
     return dict(written=written, skipped=skipped)
 
 

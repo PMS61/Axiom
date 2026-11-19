@@ -178,15 +178,27 @@ def test_score_users_skips_no_test_rows_and_refuses_1_2000(tmp_path, monkeypatch
 
 
 @needs_data
-def test_real_users_smoke_scores_test_rows(tmp_path):
+def test_real_users_smoke(tmp_path, monkeypatch):
+    """Phase-1 smoke: ConstModel trained 1 epoch on local users 2301-2303, scored on 8002 and 8052. A
+    synthetic user in 8001-8100 with no scored rows is skipped, not raised."""
     cache = tmp_path / "cache"
     model = T.ConstModel()
-    T.train(model, [E.user_events(2302, DATA, cache)], epochs=1, lr=0.05, log=lambda *_: None)
+    T.train(model, [E.user_events(u, DATA, cache) for u in (2301, 2302, 2303)], epochs=1, lr=0.05,
+            log=lambda *_: None)
+    empty = synth_user(np.random.default_rng(5), 30)
+    empty["test"][:] = False
+    empty["scored"][:] = False
+    real = {8002: E.user_events(8002, DATA, cache), 8052: E.user_events(8052, DATA, cache)}
+
+    def fake_events(uid, *a, **k):
+        E.check_user(uid)
+        return empty if uid == 8099 else real[uid]
+    monkeypatch.setattr(E, "user_events", fake_events)
     out = tmp_path / "smoke.jsonl"
-    res = T.score_users(model, [8002], DATA, cache, out)
-    assert res["skipped"] == []
+    res = T.score_users(model, [8002, 8099, 8052], DATA, cache, out)
+    assert res == {"written": [8002, 8052], "skipped": [8099]}
     lines = [json.loads(l) for l in out.read_text().splitlines()]
-    assert [l["user"] for l in lines] == [8002]
+    assert [l["user"] for l in lines] == [8002, 8052]
     for l in lines:
         assert l["size"] > 0
-        assert np.isfinite(l["metrics"]["LogLoss"]) and np.isfinite(l["metrics"]["RMSE"])
+        assert all(np.isfinite(v) for v in l["metrics"].values() if v is not None)
