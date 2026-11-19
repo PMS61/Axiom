@@ -26,3 +26,14 @@ GPU quota at launch: 23 h left this week.
 ## 2026-11-20 relaunch
 - notebook52e4915672 v11 (model A) and notebook3f6f101d42 v11 (model B) launched with code v12, GPU T4 x2,
   pipefail exit codes. Expect ~27 min download, then training.
+
+## 2026-11-20 ~05:20: v11 stopped, v12 launched (code v13)
+
+- v11 (A 371555690, B 371556030) ran 2 h with no epoch: the per-user event build calls srs-benchmark's
+  UserDataLoader (~25 s/user, one core), so 1,100 users = ~7 h of preprocessing before training. Stopped both.
+- Fix (commits 86ac1fc, 03c4545): `seq/build_cache.py` builds the cache with one process per core (spawn);
+  run.py skips download/raw checks for cached users; progress lines during event build and every 8 batches.
+  139 seq tests pass. Code dataset `axiom-srsb-beat-code-v13`.
+- v12 (both notebooks, GPU T4 x2): build cache 2301-3300 + 8001-8100 with 4 workers (expect ~2 h), tar it to
+  output (`seq_cache_t1000.tar`, reusable as input later), then the same 4 runs per model.
+- Unused draft notebook `notebookb2289859b8` (editor would not render) can be deleted.
