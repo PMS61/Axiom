@@ -164,9 +164,18 @@ def test_score_users_writes_benchmark_rows(tmp_path):   # 2 local users 2301, 23
 - Produces: `StreamModel(user_dim: int, card_dim: int, shared_dim: int = 0, mlp_dim: int = 64)`; `SIZES_A = {"S": (64, 16, 0, 64), "M": (128, 32, 16, 96), "L": (192, 48, 16, 128)}`; `def build_a(size: str) -> StreamModel`; `def n_params(model) -> int`.
 - Design (from the spec): user GRUCell (input = pre ‖ post ‖ card memory of the reviewed card) updated on every review; card memory GRUCell (input = pre ‖ post ‖ user state) updated only for the reviewed card; optional shared slot per note (`shared_dim > 0`) updated on any review of that note. Prediction MLP on [user state, card memory, note slot, pre_t] -> logit. Final MLP layer initialised to give logit = log(0.9/0.1) bias and zero weights.
 
+- **RWKV-inspired switches (added 2026-11-19 after reading srs-benchmark's RWKV code; each a constructor flag, default off, chosen on validation only):**
+  - `grade_head: bool` — an extra 4-way head predicting the grade (Again/Hard/Good/Easy) of review t from the same pre-answer inputs; trained with cross-entropy added to the loss (weight `grade_w = 0.5`); the reported p stays the binary head. Requires `train()` to accept `aux_loss` from the model: add `model.aux_loss(logits_aux, post_t) -> Tensor` hook (returns 0 when off).
+  - `deck_slot: bool` — a deck memory slot like the note slot (`shared_dim` wide), updated on any review in that deck.
+  - `time_cycles: bool` — extra pre inputs computed in the model from `log_card_gap_days`: sin/cos of the card gap's time of day is NOT available (no clock time in the data), so use sin/cos of (card gap in days) over periods 1, 7, 30, 365.
+  - `train_all_rows` is a `train()` flag, not a model flag: when True the loss uses all non-first rows (same-day and learning reviews too), not only `loss` rows. Scoring is unchanged.
+
 - [ ] **Step 1: Failing tests**
 
 ```python
+def test_switches_build_and_stay_in_budget():
+    m = StreamModel(*SIZES_A["L"], grade_head=True, deck_slot=True, time_cycles=True); assert n_params(m) <= 300_000
+
 def test_param_budget():
     assert n_params(build_a("S")) < 60_000; assert n_params(build_a("L")) <= 300_000
 
