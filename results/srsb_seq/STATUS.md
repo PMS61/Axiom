@@ -13,3 +13,12 @@ batch 32 users. Cells: `/home/amal/fyp/.playwright-mcp/kaggle_seq_{a,b}_cell.py`
 Outputs: /kaggle/working/results/<name>.jsonl (+ .run_info.json with compare vs published, .preds.npz, .model.pt, .log).
 Next: collect, write validation_summary.md, then the 3,000-user step for the best size of each (Task 7 step 3-4).
 GPU quota at launch: 23 h left this week.
+
+## 2026-11-20 update: first launch FAILED, fix ready, relaunch pending
+- Both v10 runs crashed right after the 27-min download: 6 users have no cards file on the Hub
+  (2311, 2394, 2747, 2902, 3137, 8064); the empty directory was read as a table with no columns -> KeyError 'card_id'.
+  Exit codes looked like 0 because of `| tee` (cells now use `set -o pipefail`).
+- Fixed in b19e526 (events._read_opt returns None for missing/empty/keyless side tables; regression test).
+- New code dataset uploaded: amalverma27/axiom-srsb-beat-code-v12. Cells updated to "v12":
+  /home/amal/fyp/.playwright-mcp/kaggle_seq_{a,b}_cell.py.
+- TODO: in notebook52e4915672 (A) and notebook3f6f101d42 (B): Add Input v12, paste the cell, GPU T4 x2, Save Version.
