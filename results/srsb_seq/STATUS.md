@@ -22,3 +22,7 @@ GPU quota at launch: 23 h left this week.
 - New code dataset uploaded: amalverma27/axiom-srsb-beat-code-v12. Cells updated to "v12":
   /home/amal/fyp/.playwright-mcp/kaggle_seq_{a,b}_cell.py.
 - TODO: in notebook52e4915672 (A) and notebook3f6f101d42 (B): Add Input v12, paste the cell, GPU T4 x2, Save Version.
+
+## 2026-11-20 relaunch
+- notebook52e4915672 v11 (model A) and notebook3f6f101d42 v11 (model B) launched with code v12, GPU T4 x2,
+  pipefail exit codes. Expect ~27 min download, then training.
