@@ -31,3 +31,8 @@ Phase-1 smoke (`test_real_users_smoke`): ConstModel trained one epoch on 2301-23
 ## Next
 
 Phase 2 (Tasks 4-6): model A (`model_a.py`), model B (`model_b.py`), CLI and live speed. Both models implement the interface in `train.py`.
+
+## Closing check (verifier)
+- Full suite: 810 passed, 2 failed, 2 xfailed. Both failures are pre-existing and outside seq code (test_moe crossfit split; test_task52_54 resume config); logged in paper/docs/BACKLOG.md.
+- End to end on real data (train 2301, score 8001/8002): finite, sane metrics; guards hold; no temp files left.
+- Smoke test scores 8002 and 8052 (both validation range). Known limit: max_events=32768 per user per epoch.

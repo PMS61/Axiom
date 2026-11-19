@@ -26,3 +26,12 @@
 - (6.1) data.download_side_tables: hf_hub_download with local_dir leaves a .cache folder in out_dir.
 - (LOW, Phase 8) curve.py since_first_j = since_first(i) - el(i): exact only while elapsed_days equals the day difference (held on users 2001, 8002); use row j's since_first instead.
 - (LOW, Phase 8) curve.py: `state` classed FROM_J (conservative); document the choice.
+
+## Cheap sequence models (exp/srsb-seq), Phase 1 LOW items
+- seq/events.py `_ctx` calls R._init_worker, which resets the global R._W (another loader in the same process is clobbered).
+- seq/events.py log_user_gap_days spans reviews dropped by the max_seq_len*2 card cap (gap to the previous kept review); document.
+- seq/events.py `np.clip(state, 0, 4)` maps invalid states to 4 silently instead of raising.
+- seq/events.py cache files are created mode 0600 (mkstemp); chmod if the cache is shared.
+- seq/events.py `_read_cache` recomputes silently on a corrupt cache (no log line).
+- Pre-existing test failures found in the seq Phase 1 full-suite run (not seq code): test_moe.py::test_crossfit_scores_each_half_with_the_other_half_and_stays_in_range (8001-8006 in left set) and test_task52_54_verify.py::test_resume_config_records_thin_for_gpu_draws.
+- seq train(): max_events=32768 cuts long users (2301 uses ~19k of ~78k loss rows per epoch); revisit when sizing Kaggle runs.
