@@ -71,8 +71,6 @@ def test_user_events_refuses_final_range_without_reading(tmp_path):
     assert not (tmp_path / "cache").exists()
 
 
-@pytest.mark.xfail(strict=True, reason="_prereg_committed uses git ls-files, which accepts staged-only files; "
-                                       "the plan and docstring say the pre-registration must be committed")
 def test_prereg_requires_commit_not_just_stage(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     (repo / "paper" / "docs").mkdir(parents=True)

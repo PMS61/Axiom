@@ -16,11 +16,17 @@ R.user_metrics needs. `card`, `note` and `deck` are dense per-user ids (0..k-1);
 Guards. check_user() refuses users 1-2000 (already used as test sets) always, and 9000-9999 (the fresh final
 test) unless final=True and paper/docs/PREREG-SEQ.md is tracked by git.
 
-Cache. user_events() writes <cache_dir>/u<uid>.npz once and reads it back afterwards.
+Cache. user_events() writes <cache_dir>/u<uid>.npz and reads it back only when its stored meta (schema
+version, cfg.max_seq_len, cfg.n_splits, resolved data dir) matches the current run; otherwise it recomputes
+and overwrites. Writes go to a temp file in the same directory, then os.replace, so a killed run never leaves
+a truncated cache file.
 """
 from __future__ import annotations
 
+import json
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +37,8 @@ from fsrs_benchmark.srsb.tam import _int_ids, _map_attr, _read_opt
 
 REPO = Path(__file__).resolve().parents[3]
 PREREG = "paper/docs/PREREG-SEQ.md"
+SCHEMA_VERSION = 1                  # bump when the arrays or their meaning change
+META_KEY = "_meta"
 PRE_COLS = ["log_card_gap_days", "log_user_gap_days", "is_first", "same_day", "st0", "st1", "st2", "st3", "st4"]
 POST_COLS = ["r1", "r2", "r3", "r4", "y", "log_dur_s", "dur_capped"]
 DUR_CAP_MS = 60000
@@ -38,16 +46,21 @@ LEAK_LO, LEAK_HI = 1, 2000          # already used as test sets: always refused
 FINAL_LO, FINAL_HI = 9000, 9999     # fresh final test: only with final=True and a tracked pre-registration
 
 _CTX: dict = {}
+_PREREG: dict = {}
 
 
 def _prereg_committed() -> bool:
-    """True when the pre-registration file is tracked by git (`git ls-files --error-unmatch`)."""
-    try:
-        r = subprocess.run(["git", "ls-files", "--error-unmatch", PREREG], cwd=REPO,
-                           capture_output=True, check=False)
-    except OSError:
-        return False
-    return r.returncode == 0
+    """True when the pre-registration file is in HEAD (committed, not merely staged). Cached per process
+    and per repository root."""
+    key = str(REPO)
+    if key not in _PREREG:
+        try:
+            r = subprocess.run(["git", "cat-file", "-e", f"HEAD:{PREREG}"], cwd=REPO,
+                               capture_output=True, check=False)
+            _PREREG[key] = r.returncode == 0
+        except OSError:
+            _PREREG[key] = False
+    return _PREREG[key]
 
 
 def check_user(uid: int, final: bool = False) -> None:
@@ -135,22 +148,56 @@ def events_from_raw(raw: pd.DataFrame, ds: pd.DataFrame | None, cfg, cards: pd.D
     )
 
 
+def _cache_meta(cfg, data_dir: Path) -> dict:
+    return dict(schema=SCHEMA_VERSION, max_seq_len=int(cfg.max_seq_len), n_splits=int(cfg.n_splits),
+                data_dir=str(Path(data_dir).resolve()))
+
+
+def _read_cache(path: Path, meta: dict) -> dict | None:
+    """The cached arrays if the stored meta equals `meta`, else None (missing, stale or unreadable)."""
+    if not path.exists():
+        return None
+    try:
+        with np.load(path) as z:
+            if META_KEY not in z.files or json.loads(str(z[META_KEY].item())) != meta:
+                return None
+            return {k: z[k] for k in z.files if k != META_KEY}
+    except (OSError, ValueError):
+        return None
+
+
+def _write_cache_atomic(path: Path, arrays: dict) -> None:
+    """Write to a temp file in the same directory, then rename over `path` (never a half-written file)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            np.savez_compressed(f, **arrays)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
 def user_events(uid: int, data_dir, cache_dir=None, final: bool = False) -> dict:
     """Event arrays for one local user (see events_from_raw). With cache_dir, reads or writes
-    <cache_dir>/u<uid>.npz. The guard runs first, so refused users never reach the cache."""
+    <cache_dir>/u<uid>.npz, reused only when its meta matches this cfg and data dir. The guard runs first,
+    so refused users never reach the cache."""
     check_user(uid, final)
     data_dir = Path(data_dir)
-    path = Path(cache_dir) / f"u{uid}.npz" if cache_dir is not None else None
-    if path is not None and path.exists():
-        with np.load(path) as z:
-            return {k: z[k] for k in z.files}
     cfg, loader = _ctx(data_dir)
+    path = Path(cache_dir) / f"u{uid}.npz" if cache_dir is not None else None
+    meta = _cache_meta(cfg, data_dir)
+    if path is not None:
+        hit = _read_cache(path, meta)
+        if hit is not None:
+            return hit
     ds = loader.load_user_data(uid)
     raw = pd.read_parquet(data_dir / "revlogs" / f"user_id={uid}")
     cards = _read_opt(data_dir / "cards" / f"user_id={uid}")
     decks = _read_opt(data_dir / "decks" / f"user_id={uid}")
     ev = events_from_raw(raw, ds, cfg, cards, decks)
     if path is not None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(path, **ev)
+        _write_cache_atomic(path, {**ev, META_KEY: np.array(json.dumps(meta))})
     return ev
