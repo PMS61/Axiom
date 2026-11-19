@@ -35,3 +35,6 @@
 - seq/events.py `_read_cache` recomputes silently on a corrupt cache (no log line).
 - Pre-existing test failures found in the seq Phase 1 full-suite run (not seq code): test_moe.py::test_crossfit_scores_each_half_with_the_other_half_and_stays_in_range (8001-8006 in left set) and test_task52_54_verify.py::test_resume_config_records_thin_for_gpu_draws.
 - seq train(): max_events=32768 cuts long users (2301 uses ~19k of ~78k loss rows per epoch); revisit when sizing Kaggle runs.
+- seq/model_a.py: unused alias `ar_card`; update()/run_chunk() mutate the state dict in place (document); grade_head recomputes the trunk for aux_loss (reuse features); train.py keeps the graph of a no-loss chunk alive until the next chunk (memory only).
+- seq model A speed (1 thread, M + all switches): predict ~0.55 ms/review, train ~2.5 ms/review on CPU.
+- seq Phase 3 RISK: model B's synthetic check needed full-stream backprop (chunk 300 = whole stream); truncated chunks (75/150) failed. On real data a card's reviews are spread over thousands of events, so chunked training cuts the gradient through card memory for both A and B. Use the largest chunk that fits GPU memory and compare chunk lengths on validation.
