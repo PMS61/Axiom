@@ -134,9 +134,15 @@ def train(model, users: list[dict], epochs: int, lr: float, batch_users: int = 3
     model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=lr)
     epoch_losses = []
+    import time as _time
+    t_start = _time.time()
     for ep in range(epochs):
         tot, n_rows = 0.0, 0
-        for idx in _batches(users, batch_users, max_events, rng):
+        ep_batches = _batches(users, batch_users, max_events, rng)
+        for bi, idx in enumerate(ep_batches):
+            if bi and bi % 8 == 0:
+                log(f"  epoch {ep + 1} batch {bi}/{len(ep_batches)} loss {tot / max(n_rows, 1):.6f} "
+                    f"elapsed {(_time.time() - t_start) / 60:.1f} min")
             batch = _pad_batch([users[j] for j in idx], max_events, device)
             state = _init_state(model, batch, device)
             for t0 in range(0, batch["T"], chunk):

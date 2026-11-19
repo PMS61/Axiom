@@ -226,7 +226,10 @@ def main(argv=None) -> int:
         else:
             model = build_model(args.model, size, switches)
             train_evs, skipped_train = [], []
-            for u in train_ids:
+            t_ev = time.time()
+            for i_u, u in enumerate(train_ids):
+                if i_u and i_u % 100 == 0:
+                    print(f"  events: {i_u}/{len(train_ids)} users, {(time.time() - t_ev) / 60:.1f} min", flush=True)
                 ev = E.user_events(u, data_dir, cache, final=False)
                 if ev["loss"].any():
                     train_evs.append(ev)
@@ -234,6 +237,7 @@ def main(argv=None) -> int:
                     skipped_train.append(int(u))
             if not train_evs:
                 raise SystemExit("no training user has loss rows")
+            print(f"events built for {len(train_evs)} users in {(time.time() - t_ev) / 60:.1f} min", flush=True)
             torch.manual_seed(args.seed)
             epoch_losses = T.train(model, train_evs, epochs=args.epochs, lr=args.lr,
                                    batch_users=args.batch_users, chunk=args.chunk, max_events=args.max_events,
