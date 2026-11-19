@@ -142,21 +142,12 @@ def test_chunk_sizes_agree_on_padded_batch():
 
 
 def test_spacing_robust_across_seeds():
-    # Same recipe as test_learns_synthetic_spacing, other seeds. Gap must stay under 0.01 for each.
+    # Same shared recipe as test_learns_synthetic_spacing (test_seq_model_b.spacing_gap), other seeds.
+    from fsrs_benchmark.tests.test_seq_model_b import spacing_gap
     gaps = {}
     for seed in (4, 5):
-        rng = np.random.default_rng(seed)
-        torch.manual_seed(seed)
-        train_users, _ = synth_users(rng, 30, 300, 15)
-        test_users, test_q = synth_users(rng, 8, 300, 15)
-        m = B.build_b("S")
-        T.train(m, train_users, epochs=25, lr=0.03, batch_users=10, chunk=150, log=lambda s: None)
-        p = np.concatenate(T.predict_users(m, test_users))
-        q = np.clip(np.concatenate(test_q), 1e-6, 1 - 1e-6)
-        y = np.concatenate([u["y"] for u in test_users]).astype(float)
-        model_ll = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-        oracle_ll = -np.mean(y * np.log(q) + (1 - y) * np.log(1 - q))
-        gaps[seed] = model_ll - oracle_ll
+        model_ll, oracle_ll, gap, _ = spacing_gap(seed)
+        gaps[seed] = gap
     print(f"\nspacing gap by seed (model - oracle, log loss): {gaps}")
     assert all(g < 0.01 for g in gaps.values()), gaps
 

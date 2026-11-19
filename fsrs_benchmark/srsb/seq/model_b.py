@@ -7,6 +7,9 @@ the card, an MLP maps [log S, D, grade one-hot, log card gap, R at review, learn
 Recall (forgetting curve, FSRS form), with t = card gap in days:
   R = (1 + factor * t / S) ** (-decay),  decay = softplus(w) (>= 0.01),  factor = 0.9 ** (-1 / decay) - 1
 so R = 0.9 exactly at t = S. The logit of R is added to a linear term of the learner state and pre_t.
+Numerics: log R is capped at -1e-4 (so R(0) = 0.9999 at most), which keeps logit(R) finite at t = 0.
+D (difficulty) does not enter the recall formula. It acts only through the card update MLP, which
+changes log S and D after each review.
 
 Learner state: GRUCell over [y - p, grade one-hot, same_day], updated on every review (p is the prediction
 of that review, detached, so it is a fixed input to the learner).
@@ -32,7 +35,8 @@ D_CLAMP = 5.0
 LOG09 = math.log(0.9)
 LOGR_MAX = -1e-4          # keeps logit(R) finite when t = 0
 
-SIZES_B = {"S": (8, 16), "M": (16, 48), "L": (32, 96)}
+# (learner_dim, hidden). Parameter counts: S 2,053 | M 10,007 | L 37,601 (budget 40,000).
+SIZES_B = {"S": (16, 32), "M": (38, 96), "L": (80, 180)}
 
 
 def _gather(mem: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
