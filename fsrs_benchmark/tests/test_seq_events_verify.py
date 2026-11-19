@@ -2,6 +2,7 @@
 
 Real data only from allowed ranges: 2301 (capped cards), 2302, 8001, 8002. Never 1-2000 or 9000-9999.
 """
+import copy
 import shutil
 import subprocess
 import time
@@ -247,13 +248,17 @@ def test_real_user_2301_has_capped_cards_and_scored_rows_still_match():
 
 @needs_data
 def test_cache_stale_when_max_seq_len_changes(tmp_path, monkeypatch):
-    """Expected: a cache written under one max_seq_len is not reused under another (the cache key ignores cfg)."""
+    """A cache written under one max_seq_len must not be reused under another. The tiny run gets its own
+    srs-benchmark loader built from a copy of the cfg with max_seq_len=1, so its scored rows are consistent."""
     cfg, loader = _loader()
     first = E.user_events(2301, DATA, cache_dir=tmp_path)
-    tiny = SimpleNamespace(max_seq_len=1, n_splits=cfg.n_splits)
-    monkeypatch.setattr(E, "_ctx", lambda data_dir: (tiny, loader))
+    tiny_cfg = copy.copy(cfg)
+    tiny_cfg.max_seq_len = 1
+    tiny_loader = R._srs_modules()["UserDataLoader"](tiny_cfg)
+    monkeypatch.setattr(E, "_ctx", lambda data_dir: (tiny_cfg, tiny_loader))
     second = E.user_events(2301, DATA, cache_dir=tmp_path)
-    assert len(second["y"]) != len(first["y"]) or not np.array_equal(second["post"], first["post"])
+    assert len(second["y"]) < len(first["y"]), "stale cache was reused"
+    assert second["scored"].sum() == tiny_loader.load_user_data(2301).shape[0]
 
 
 @needs_data
