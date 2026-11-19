@@ -1,0 +1,15 @@
+# Cheap sequence models: run status
+
+## Phase 3 validation grid (launched 2026-11-19 ~23:20 IST, Kaggle, GPU T4 x2)
+Code: Kaggle dataset `amalverma27/axiom-srsb-beat-code-v11` (= exp/srsb-seq at 55f5e8d, built from
+`.playwright-mcp/code_v11.zip`). Train users 2301-3300 (1,000), validation 8001-8100, 4 epochs, chunk 8192,
+batch 32 users. Cells: `/home/amal/fyp/.playwright-mcp/kaggle_seq_{a,b}_cell.py`.
+
+| Notebook | Version | Runs (in order) | Status |
+|---|---|---|---|
+| notebook52e4915672 | v10 (scriptVersionId 371520261) | a_M, a_M_sw (grade_head+time_cycles+deck_slot+train_all_rows), a_S, a_L | key test OK, downloading |
+| notebook3f6f101d42 | v10 | b_M, b_M_all (train_all_rows), b_S, b_L | started |
+
+Outputs: /kaggle/working/results/<name>.jsonl (+ .run_info.json with compare vs published, .preds.npz, .model.pt, .log).
+Next: collect, write validation_summary.md, then the 3,000-user step for the best size of each (Task 7 step 3-4).
+GPU quota at launch: 23 h left this week.
