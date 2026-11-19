@@ -186,20 +186,14 @@ def test_timing_refuses_when_nothing_survives_the_filter():
 
 
 def test_final_flag_must_not_allow_training_on_the_final_range(monkeypatch, tmp_path):
-    # --final is meant to unlock the final test users for scoring only. Training on 9000-9999 would leak them.
-    from fsrs_benchmark.tests.test_seq_model_a import make_user
-    seen = {}
-
-    def fake_train(model, users, **kw):
-        seen["n"] = len(users)
-        return [0.5]
-
-    rng = np.random.default_rng(0)
+    # --final unlocks 9000-9999 for scoring only. A training list that names them must be refused outright
+    # (before any download or training), not silently dropped.
+    seen = {"train": 0}
+    calls = _no_download(monkeypatch)
     monkeypatch.setattr(E, "_prereg_committed", lambda: True)
-    monkeypatch.setattr(RUN, "missing_users", lambda ids, d: [])
-    monkeypatch.setattr(RUN.T, "train", fake_train)
-    monkeypatch.setattr(E, "user_events", lambda uid, *a, **k: make_user(rng, 60))
-    RUN.main(["--model", "a", "--size", "S", "--train_users", "9000", "--eval_users", "9001", "--final",
-              "--epochs", "1", "--out", str(tmp_path / "x.jsonl")])
-    info = json.loads(Path(str(tmp_path / "x.jsonl") + ".run_info.json").read_text())
-    assert info["train_users_used"] == [], info["train_users_used"]
+    monkeypatch.setattr(RUN.T, "train", lambda *a, **k: seen.__setitem__("train", seen["train"] + 1) or [0.5])
+    with pytest.raises((ValueError, SystemExit), match="9000"):
+        RUN.main(["--model", "a", "--size", "S", "--train_users", "2301,9000", "--eval_users", "9001", "--final",
+                  "--download", "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])
+    assert calls == [] and seen["train"] == 0
+    assert not (tmp_path / "x.jsonl").exists()
