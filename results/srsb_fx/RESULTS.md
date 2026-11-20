@@ -7,3 +7,4 @@ Base: LogLoss_w 0.3138, AUC_w 0.7605 (RWKV-Instant 0.2966).
 | Group | Cols | New LogLoss_w | AUC_w | diff [99% CI] | users better | best gain rank |
 |---|---|---|---|---|---|---|
 | ratios | 4 | 0.3137 | 0.7611 | -0.0001 [-0.0005, +0.0004] | 57/100 | 13 of 82 (el_over_maxgap) |
+| carddepth | 8 | 0.3136 | 0.7601 | -0.0002 [-0.0006, +0.0003] | 62/100 | 21 of 86 (since_lapse_days) |
