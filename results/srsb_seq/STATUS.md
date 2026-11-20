@@ -57,3 +57,12 @@ GPU quota at launch: 23 h left this week.
 - Kaggle GPU quota (30 h/week) used up; resets ~2026-11-21 05:00 IST. Ready to launch then:
   `.playwright-mcp/kaggle_seq_v15_a.py` (a_M_long = max_events 65536 + a_M_grade, two GPUs; model A notebook already has v15 + B's
   output attached and the cell set). Running now on CPU (no quota): b_M_grade in notebook3f6f101d42 v13.
+
+## 2026-11-20 ~20:40 IST
+
+- b_M_grade on CPU (notebook3f6f101d42 v13) stopped: CPU epoch ~3.4 h, 3 epochs would end just past the 12 h limit.
+  The grade-head test moves to model A on GPU (a_M_grade, queued).
+- notebook3f6f101d42 v14 (CPU, no quota): builds the event cache for 2301-5300 + 8001-8200 (3,200 users) and saves
+  `seq_cache_all3200.tar` as output (expect ~5-6 h). GPU sessions then attach that output and skip the 1-2 h rebuild;
+  it also covers the 3,000-user step.
+- Calibration check: oracle per-user recalibration gains only 0.003 of the 0.017 gap -> the gap is ranking.
