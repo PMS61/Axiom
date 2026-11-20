@@ -47,3 +47,13 @@ GPU quota at launch: 23 h left this week.
 - Next launch (template `.playwright-mcp/kaggle_seq_v14_template.py`, needs code v14 = commit 5385965):
   reuse the cache tar from the other notebook's output, two runs at once (one per T4), time guard,
   validation summary printed to the log.
+
+## 2026-11-20 afternoon: v12 results, GPU quota exhausted
+
+- Outputs DO survive the 12 h timeout (a_M finished scoring just in time; b_M_all / a_M_sw were cut off).
+- Validation (8001-8100): a_M 0.3225 (AUC 0.761, 111k params), b_M 0.3258 (AUC 0.723, 10k params); RWKV-Instant
+  0.2966; GBDT alone 0.3138. Full table: `validation_summary.md`. Results and preds in `v12/`.
+- Scoring was ~4 h one user at a time -> batched (commit d6d60b3). Model B grade head added (37fa2da).
+- Kaggle GPU quota (30 h/week) used up; resets ~2026-11-21 05:00 IST. Ready to launch then:
+  `.playwright-mcp/kaggle_seq_v15_a.py` (a_M_grade + a_L, two GPUs; model A notebook already has v15 + B's
+  output attached and the cell set). Running now on CPU (no quota): b_M_grade in notebook3f6f101d42 v13.
