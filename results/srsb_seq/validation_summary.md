@@ -53,3 +53,11 @@ features must carry NEW information (step 2: find where the sequence model beats
 - Next for model A (GPU quota resets 2026-11-21): train on later parts of the stream too (larger max_events or
   random windows with a warm-up), before more architecture switches. No feature ideas for the GBDT yet: the
   sequence model is not better in any large slice.
+
+## Is the gap calibration (confidence) or discrimination (ranking)? (`fsrs_benchmark/srsb/calib_oracle.py`)
+
+Oracle recalibrations FITTED ON THE VALIDATION ANSWERS (upper bounds for any probability-adjusting layer):
+GBDT 0.3138 -> global isotonic 0.3135 (+0.0003), per-user Platt 0.3116 (+0.0022), per-user isotonic 0.3105
+(+0.0033). Gap to RWKV-Instant = 0.0172. So at most ~1/5 of the gap is calibration; the rest is ranking
+(per-user AUC 0.761 vs RWKV 0.796). The GBDT is trained on log loss (objective binary). The online layer already
+takes most of the calibration part.
