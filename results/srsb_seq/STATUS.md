@@ -55,5 +55,5 @@ GPU quota at launch: 23 h left this week.
   0.2966; GBDT alone 0.3138. Full table: `validation_summary.md`. Results and preds in `v12/`.
 - Scoring was ~4 h one user at a time -> batched (commit d6d60b3). Model B grade head added (37fa2da).
 - Kaggle GPU quota (30 h/week) used up; resets ~2026-11-21 05:00 IST. Ready to launch then:
-  `.playwright-mcp/kaggle_seq_v15_a.py` (a_M_grade + a_L, two GPUs; model A notebook already has v15 + B's
+  `.playwright-mcp/kaggle_seq_v15_a.py` (a_M_long = max_events 65536 + a_M_grade, two GPUs; model A notebook already has v15 + B's
   output attached and the cell set). Running now on CPU (no quota): b_M_grade in notebook3f6f101d42 v13.
