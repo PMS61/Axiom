@@ -171,15 +171,46 @@ def _carddepth(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return pd.DataFrame(out, index=stream.index, columns=CARD_COLS)
 
 
+# ---- group "tod": time of day of the review, from elapsed_seconds (RWKV style) ---------------------
+#
+# es = elapsed_seconds of row t (known before the answer of t), el = elapsed_days of row t. valid = a non-first
+# review with es >= 0. Angles are 2*pi*(x mod 86400)/86400.
+#   tod_shift_sin/cos = sin/cos of the angle of es (time of day of t relative to the previous review)
+#   tod_cum_sin/cos   = sin/cos of the angle of cum, where cum = sum of the valid es of the card's rows up to and
+#                       including t (invalid es count as 0): time of day relative to the card's first review
+#   es_minus_days     = es/86400 - el (fractional-day part, signed)
+# All five are NaN on a card's first review and when es < 0 on row t.
+TOD_COLS = ["tod_shift_sin", "tod_shift_cos", "tod_cum_sin", "tod_cum_cos", "es_minus_days"]
+
+
+def _tod(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "tod" group (formulas in the block above)."""
+    first = stream["is_first"].to_numpy(bool)
+    es = stream["elapsed_seconds"].astype(float).to_numpy()
+    el = stream["elapsed_days"].astype(float).to_numpy()
+    valid = ~first & (es >= 0)
+    es_v = np.where(valid, es, np.nan)
+    cum = pd.Series(np.where(valid, es, 0.0), index=stream.index).groupby(stream["card_id"].to_numpy()).cumsum()
+    cum = np.where(valid, cum.to_numpy(np.float64), np.nan)
+    a_shift = 2 * np.pi * np.mod(es_v, 86400.0) / 86400.0
+    a_cum = 2 * np.pi * np.mod(cum, 86400.0) / 86400.0
+    out = pd.DataFrame({"tod_shift_sin": np.sin(a_shift), "tod_shift_cos": np.cos(a_shift),
+                        "tod_cum_sin": np.sin(a_cum), "tod_cum_cos": np.cos(a_cum),
+                        "es_minus_days": es_v / 86400.0 - np.where(valid, el, np.nan)}, index=stream.index)
+    return out[TOD_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
     "ratios": _ratios,
     "carddepth": _carddepth,
+    "tod": _tod,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
     "carddepth": CARD_COLS,
+    "tod": TOD_COLS,
 }
 
 
@@ -191,7 +222,7 @@ def group_columns(name: str) -> list[str]:
 
 
 CACHE_VERSION = 1
-GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,)}   # helper functions each group calls (their source enters its key)
+GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": ()}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
