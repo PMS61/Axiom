@@ -14,7 +14,12 @@ changes log S and D after each review.
 Learner state: GRUCell over [y - p, grade one-hot, same_day], updated on every review (p is the prediction
 of that review, detached, so it is a fixed input to the learner).
 
-Interface: see seq/train.py (init_state, step, update). No aux_loss.
+Optional grade head (grade_head=True): an auxiliary loss on WHICH grade a recalled review got. p(Again) stays
+1 - sigmoid(logit); given recall, Hard / Good / Easy get a softmax from a linear head on [learner state, pre_t,
+logit]. aux_loss = GRADE_W * cross-entropy of the grade on recalled rows (0 on Again rows), so the recall
+prediction is unchanged in form and the extra signal only shapes the card and learner states.
+
+Interface: see seq/train.py (init_state, step, update, aux_loss).
 State: "c" [B, n_cards, 2] = (log S, D); "l" [B, learner_dim].
 """
 from __future__ import annotations
@@ -34,6 +39,7 @@ LOG_S_MAX = math.log(36500.0)
 D_CLAMP = 5.0
 LOG09 = math.log(0.9)
 LOGR_MAX = -1e-4          # keeps logit(R) finite when t = 0
+GRADE_W = 0.5             # weight of the grade auxiliary loss (same as model A)
 
 # (learner_dim, hidden). Parameter counts: S 2,053 | M 10,007 | L 37,601 (budget 40,000).
 SIZES_B = {"S": (16, 32), "M": (38, 96), "L": (80, 180)}
@@ -44,9 +50,11 @@ def _gather(mem: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
 
 
 class MemoryModel(nn.Module):
-    def __init__(self, learner_dim: int, hidden: int):
+    def __init__(self, learner_dim: int, hidden: int, grade_head: bool = False):
         super().__init__()
         self.learner_dim = learner_dim
+        self.grade_head = grade_head
+        self.grade_lin = nn.Linear(learner_dim + N_PRE + 1, N_GRADES - 1) if grade_head else None
         self.learner_gru = nn.GRUCell(2 + N_GRADES, learner_dim)            # [y - p, grade, same_day]
         self.card_mlp = nn.Sequential(nn.Linear(2 + N_GRADES + 2 + learner_dim, hidden), nn.Tanh(),
                                       nn.Linear(hidden, 2))
@@ -94,6 +102,18 @@ class MemoryModel(nn.Module):
     def step(self, state, pre_t, card_t, note_t, deck_t):
         return self._logit(state, pre_t, card_t)
 
+    def aux_loss(self, state, pre_t, post_t, card_t, note_t, deck_t) -> torch.Tensor:
+        """Per-row [B]: GRADE_W * cross-entropy of Hard/Good/Easy given recall (0 on Again rows or when off).
+        Uses the state before the answer; post_t gives only the target grade."""
+        B = pre_t.shape[0]
+        if not self.grade_head:
+            return torch.zeros(B, device=pre_t.device)
+        logit = self._logit(state, pre_t, card_t)
+        z = self.grade_lin(torch.cat([state["l"], pre_t, logit[:, None]], dim=1))
+        grade = post_t[:, :N_GRADES].argmax(dim=1)                 # 0 = Again
+        ce = F.cross_entropy(z, (grade - 1).clamp(min=0), reduction="none")
+        return GRADE_W * torch.where(grade > 0, ce, torch.zeros_like(ce))
+
     def update(self, state, pre_t, post_t, card_t, note_t, deck_t, active):
         B = pre_t.shape[0]
         ar = torch.arange(B, device=pre_t.device)
@@ -125,10 +145,10 @@ class MemoryModel(nn.Module):
         return state
 
 
-def build_b(size: str) -> MemoryModel:
+def build_b(size: str, grade_head: bool = False) -> MemoryModel:
     if size not in SIZES_B:
         raise ValueError(f"unknown size {size!r}; use one of {sorted(SIZES_B)}")
-    return MemoryModel(*SIZES_B[size])
+    return MemoryModel(*SIZES_B[size], grade_head=grade_head)
 
 
 def n_params(model: nn.Module) -> int:

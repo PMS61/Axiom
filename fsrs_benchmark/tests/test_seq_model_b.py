@@ -202,3 +202,33 @@ def test_learns_synthetic_spacing():
     base = -np.mean(y * np.log(y.mean()) + (1 - y) * np.log(1 - y.mean()))
     assert gap < 0.01, (model_ll, oracle_ll)
     assert model_ll < base
+
+
+def test_b_grade_head_aux_loss():
+    """Off: zeros. On: finite, >= 0, zero on Again rows; post_t is used only as the target (logits unchanged)."""
+    import torch
+    from fsrs_benchmark.srsb.seq import events as E
+    from fsrs_benchmark.srsb.seq import model_b as MB
+    torch.manual_seed(0)
+    B = 6
+    pre = torch.randn(B, len(E.PRE_COLS))
+    pre[:, E.PRE_COLS.index("is_first")] = 0.0
+    post = torch.zeros(B, len(E.POST_COLS))
+    grades = torch.tensor([0, 1, 2, 3, 0, 2])
+    post[torch.arange(B), grades] = 1.0
+    card = torch.zeros(B, dtype=torch.long)
+    for flag in (False, True):
+        m = MB.build_b("S", grade_head=flag).eval()
+        st = m.init_state(B, 3, 1, 1, "cpu")
+        aux = m.aux_loss(st, pre, post, card, card, card)
+        assert aux.shape == (B,) and torch.isfinite(aux).all()
+        if not flag:
+            assert (aux == 0).all()
+        else:
+            assert (aux[grades == 0] == 0).all() and (aux[grades > 0] > 0).all()
+            other = torch.zeros_like(post)
+            other[torch.arange(B), (grades + 1) % 4] = 1.0
+            l1 = m.step(st, pre, card, card, card)
+            m.aux_loss(st, pre, other, card, card, card)
+            assert torch.equal(l1, m.step(st, pre, card, card, card))
+    assert MB.n_params(MB.build_b("L", grade_head=True)) <= 40_000

@@ -64,9 +64,10 @@ def test_download_is_mocked_and_gets_all_users(monkeypatch, tmp_path):
 
 
 def test_switches_refused_for_model_b(tmp_path):
-    with pytest.raises(ValueError, match="model A switches"):
-        RUN.main(["--model", "b", "--grade_head", "--train_users", "2301", "--eval_users", "8002",
-                  "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])
+    for flag in ("--deck_slot", "--time_cycles"):
+        with pytest.raises(ValueError, match="model A switches"):
+            RUN.main(["--model", "b", flag, "--train_users", "2301", "--eval_users", "8002",
+                      "--data", str(tmp_path), "--out", str(tmp_path / "x.jsonl")])
 
 
 def test_avg_needs_two_preds_files(tmp_path):

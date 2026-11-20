@@ -48,9 +48,9 @@ def build_model(kind: str, size: str, switches: dict):
     if kind == "a":
         return build_a(size, **{k: bool(switches.get(k, False)) for k in SWITCHES_A})
     if kind == "b":
-        if any(switches.get(k) for k in SWITCHES_A):
-            raise ValueError("grade_head, deck_slot and time_cycles are model A switches; model B has none")
-        return build_b(size)
+        if switches.get("deck_slot") or switches.get("time_cycles"):
+            raise ValueError("deck_slot and time_cycles are model A switches; model B has only grade_head")
+        return build_b(size, grade_head=bool(switches.get("grade_head", False)))
     raise ValueError(f"unknown model kind {kind!r}")
 
 
@@ -147,7 +147,7 @@ def _parse(argv):
     ap.add_argument("--max_events", type=int, default=32768, help="cut each training stream to its first N reviews")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    ap.add_argument("--grade_head", action="store_true", help="model A: 4-way grade head (aux loss)")
+    ap.add_argument("--grade_head", action="store_true", help="4-way grade auxiliary loss (models A and B)")
     ap.add_argument("--deck_slot", action="store_true", help="model A: deck memory slot")
     ap.add_argument("--time_cycles", action="store_true", help="model A: sin/cos of the card gap")
     ap.add_argument("--train_all_rows", action="store_true", help="loss on every non-first row, not only scored rows")
@@ -168,8 +168,8 @@ def main(argv=None) -> int:
     if args.model != "avg" and args.avg_of is not None:
         raise SystemExit("--avg_of is only used with --model avg")
 
-    if args.model == "b" and any(getattr(args, k) for k in SWITCHES_A):
-        raise ValueError("grade_head, deck_slot and time_cycles are model A switches; model B has none")
+    if args.model == "b" and (args.deck_slot or args.time_cycles):
+        raise ValueError("deck_slot and time_cycles are model A switches; model B has only grade_head")
     train_ids = parse_ids(args.train_users) if args.model != "avg" and args.load is None else []
     eval_ids = parse_ids(args.eval_users)
     overlap = sorted(set(train_ids) & set(eval_ids))
