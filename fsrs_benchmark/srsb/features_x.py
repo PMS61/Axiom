@@ -200,17 +200,58 @@ def _tod(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[TOD_COLS].astype(np.float64)
 
 
+# ---- group "interference": other cards' first reviews and reviews between a card's reviews ---------
+#
+# Positions are stream positions (time order). prev = the card's previous row (position p). "today" = rows with the
+# same day_offset. Counts use only rows before t; row t's own first-review flag is never counted.
+#   new_since_card             = first reviews (any card) at positions strictly between p and t; NaN on a card's
+#                                first review
+#   log_new_since_card         = log1p(new_since_card)
+#   reviews_since_card_today   = reviews today before t of OTHER cards (same day_offset, earlier positions)
+#   new_today_before           = first reviews today before t (any card, row t excluded)
+INTERF_COLS = ["new_since_card", "log_new_since_card", "reviews_since_card_today", "new_today_before"]
+
+
+def _interference(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "interference" group (formulas in the block above). Cumulative counts, O(n)."""
+    n = len(stream)
+    first = stream["is_first"].to_numpy(bool)
+    card = stream["card_id"].to_numpy()
+    day = stream["day_offset"].to_numpy()
+    pos = pd.Series(np.arange(n, dtype=np.int64))
+    prevpos = pos.groupby(card).shift(1).to_numpy(np.float64)          # NaN on a card's first review
+
+    fi = np.cumsum(first.astype(np.int64))                                # first reviews at positions <= i
+    fi_before = fi - first                                                # first reviews at positions < i
+    p = np.where(first, 0, np.nan_to_num(prevpos)).astype(np.int64)
+    new_since = np.where(first, np.nan, (fi_before - fi[p]).astype(np.float64))
+    log_new = np.log1p(new_since)
+
+    day_cc = pd.Series(np.arange(n)).groupby(day).cumcount().to_numpy(np.float64)           # rows today before t
+    card_day_cc = pd.Series(np.arange(n)).groupby([card, day]).cumcount().to_numpy(np.float64)  # own rows today
+    rst_today = day_cc - card_day_cc
+
+    new_today = pd.Series(first.astype(np.float64)).groupby(day).cumsum().to_numpy() - first   # exclusive
+
+    out = pd.DataFrame({"new_since_card": new_since, "log_new_since_card": log_new,
+                        "reviews_since_card_today": rst_today, "new_today_before": new_today.astype(np.float64)},
+                       index=stream.index)
+    return out[INTERF_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
     "ratios": _ratios,
     "carddepth": _carddepth,
     "tod": _tod,
+    "interference": _interference,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
     "carddepth": CARD_COLS,
     "tod": TOD_COLS,
+    "interference": INTERF_COLS,
 }
 
 
@@ -222,7 +263,7 @@ def group_columns(name: str) -> list[str]:
 
 
 CACHE_VERSION = 1
-GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": ()}   # helper functions each group calls (their source enters its key)
+GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": ()}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
