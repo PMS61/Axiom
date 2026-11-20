@@ -1,6 +1,5 @@
 """Verifier tests for fsrs_benchmark/srsb/fx_eval.py (plan task 1.2). Small: one tiny run on local data (train 2001-2010,
-eval 8002, max_rounds 20) plus cheap checks. Writes only to tmp_path. xfail(strict) marks gaps found by the verifier;
-they turn into failures (XPASS) once the builder fixes them, which tells us to drop the marker."""
+eval 8002, max_rounds 20) plus cheap checks. Writes only to tmp_path. """
 import json
 from pathlib import Path
 
@@ -51,11 +50,21 @@ def test_paired_boot_uses_common_users_only():
     assert d["n_users"] == 1 and d["diff"] == pytest.approx(-0.1, abs=1e-5)
 
 
-@pytest.mark.xfail(strict=True, reason="shared V.check_users not changed (other modules use 1001-2000 fixtures); fx_eval guards it itself, see test_fx_eval_guard")
-@pytest.mark.parametrize("train,eval_", [([1500], [8002]), ([2001], [9500])])
-def test_user_ranges_are_guarded(train, eval_):
+@pytest.mark.parametrize("train,eval_", [
+    ([1500, 2001], [8002]),      # train user in 1-2000
+    ([2001, 9500], [8002]),      # train user >= 9000
+    ([2001, 8050], [8002]),      # validation user used as a train user
+    ([2001, 2002], [2001]),      # eval user outside 8001-8100
+    ([2001, 2002], [8101]),      # eval user above the validation range
+    ([2001], [8002]),            # a single train user (no holdout)
+])
+def test_fx_eval_guard_rejects(train, eval_):
     with pytest.raises(ValueError):
-        V.check_users(train, eval_)
+        E._guard_users(train, eval_)
+
+
+def test_fx_eval_guard_accepts_plan_ranges():
+    E._guard_users([2001, 2002, 8000], [8001, 8100])
 
 
 # ---- alignment of the new table with the base cache (real user 8002) -----------------------------------
