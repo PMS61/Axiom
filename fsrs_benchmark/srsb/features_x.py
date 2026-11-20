@@ -271,6 +271,58 @@ def _weekday(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[WEEKDAY_COLS].astype(np.float64)
 
 
+# ---- group "session": the user's recent rows, durations and streaks (all rows, any card) -------------
+#
+# "Earlier" = the user's rows at stream positions < t. cd = min(duration, 60000) ms of each row.
+#   dur_today_min    = sum of cd over earlier rows with the same day_offset / 60000 (0 if none)
+#   dur_last10_rel   = mean cd of the last min(10, #earlier) rows / mean cd over all earlier rows
+#                      (NaN if no earlier row or that mean is 0)
+#   fail_streak_user = consecutive failures (rating 1) ending at row t-1 (NaN if no earlier row)
+#   succ_streak_user = consecutive successes (rating >= 2) ending at row t-1 (NaN if no earlier row)
+#   fails_last20     = failures among the last min(20, #earlier) earlier rows (NaN if no earlier row)
+SESSION_COLS = ["dur_today_min", "dur_last10_rel", "fail_streak_user", "succ_streak_user", "fails_last20"]
+SESSION_DUR_CAP = 60000.0
+
+
+def _session(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "session" group (formulas in the block above). Vectorized, O(n)."""
+    n = len(stream)
+    idx = np.arange(n, dtype=np.int64)
+    day = stream["day_offset"].to_numpy(np.int64)
+    rating = stream["rating"].to_numpy(np.int64)
+    cd = np.minimum(stream["duration"].to_numpy(np.float64), SESSION_DUR_CAP)
+    fail = (rating == 1).astype(np.int64)
+    succ = (rating >= 2).astype(np.int64)
+    has_prev = idx > 0
+
+    dur_today = (pd.Series(cd).groupby(day).cumsum().to_numpy() - cd) / 60000.0    # earlier rows today
+
+    C = np.concatenate([[0.0], np.cumsum(cd)])                    # C[k] = sum of the first k rows
+    lo10 = np.maximum(0, idx - 10)
+    cnt10 = (idx - lo10).astype(np.float64)
+    mean_last = (C[idx] - C[lo10]) / np.maximum(cnt10, 1.0)
+    mean_all = C[idx] / np.maximum(idx, 1).astype(np.float64)
+    dur_rel = np.where(has_prev & (mean_all > 0), mean_last / np.where(mean_all > 0, mean_all, 1.0), np.nan)
+
+    def run_end(flag):
+        """Length of the run of ones of flag that ends at each position (0 where flag is 0)."""
+        last_zero = np.maximum.accumulate(np.where(flag == 0, idx, -1))
+        return np.where(flag == 1, idx - last_zero, 0).astype(np.float64)
+
+    prev = np.maximum(idx - 1, 0)
+    fail_streak = np.where(has_prev, run_end(fail)[prev], np.nan)
+    succ_streak = np.where(has_prev, run_end(succ)[prev], np.nan)
+
+    F = np.concatenate([[0], np.cumsum(fail)]).astype(np.float64)
+    lo20 = np.maximum(0, idx - 20)
+    fails20 = np.where(has_prev, F[idx] - F[lo20], np.nan)
+
+    out = pd.DataFrame({"dur_today_min": dur_today, "dur_last10_rel": dur_rel,
+                        "fail_streak_user": fail_streak, "succ_streak_user": succ_streak,
+                        "fails_last20": fails20}, index=stream.index)
+    return out[SESSION_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -279,6 +331,7 @@ GROUPS = {
     "tod": _tod,
     "interference": _interference,
     "weekday": _weekday,
+    "session": _session,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -286,6 +339,7 @@ GROUP_COLUMNS = {
     "tod": TOD_COLS,
     "interference": INTERF_COLS,
     "weekday": WEEKDAY_COLS,
+    "session": SESSION_COLS,
 }
 
 
@@ -297,7 +351,8 @@ def group_columns(name: str) -> list[str]:
 
 
 CACHE_VERSION = 1
-GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": ()}   # helper functions each group calls (their source enters its key)
+GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": (),
+                 "session": ()}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
