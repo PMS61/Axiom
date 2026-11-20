@@ -1,0 +1,665 @@
+{
+ "fit_rows": 3462289,
+ "hold_rows": 537566,
+ "grade_share": {
+  "1": 0.1302,
+  "2": 0.1753,
+  "3": 0.6149,
+  "4": 0.0797
+ },
+ "params": {
+  "objective": "binary",
+  "metric": "binary_logloss",
+  "num_leaves": 63,
+  "learning_rate": 0.05,
+  "min_data_in_leaf": 200,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "num_threads": 4,
+  "seed": 0,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "features": 78,
+ "variants": {
+  "binary": {
+   "best_iter": 598,
+   "minutes": 10.2,
+   "holdout_recall_logloss": 0.25322765754086624,
+   "compare": {
+    "size_match": {
+     "matching": 100,
+     "compared": 100,
+     "mismatched": []
+    },
+    "paired_users": 100,
+    "per_model": {
+     "RWKV-Instant": {
+      "file": "RWKV-P",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.2683,
+      "LogLoss_w": 0.2966
+     },
+     "RWKV-Curve": {
+      "file": "RWKV",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3018,
+      "LogLoss_w": 0.3153
+     },
+     "GRU": {
+      "file": "GRU-short-secs-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3152,
+      "LogLoss_w": 0.3269
+     },
+     "LSTM": {
+      "file": "LSTM-short-secs-duration-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3158,
+      "LogLoss_w": 0.3264
+     },
+     "MOVING-AVG": {
+      "file": "MOVING-AVG",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3223,
+      "LogLoss_w": 0.3424
+     },
+     "FSRS-7 recency": {
+      "file": "FSRS-7-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3181,
+      "LogLoss_w": 0.3294
+     },
+     "Logistic Regression": {
+      "file": "LogisticRegression-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3197,
+      "LogLoss_w": 0.3331
+     },
+     "FSRS-6": {
+      "file": "FSRS-6-short",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3302,
+      "LogLoss_w": 0.3369
+     },
+     "DASH": {
+      "file": "DASH",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3465,
+      "LogLoss_w": 0.3527
+     },
+     "AVG": {
+      "file": "AVG",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3683,
+      "LogLoss_w": 0.3672
+     },
+     "HLR": {
+      "file": "HLR",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.4392,
+      "LogLoss_w": 0.4134
+     }
+    },
+    "table": [
+     {
+      "model": "GBDT (ours)",
+      "file": "ours",
+      "n_users": 100,
+      "LogLoss_w": 0.3138,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.2884,
+      "RMSE(bins)_w": 0.0304,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0404,
+      "AUC_w": 0.7605,
+      "AUC_n": 99,
+      "AUC_u": 0.7918
+     },
+     {
+      "model": "RWKV-Instant",
+      "file": "RWKV-P",
+      "n_users": 100,
+      "LogLoss_w": 0.2966,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.2683,
+      "RMSE(bins)_w": 0.0142,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0254,
+      "AUC_w": 0.7956,
+      "AUC_n": 99,
+      "AUC_u": 0.8258
+     },
+     {
+      "model": "RWKV-Curve",
+      "file": "RWKV",
+      "n_users": 100,
+      "LogLoss_w": 0.3153,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3018,
+      "RMSE(bins)_w": 0.0307,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0505,
+      "AUC_w": 0.7558,
+      "AUC_n": 99,
+      "AUC_u": 0.766
+     },
+     {
+      "model": "GRU",
+      "file": "GRU-short-secs-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3269,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3152,
+      "RMSE(bins)_w": 0.0327,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0533,
+      "AUC_w": 0.7149,
+      "AUC_n": 99,
+      "AUC_u": 0.7277
+     },
+     {
+      "model": "LSTM",
+      "file": "LSTM-short-secs-duration-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3264,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3158,
+      "RMSE(bins)_w": 0.0317,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0518,
+      "AUC_w": 0.7166,
+      "AUC_n": 99,
+      "AUC_u": 0.7249
+     },
+     {
+      "model": "MOVING-AVG",
+      "file": "MOVING-AVG",
+      "n_users": 100,
+      "LogLoss_w": 0.3424,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3223,
+      "RMSE(bins)_w": 0.0479,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0552,
+      "AUC_w": 0.6524,
+      "AUC_n": 99,
+      "AUC_u": 0.6815
+     },
+     {
+      "model": "FSRS-7 recency",
+      "file": "FSRS-7-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3294,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3181,
+      "RMSE(bins)_w": 0.0373,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0564,
+      "AUC_w": 0.7084,
+      "AUC_n": 99,
+      "AUC_u": 0.7175
+     },
+     {
+      "model": "Logistic Regression",
+      "file": "LogisticRegression-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3331,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3197,
+      "RMSE(bins)_w": 0.0386,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0565,
+      "AUC_w": 0.6891,
+      "AUC_n": 99,
+      "AUC_u": 0.7059
+     },
+     {
+      "model": "FSRS-6",
+      "file": "FSRS-6-short",
+      "n_users": 100,
+      "LogLoss_w": 0.3369,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3302,
+      "RMSE(bins)_w": 0.0427,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0652,
+      "AUC_w": 0.686,
+      "AUC_n": 99,
+      "AUC_u": 0.6961
+     },
+     {
+      "model": "DASH",
+      "file": "DASH",
+      "n_users": 100,
+      "LogLoss_w": 0.3527,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3465,
+      "RMSE(bins)_w": 0.0569,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0775,
+      "AUC_w": 0.6183,
+      "AUC_n": 99,
+      "AUC_u": 0.624
+     },
+     {
+      "model": "AVG",
+      "file": "AVG",
+      "n_users": 100,
+      "LogLoss_w": 0.3672,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3683,
+      "RMSE(bins)_w": 0.0735,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0939,
+      "AUC_w": 0.496,
+      "AUC_n": 99,
+      "AUC_u": 0.5118
+     },
+     {
+      "model": "HLR",
+      "file": "HLR",
+      "n_users": 100,
+      "LogLoss_w": 0.4134,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.4392,
+      "RMSE(bins)_w": 0.0998,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.1223,
+      "AUC_w": 0.6239,
+      "AUC_n": 99,
+      "AUC_u": 0.6306
+     }
+    ],
+    "bootstrap": {
+     "GBDT - FSRS-6": {
+      "mean": -0.023157865905138998,
+      "lo": -0.033382216934976644,
+      "hi": -0.015494936051395502,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - RWKV-Instant": {
+      "mean": 0.017192552365996625,
+      "lo": 0.014103364442063716,
+      "hi": 0.021510068745126128,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - RWKV-Curve": {
+      "mean": -0.0015007082194179,
+      "lo": -0.009338989490055457,
+      "hi": 0.0036311168738462837,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - GRU": {
+      "mean": -0.0130921605579037,
+      "lo": -0.02215906267483688,
+      "hi": -0.006608158309599381,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - AVG": {
+      "mean": -0.053419637113811876,
+      "lo": -0.06499838905835809,
+      "hi": -0.044245566771842854,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - MOVING-AVG": {
+      "mean": -0.0285649298842571,
+      "lo": -0.03333244967763674,
+      "hi": -0.023343782293796262,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     }
+    },
+    "ci": 0.99,
+    "n_boot": 1000
+   }
+  },
+  "grade4": {
+   "best_iter": 453,
+   "minutes": 32.7,
+   "holdout_recall_logloss": 0.255270909863192,
+   "compare": {
+    "size_match": {
+     "matching": 100,
+     "compared": 100,
+     "mismatched": []
+    },
+    "paired_users": 100,
+    "per_model": {
+     "RWKV-Instant": {
+      "file": "RWKV-P",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.2683,
+      "LogLoss_w": 0.2966
+     },
+     "RWKV-Curve": {
+      "file": "RWKV",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3018,
+      "LogLoss_w": 0.3153
+     },
+     "GRU": {
+      "file": "GRU-short-secs-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3152,
+      "LogLoss_w": 0.3269
+     },
+     "LSTM": {
+      "file": "LSTM-short-secs-duration-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3158,
+      "LogLoss_w": 0.3264
+     },
+     "MOVING-AVG": {
+      "file": "MOVING-AVG",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3223,
+      "LogLoss_w": 0.3424
+     },
+     "FSRS-7 recency": {
+      "file": "FSRS-7-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3181,
+      "LogLoss_w": 0.3294
+     },
+     "Logistic Regression": {
+      "file": "LogisticRegression-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3197,
+      "LogLoss_w": 0.3331
+     },
+     "FSRS-6": {
+      "file": "FSRS-6-short",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3302,
+      "LogLoss_w": 0.3369
+     },
+     "DASH": {
+      "file": "DASH",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3465,
+      "LogLoss_w": 0.3527
+     },
+     "AVG": {
+      "file": "AVG",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.3683,
+      "LogLoss_w": 0.3672
+     },
+     "HLR": {
+      "file": "HLR",
+      "n_users": 100,
+      "n_ours_only": 0,
+      "LogLoss_u": 0.4392,
+      "LogLoss_w": 0.4134
+     }
+    },
+    "table": [
+     {
+      "model": "GBDT (ours)",
+      "file": "ours",
+      "n_users": 100,
+      "LogLoss_w": 0.3191,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.2917,
+      "RMSE(bins)_w": 0.0417,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0453,
+      "AUC_w": 0.7563,
+      "AUC_n": 99,
+      "AUC_u": 0.7869
+     },
+     {
+      "model": "RWKV-Instant",
+      "file": "RWKV-P",
+      "n_users": 100,
+      "LogLoss_w": 0.2966,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.2683,
+      "RMSE(bins)_w": 0.0142,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0254,
+      "AUC_w": 0.7956,
+      "AUC_n": 99,
+      "AUC_u": 0.8258
+     },
+     {
+      "model": "RWKV-Curve",
+      "file": "RWKV",
+      "n_users": 100,
+      "LogLoss_w": 0.3153,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3018,
+      "RMSE(bins)_w": 0.0307,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0505,
+      "AUC_w": 0.7558,
+      "AUC_n": 99,
+      "AUC_u": 0.766
+     },
+     {
+      "model": "GRU",
+      "file": "GRU-short-secs-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3269,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3152,
+      "RMSE(bins)_w": 0.0327,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0533,
+      "AUC_w": 0.7149,
+      "AUC_n": 99,
+      "AUC_u": 0.7277
+     },
+     {
+      "model": "LSTM",
+      "file": "LSTM-short-secs-duration-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3264,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3158,
+      "RMSE(bins)_w": 0.0317,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0518,
+      "AUC_w": 0.7166,
+      "AUC_n": 99,
+      "AUC_u": 0.7249
+     },
+     {
+      "model": "MOVING-AVG",
+      "file": "MOVING-AVG",
+      "n_users": 100,
+      "LogLoss_w": 0.3424,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3223,
+      "RMSE(bins)_w": 0.0479,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0552,
+      "AUC_w": 0.6524,
+      "AUC_n": 99,
+      "AUC_u": 0.6815
+     },
+     {
+      "model": "FSRS-7 recency",
+      "file": "FSRS-7-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3294,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3181,
+      "RMSE(bins)_w": 0.0373,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0564,
+      "AUC_w": 0.7084,
+      "AUC_n": 99,
+      "AUC_u": 0.7175
+     },
+     {
+      "model": "Logistic Regression",
+      "file": "LogisticRegression-short-secs-recency-equalize_test_with_non_secs",
+      "n_users": 100,
+      "LogLoss_w": 0.3331,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3197,
+      "RMSE(bins)_w": 0.0386,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0565,
+      "AUC_w": 0.6891,
+      "AUC_n": 99,
+      "AUC_u": 0.7059
+     },
+     {
+      "model": "FSRS-6",
+      "file": "FSRS-6-short",
+      "n_users": 100,
+      "LogLoss_w": 0.3369,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3302,
+      "RMSE(bins)_w": 0.0427,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0652,
+      "AUC_w": 0.686,
+      "AUC_n": 99,
+      "AUC_u": 0.6961
+     },
+     {
+      "model": "DASH",
+      "file": "DASH",
+      "n_users": 100,
+      "LogLoss_w": 0.3527,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3465,
+      "RMSE(bins)_w": 0.0569,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0775,
+      "AUC_w": 0.6183,
+      "AUC_n": 99,
+      "AUC_u": 0.624
+     },
+     {
+      "model": "AVG",
+      "file": "AVG",
+      "n_users": 100,
+      "LogLoss_w": 0.3672,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.3683,
+      "RMSE(bins)_w": 0.0735,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.0939,
+      "AUC_w": 0.496,
+      "AUC_n": 99,
+      "AUC_u": 0.5118
+     },
+     {
+      "model": "HLR",
+      "file": "HLR",
+      "n_users": 100,
+      "LogLoss_w": 0.4134,
+      "LogLoss_n": 100,
+      "LogLoss_u": 0.4392,
+      "RMSE(bins)_w": 0.0998,
+      "RMSE(bins)_n": 100,
+      "RMSE(bins)_u": 0.1223,
+      "AUC_w": 0.6239,
+      "AUC_n": 99,
+      "AUC_u": 0.6306
+     }
+    ],
+    "bootstrap": {
+     "GBDT - FSRS-6": {
+      "mean": -0.01781241221743818,
+      "lo": -0.02880369148893565,
+      "hi": -0.00934409268109498,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - RWKV-Instant": {
+      "mean": 0.022538006053697445,
+      "lo": 0.01720327424276084,
+      "hi": 0.029186946653643724,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - RWKV-Curve": {
+      "mean": 0.0038447454682829173,
+      "lo": -0.0068007560670287305,
+      "hi": 0.011280058478063895,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - GRU": {
+      "mean": -0.007746706870202881,
+      "lo": -0.01874567143900586,
+      "hi": -0.0003009783199859085,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - AVG": {
+      "mean": -0.048074183426111056,
+      "lo": -0.06059193557288021,
+      "hi": -0.038763082606546546,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     },
+     "GBDT - MOVING-AVG": {
+      "mean": -0.02321947619655628,
+      "lo": -0.028617580226339676,
+      "hi": -0.01877402969122572,
+      "ci": 0.99,
+      "n_boot": 1000,
+      "n_users": 100
+     }
+    },
+    "ci": 0.99,
+    "n_boot": 1000
+   }
+  }
+ },
+ "grade4_minus_binary": {
+  "diff": 0.00535,
+  "lo": 0.00227,
+  "hi": 0.00914,
+  "n_users": 100,
+  "wins_b": 21
+ },
+ "minutes": 46.5
+}
