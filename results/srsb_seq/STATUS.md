@@ -66,3 +66,12 @@ GPU quota at launch: 23 h left this week.
   `seq_cache_all3200.tar` as output (expect ~5-6 h). GPU sessions then attach that output and skip the 1-2 h rebuild;
   it also covers the 3,000-user step.
 - Calibration check: oracle per-user recalibration gains only 0.003 of the 0.017 gap -> the gap is ranking.
+
+## 2026-11-20 ~22:30 IST: upstream srs-benchmark update
+
+- external/srs-benchmark fast-forwarded 4ddb9fd -> 57c0b07 ("Speed up data preprocessing 17-52x with
+  bit-identical outputs", #362; plus a README fix). Checked: user_events for 2001, 8011, 8002 are identical to the
+  existing cache; 2001 now 1.0 s instead of ~25 s. 60 seq/fx tests pass. The next Kaggle code dataset must include
+  this version (cache builds become minutes, not hours) and the RWKV checkpoints (pretrain/RWKV_*.pth).
+- RWKV checkpoint reproduction (RNN mode, CPU): user 8052 LL 0.00433 (published 0.00445), user 8011 LL 0.4265 /
+  AUC 0.775 (published 0.4270 / 0.774); our GBDT on 8011: 0.4402 / 0.756.
