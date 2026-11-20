@@ -323,6 +323,75 @@ def _session(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[SESSION_COLS].astype(np.float64)
 
 
+# ---- group "deckrecent": the card's deck and note, recent activity in the deck and in the note -------
+#
+# deck and note come from the cards side table (card_id -> note_id, deck_id). A row whose card is missing from
+# the side table, or has no note or deck, is NaN and does not count in any state below. "Earlier" = stream
+# positions < t, all rows (first reviews included) unless stated.
+#   deck_ewm20          = EWM of y over the earlier rows of the same deck, alpha 0.1, pandas adjust=False (the first
+#                         value is the first y; each new y: e = 0.1*y + 0.9*e). NaN if the deck has no earlier row.
+#   deck_new_today      = first reviews today (same day_offset) in the same deck before t
+#   note_reviews_today  = earlier reviews today of OTHER cards of the same note (own card excluded)
+#   deck_days_since     = day_offset(t) - day_offset of the deck's previous row (NaN if none)
+DECK_COLS = ["deck_ewm20", "deck_new_today", "note_reviews_today", "deck_days_since"]
+DECK_EWM_ALPHA = 0.1
+
+
+def _deck_ewm_loop(code, y, n_codes, alpha, out):
+    """Sequential EWM per deck (numba). code: deck index per row, -1 = unknown (output NaN, no state). Each row
+    reads the deck state before it is updated with that row's y."""
+    ewm = np.zeros(n_codes, np.float64)
+    cnt = np.zeros(n_codes, np.int64)
+    for i in range(code.shape[0]):
+        d = code[i]
+        if d < 0:
+            out[i] = np.nan
+            continue
+        out[i] = ewm[d] if cnt[d] > 0 else np.nan
+        if cnt[d] == 0:
+            ewm[d] = y[i]
+        else:
+            ewm[d] = alpha * y[i] + (1.0 - alpha) * ewm[d]
+        cnt[d] += 1
+
+
+_deck_ewm_kernel = njit(cache=True)(_deck_ewm_loop)
+
+
+def _deckrecent(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "deckrecent" group (formulas in the block above). cards: side table with card_id, note_id, deck_id."""
+    n = len(stream)
+    out = pd.DataFrame(np.nan, index=stream.index, columns=DECK_COLS, dtype=np.float64)
+    if cards is None or n == 0:
+        return out
+    side = cards.drop_duplicates("card_id").set_index("card_id")
+    card = stream["card_id"].to_numpy()
+    note = side["note_id"].reindex(card).to_numpy()
+    deck = side["deck_id"].reindex(card).to_numpy()
+    known = pd.notna(note) & pd.notna(deck)
+    dcode = np.where(known, pd.factorize(deck)[0], -1).astype(np.int64)
+    ncode = np.where(known, pd.factorize(note)[0], -1).astype(np.int64)
+    day = stream["day_offset"].to_numpy(np.int64)
+    first = stream["is_first"].to_numpy(bool)
+    y = stream["y"].to_numpy(np.float64)
+
+    ewm = np.empty(n, np.float64)
+    _deck_ewm_kernel(dcode, y, int(dcode.max()) + 1 if dcode.max() >= 0 else 0, DECK_EWM_ALPHA, ewm)
+
+    kf = (first & known).astype(np.float64)
+    new_today = pd.Series(kf).groupby([dcode, day]).cumsum().to_numpy() - kf          # exclusive
+
+    note_today = (pd.Series(np.arange(n)).groupby([ncode, day]).cumcount().to_numpy()
+                  - pd.Series(np.arange(n)).groupby([card, day]).cumcount().to_numpy()).astype(np.float64)
+
+    deck_prev_day = pd.Series(day.astype(np.float64)).groupby(dcode).shift(1).to_numpy()
+    days_since = day - deck_prev_day
+
+    res = np.column_stack([ewm, new_today, note_today, days_since]).astype(np.float64)
+    res[~known] = np.nan
+    return pd.DataFrame(res, index=stream.index, columns=DECK_COLS)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -332,6 +401,7 @@ GROUPS = {
     "interference": _interference,
     "weekday": _weekday,
     "session": _session,
+    "deckrecent": _deckrecent,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -340,6 +410,7 @@ GROUP_COLUMNS = {
     "interference": INTERF_COLS,
     "weekday": WEEKDAY_COLS,
     "session": SESSION_COLS,
+    "deckrecent": DECK_COLS,
 }
 
 
@@ -352,7 +423,7 @@ def group_columns(name: str) -> list[str]:
 
 CACHE_VERSION = 1
 GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": (),
-                 "session": ()}   # helper functions each group calls (their source enters its key)
+                 "session": (), "deckrecent": (_deck_ewm_loop,)}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
