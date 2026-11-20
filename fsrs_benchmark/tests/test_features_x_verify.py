@@ -168,9 +168,9 @@ def test_cache_key_is_per_code_hash(tmp_path, monkeypatch):
         DATA / "revlogs" / "user_id=8002" / "data.parquet").is_file() else None
     if raw is None:
         pytest.skip("local data not present")
-    monkeypatch.setattr(X, "code_hash", lambda: "1" * 16)
+    monkeypatch.setattr(X, "group_code_hash", lambda g: "1" * 16)
     X.user_group_table(8002, "ratios", data_dir=DATA, cache_dir=tmp_path)
-    monkeypatch.setattr(X, "code_hash", lambda: "2" * 16)
+    monkeypatch.setattr(X, "group_code_hash", lambda g: "2" * 16)
     X.user_group_table(8002, "ratios", data_dir=DATA, cache_dir=tmp_path)
     assert (tmp_path / "ratios" / ("1" * 16) / "u8002.npz").is_file()
     assert (tmp_path / "ratios" / ("2" * 16) / "u8002.npz").is_file()

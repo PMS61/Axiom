@@ -11,11 +11,13 @@ of t: card_id, day_offset, elapsed_days, elapsed_seconds, state and the card's n
 never use the rating, y or duration of row t or later rows. assert_past_only() checks this for any group.
 
 user_group_table() turns a group into the table aligned with the base GBDT feature cache (the scored rows of
-the seq event cache, in stream order) and caches it per group and per code hash of this file.
+the seq event cache, in stream order) and caches it per group, keyed by that group's code hash.
 """
 from __future__ import annotations
 
 import hashlib
+import inspect
+import json
 import os
 from pathlib import Path
 
@@ -27,7 +29,6 @@ from fsrs_benchmark.srsb import run_gbdt as R
 MAX_CARD_REVIEWS = 128          # = cfg.max_seq_len * 2, as everywhere else
 DATA_DIR = Path("data/anki10k")
 CACHE_DIR = Path("data/anki10k/fx_cache")
-SOURCE = Path(__file__)
 
 
 # ---- group "ratios": gap of the current review relative to the card's earlier gaps --------------------
@@ -85,9 +86,39 @@ def group_columns(name: str) -> list[str]:
     return list(GROUP_COLUMNS[name])
 
 
-def code_hash() -> str:
-    """First 16 hex digits of sha256 over this file's source. A cache entry is valid only for this code."""
-    return hashlib.sha256(SOURCE.read_bytes()).hexdigest()[:16]
+CACHE_VERSION = 1
+GROUP_HELPERS = {"ratios": ()}      # shared helper functions each group calls (their source enters its key)
+
+
+def group_code_hash(group: str) -> str:
+    """First 16 hex digits of sha256 over the code that determines one group's table: the group function,
+    its columns, the helpers it calls and the review-stream builder. Other groups' code is not included, so
+    adding a group does not invalidate the caches of existing groups."""
+    if group not in GROUPS:
+        raise KeyError(f"unknown feature group {group!r}")
+    parts = [CACHE_VERSION, group, repr(GROUP_COLUMNS[group]), inspect.getsource(GROUPS[group]),
+             [inspect.getsource(h) for h in GROUP_HELPERS.get(group, ())],
+             inspect.getsource(R.review_stream)]
+    return hashlib.sha256(json.dumps(parts, default=str).encode()).hexdigest()[:16]
+
+
+def _input_stats(data_dir: Path, uid: int) -> dict:
+    """Size and mtime_ns of every file the table is built from (None when absent). A rebuilt input
+    therefore misses the cache instead of being served stale."""
+    files = {
+        "revlog": data_dir / "revlogs" / f"user_id={uid}" / "data.parquet",
+        "cards": data_dir / "cards" / f"user_id={uid}" / "data.parquet",
+        "decks": data_dir / "decks" / f"user_id={uid}" / "data.parquet",
+        "seq": data_dir / "seq_cache" / f"u{uid}.npz",
+    }
+    out = {}
+    for k, p in files.items():
+        if p.is_file():
+            st = p.stat()
+            out[k] = [int(st.st_size), int(st.st_mtime_ns)]
+        else:
+            out[k] = None
+    return out
 
 
 # ---- per-user tables aligned with the base GBDT cache ----------------------------------------------
@@ -105,15 +136,18 @@ def user_group_table(uid: int, group: str, data_dir=DATA_DIR, cache_dir=CACHE_DI
     """Group `group` for the scored rows of user `uid`, [n_scored, n_cols] float32, in stream order.
 
     The scored rows are seq_cache/u<uid>.npz review_th[scored]. Raises RuntimeError if one of them is missing
-    from the review stream. The result is cached at <cache_dir>/<group>/<code_hash>/u<uid>.npz.
+    from the review stream. The result is cached at <cache_dir>/<group>/<group_code_hash>/u<uid>.npz, with the
+    sizes and mtimes of its input files stored in the entry; an entry is used only if both still match.
     """
     if group not in GROUPS:
         raise KeyError(f"unknown feature group {group!r}")
     data_dir, cache_dir = Path(data_dir), Path(cache_dir)
-    path = cache_dir / group / code_hash() / f"u{uid}.npz"
+    path = cache_dir / group / group_code_hash(group) / f"u{uid}.npz"
+    inputs = _input_stats(data_dir, uid)
     if path.is_file():
         with np.load(path) as z:
-            return z["X"]
+            if json.loads(str(z["meta"]))["inputs"] == inputs:
+                return z["X"]
 
     raw = pd.read_parquet(data_dir / "revlogs" / f"user_id={uid}" / "data.parquet")
     stream = R.review_stream(raw, MAX_CARD_REVIEWS)
@@ -131,7 +165,7 @@ def user_group_table(uid: int, group: str, data_dir=DATA_DIR, cache_dir=CACHE_DI
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "wb") as f:
-        np.savez(f, X=X)
+        np.savez(f, X=X, meta=np.array(json.dumps({"inputs": inputs})))
     os.replace(tmp, path)
     return X
 
@@ -144,7 +178,8 @@ def _rotate_rating(r: np.ndarray) -> np.ndarray:
 
 def _perturb_from(stream: pd.DataFrame, start: int, outcome_only: bool) -> pd.DataFrame:
     """Copy of stream with rows at positions >= start changed. outcome_only: only rating, y and duration.
-    Otherwise every column except card_id and is_first (which fix the stream's structure) is changed."""
+    Otherwise every column except card_id (which fixes the stream's structure) is changed: is_first is
+    toggled and dt_days shifted as well."""
     s = stream.copy()
     m = np.zeros(len(s), bool)
     m[start:] = True
@@ -170,6 +205,12 @@ def _perturb_from(stream: pd.DataFrame, start: int, outcome_only: bool) -> pd.Da
         day = s["day_offset"].to_numpy(np.int64).copy()
         day[m] += 1
         s["day_offset"] = day
+        isf = s["is_first"].to_numpy(bool).copy()
+        isf[m] = ~isf[m]
+        s["is_first"] = isf
+        dt = s["dt_days"].to_numpy(float).copy()
+        dt[m] += 1.0
+        s["dt_days"] = dt
     return s
 
 
@@ -179,6 +220,8 @@ def _append_copies(stream: pd.DataFrame, k: int = 2) -> pd.DataFrame:
     tail["rating"] = _rotate_rating(tail["rating"].to_numpy(np.int64))
     tail["y"] = (tail["rating"] >= 2).astype(np.int64)
     tail["duration"] = tail["duration"] + 999
+    tail["elapsed_days"] = tail["elapsed_days"].clip(lower=0)          # copies are second or later reviews
+    tail["elapsed_seconds"] = tail["elapsed_seconds"].clip(lower=0)
     tail["is_first"] = False                    # copies of rows whose cards already appear earlier
     tail.index = pd.Index(stream.index.max() + 1 + np.arange(len(tail)), name=stream.index.name)
     return pd.concat([stream, tail])

@@ -1,7 +1,6 @@
 """Tests for fsrs_benchmark/srsb/features_x.py (plan Phase 1, task 1.1): registry, cache hit/miss, alignment with
 the base feature cache for users 2001 and 8002, a hand-computed toy check of the "ratios" formulas and the
 past-only leak test. Only train users (2001-2300) and validation users (8001-8100) are read."""
-import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -57,11 +56,19 @@ def test_registry_and_columns():
         X.group_columns("nope")
     with pytest.raises(KeyError):
         X.user_group_table(5, "nope", data_dir=DATA, cache_dir=DATA / "unused")
+    with pytest.raises(KeyError):
+        X.group_code_hash("nope")
 
 
-def test_code_hash_is_sha256_of_source():
-    expect = hashlib.sha256(Path(X.__file__).read_bytes()).hexdigest()[:16]
-    assert X.code_hash() == expect and len(expect) == 16
+def test_group_key_is_per_group_and_ignores_other_groups(monkeypatch):
+    before = X.group_code_hash("ratios")
+    assert len(before) == 16
+    monkeypatch.setitem(X.GROUPS, "dummy", lambda s, c, d: pd.DataFrame({"d": 0.0}, index=s.index))
+    monkeypatch.setitem(X.GROUP_COLUMNS, "dummy", ["d"])
+    assert X.group_code_hash("ratios") == before          # adding a group leaves ratios' cache valid
+    assert X.group_code_hash("dummy") != before
+    monkeypatch.setitem(X.GROUPS, "ratios", lambda s, c, d: X._ratios(s, c, d) * 1.0)   # changed group code
+    assert X.group_code_hash("ratios") != before
 
 
 # ---- ratios formulas on a hand-computed toy stream -----------------------------------------------------
@@ -126,7 +133,7 @@ def test_cache_hit_and_miss_on_code_change(tmp_path, monkeypatch):
         return real(stream, cards, decks)
 
     monkeypatch.setitem(X.GROUPS, "ratios", counting)
-    monkeypatch.setattr(X, "code_hash", lambda: "a" * 16)
+    monkeypatch.setattr(X, "group_code_hash", lambda g: "a" * 16)
     first = X.user_group_table(5, "ratios", data_dir=data, cache_dir=cache)
     assert len(calls) == 1 and first.shape == (6, 4) and first.dtype == np.float32
     assert (cache / "ratios" / ("a" * 16) / "u5.npz").is_file()
@@ -135,7 +142,7 @@ def test_cache_hit_and_miss_on_code_change(tmp_path, monkeypatch):
     assert len(calls) == 1
     np.testing.assert_array_equal(first, again)
 
-    monkeypatch.setattr(X, "code_hash", lambda: "b" * 16)                       # code changed: miss
+    monkeypatch.setattr(X, "group_code_hash", lambda g: "b" * 16)                       # code changed: miss
     third = X.user_group_table(5, "ratios", data_dir=data, cache_dir=cache)
     assert len(calls) == 2 and (cache / "ratios" / ("b" * 16) / "u5.npz").is_file()
     np.testing.assert_array_equal(first, third)
@@ -177,3 +184,20 @@ def test_alignment_with_base_cache(uid, tmp_path):
     # second call is a cache hit and returns the same table
     np.testing.assert_array_equal(
         got, X.user_group_table(uid, "ratios", data_dir=DATA, cache_dir=tmp_path / "cache"))
+
+
+def test_cache_misses_when_seq_cache_rebuilt(tmp_path, monkeypatch):
+    import os
+    data, cache = tmp_path / "data", tmp_path / "cache"
+    _write_user(data, 5, _raw_toy(), scored=[0, 0, 1, 1, 1, 1, 1, 1])
+    calls = []
+    real = X._ratios
+    monkeypatch.setitem(X.GROUPS, "ratios", lambda s, c, d: (calls.append(1), real(s, c, d))[1])
+    X.user_group_table(5, "ratios", data_dir=data, cache_dir=cache)
+    X.user_group_table(5, "ratios", data_dir=data, cache_dir=cache)
+    assert len(calls) == 1                                          # hit
+    seq = data / "seq_cache" / "u5.npz"
+    st = seq.stat()
+    os.utime(seq, ns=(st.st_atime_ns, st.st_mtime_ns + 10**9))      # the seq cache was rebuilt
+    X.user_group_table(5, "ratios", data_dir=data, cache_dir=cache)
+    assert len(calls) == 2                                          # miss, recomputed
