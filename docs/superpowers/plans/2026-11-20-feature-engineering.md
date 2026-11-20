@@ -110,6 +110,11 @@ After each group: the orchestrator runs fx_eval with that group alone on top of 
 
 ## Phase 3: combine
 
+- Task 3.0 (trainer bake-off, after the feature set is chosen): on identical rows and the chosen features, compare
+  LightGBM final params vs (a) 255 leaves lr 0.02, (b) linear_tree=True, (c) DART, (d) 12M rows, (e) XGBoost hist,
+  (f) CatBoost, (g) small MLP on standardized features (torch). Paired CI vs the LightGBM baseline. Expected
+  gain small (63 vs 15 leaves gave 0.001; 1,500 users gave 0.002); kept only if the CI clearly favours it.
+
 - Task 3.1: fx_eval with all groups whose single-group gain is < 0 (helps) with the CI upper end <= +0.0005; then
   greedy backward removal if any group hurts in the combination. Record.
 - Task 3.2: online layer on top of the best GBDT (reuse `online_adapt` design/kernel; online layer needs features
