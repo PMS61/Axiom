@@ -239,6 +239,38 @@ def _interference(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[INTERF_COLS].astype(np.float64)
 
 
+# ---- group "weekday": recall rate by day of the week (relative to the user's first review) ----------
+#
+# first_day = day_offset of the stream's first row (position 0; never a later row). d = (day_offset(t) - first_day)
+# mod 7. A "scored-like" row q is a non-first review with elapsed_days >= 1 (y = rating >= 2). Only scored-like
+# rows strictly before t are used. u_rate = the user's earlier overall rate over scored-like rows (0.9 if none).
+#   dow     = d
+#   dow_n   = number of earlier scored-like rows with the same d
+#   dow_rate= (sum of their y + 2 * u_rate) / (dow_n + 2)
+WEEKDAY_COLS = ["dow", "dow_rate", "dow_n"]
+
+
+def _weekday(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "weekday" group (formulas in the block above). Exclusive cumulative sums, O(n)."""
+    n = len(stream)
+    day = stream["day_offset"].to_numpy(np.int64)
+    first_day = int(day[0]) if n else 0
+    d = np.mod(day - first_day, 7)
+    el = stream["elapsed_days"].to_numpy(np.float64)
+    first = stream["is_first"].to_numpy(bool)
+    y = stream["y"].to_numpy(np.float64)
+    q = ((~first) & (el >= 1)).astype(np.float64)              # scored-like rows
+    yq = q * y
+    cq_all = np.cumsum(q) - q                                   # earlier scored-like rows, all weekdays
+    cy_all = np.cumsum(yq) - yq
+    n_d = pd.Series(q).groupby(d).cumsum().to_numpy() - q      # earlier scored-like rows, same weekday
+    s_d = pd.Series(yq).groupby(d).cumsum().to_numpy() - yq
+    u = np.where(cq_all > 0, cy_all / np.maximum(cq_all, 1.0), 0.9)
+    rate = (s_d + 2.0 * u) / (n_d + 2.0)
+    out = pd.DataFrame({"dow": d.astype(np.float64), "dow_rate": rate, "dow_n": n_d}, index=stream.index)
+    return out[WEEKDAY_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -246,12 +278,14 @@ GROUPS = {
     "carddepth": _carddepth,
     "tod": _tod,
     "interference": _interference,
+    "weekday": _weekday,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
     "carddepth": CARD_COLS,
     "tod": TOD_COLS,
     "interference": INTERF_COLS,
+    "weekday": WEEKDAY_COLS,
 }
 
 
@@ -263,7 +297,7 @@ def group_columns(name: str) -> list[str]:
 
 
 CACHE_VERSION = 1
-GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": ()}   # helper functions each group calls (their source enters its key)
+GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": ()}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
