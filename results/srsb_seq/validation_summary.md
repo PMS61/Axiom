@@ -41,3 +41,15 @@ Notes
 Reading: the information is spread over many weak features; a decoupled small set loses accuracy, and removing
 redundancy does not reveal hidden gain. The gap to RWKV (0.2966) is missing information, not redundancy, so new
 features must carry NEW information (step 2: find where the sequence model beats the GBDT).
+
+## Where a_M beats or loses to the GBDT (`seq/gap_slices.py`, per test row, validation)
+
+- a_M is worse than the GBDT by 0.0087 nats per row on average; better on 44/100 users.
+- The loss concentrates on long card histories: by card_n quintile the gain (GBDT LL - a_M LL) is
+  +0.0010, +0.0001, -0.0033, -0.0123, -0.0291 (same pattern for card_lapses, rc1, rc3, f_D, since_first), and on
+  low-recall contexts (low gap_bkt_rate / deck_rate / ewm: -0.02). On young cards a_M is about even.
+- Likely cause: training reads only each user's FIRST 32,768 events (max_events), so cards with long histories
+  are rare in training; and chunked BPTT (8,192) cuts the gradient through long card memories.
+- Next for model A (GPU quota resets 2026-11-21): train on later parts of the stream too (larger max_events or
+  random windows with a warm-up), before more architecture switches. No feature ideas for the GBDT yet: the
+  sequence model is not better in any large slice.
