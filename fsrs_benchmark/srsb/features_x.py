@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from numba import njit
 
 from fsrs_benchmark.srsb import run_gbdt as R
 
@@ -69,13 +70,116 @@ def _ratios(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[RATIO_COLS].astype(np.float64)
 
 
+# ---- group "carddepth": the card's own history of successes and failures ----------------------------
+#
+# For row t of card c, "earlier" = c's rows strictly before t, prev = c's last earlier row. Success = rating >= 2,
+# failure = rating 1 (first reviews count too). Every feature is NaN when c has no earlier row (t is its first).
+#   streak              = consecutive successes of c ending at prev (0 if prev failed)
+#   since_lapse_reviews = number of c's earlier reviews after its last failure (0 if prev failed);
+#                         NaN if c has no failure before t
+#   since_lapse_days    = day_offset(t) - day_offset of c's last failure; NaN if no failure before t
+#   lapses_last5        = failures among the last min(5, #earlier) earlier reviews of c
+#   hard_last5          = rating-2 count among those reviews; easy_last5 = rating-4 count
+#   max_success_gap     = max elapsed_days over c's earlier successful non-first reviews; NaN if none
+#   card_dur_trend      = mean duration of c's last min(2, #earlier) earlier reviews / mean duration of all of
+#                         c's earlier reviews (NaN if that mean is 0)
+CARD_COLS = ["streak", "since_lapse_reviews", "since_lapse_days", "lapses_last5", "hard_last5", "easy_last5",
+             "max_success_gap", "card_dur_trend"]
+
+
+def _carddepth_loop(code, rating, day, dur, el, n_cards, out):
+    """Sequential pass over the stream in order (numba). code: card index 0..n_cards-1 per row; rating, day,
+    dur, el per row (el NaN on a card's first review). Fills out [n, 8] in place. Each row reads the card state
+    before it is updated with that row, so features of row t use only earlier rows."""
+    n = code.shape[0]
+    cnt = np.zeros(n_cards, np.int64)               # earlier reviews of each card
+    run = np.zeros(n_cards, np.int64)               # consecutive successes ending at the card's last review
+    last_idx = np.full(n_cards, -1, np.int64)       # row index of each card's last review
+    prev_idx = np.full(n, -1, np.int64)             # row index of the same card's review before row i
+    last_fail_ord = np.full(n_cards, -1, np.int64)  # 0-based review ordinal of the card's last failure
+    last_fail_day = np.zeros(n_cards, np.float64)
+    max_sg = np.full(n_cards, -1.0)                 # max el over successful reviews; -1 = none yet
+    sum_dur = np.zeros(n_cards, np.float64)
+    for i in range(n):
+        c = code[i]
+        k = cnt[c]
+        if k == 0:
+            for j in range(8):
+                out[i, j] = np.nan
+        else:
+            out[i, 0] = run[c]
+            if last_fail_ord[c] < 0:
+                out[i, 1] = np.nan
+                out[i, 2] = np.nan
+            else:
+                out[i, 1] = k - 1 - last_fail_ord[c]
+                out[i, 2] = day[i] - last_fail_day[c]
+            m = min(5, k)
+            lapses = 0
+            hard = 0
+            easy = 0
+            j = last_idx[c]
+            for s in range(m):
+                r = rating[j]
+                if r == 1:
+                    lapses += 1
+                elif r == 2:
+                    hard += 1
+                elif r == 4:
+                    easy += 1
+                j = prev_idx[j]
+            out[i, 3] = lapses
+            out[i, 4] = hard
+            out[i, 5] = easy
+            out[i, 6] = max_sg[c] if max_sg[c] >= 0 else np.nan
+            m2 = min(2, k)
+            last2 = 0.0
+            j = last_idx[c]
+            for s in range(m2):
+                last2 += dur[j]
+                j = prev_idx[j]
+            last2 /= m2
+            allmean = sum_dur[c] / k
+            out[i, 7] = last2 / allmean if allmean > 0 else np.nan
+        # update the card's state with row i (after its features are written)
+        prev_idx[i] = last_idx[c]
+        last_idx[c] = i
+        if rating[i] >= 2:
+            run[c] += 1
+            if el[i] == el[i] and el[i] > max_sg[c]:          # el is NaN on a first review
+                max_sg[c] = el[i]
+        else:
+            run[c] = 0
+            last_fail_ord[c] = k
+            last_fail_day[c] = day[i]
+        sum_dur[c] += dur[i]
+        cnt[c] = k + 1
+
+
+_carddepth_kernel = njit(cache=True)(_carddepth_loop)
+
+
+def _carddepth(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "carddepth" group (formulas in the block above)."""
+    code = pd.factorize(stream["card_id"])[0].astype(np.int64)
+    first = stream["is_first"].to_numpy(bool)
+    el = stream["elapsed_days"].astype(float).where(~first).to_numpy(np.float64)
+    n_cards = int(code.max()) + 1 if len(code) else 0
+    out = np.full((len(stream), len(CARD_COLS)), np.nan)
+    _carddepth_kernel(code, stream["rating"].to_numpy(np.int64), stream["day_offset"].to_numpy(np.float64),
+                      stream["duration"].to_numpy(np.float64), el, n_cards, out)
+    return pd.DataFrame(out, index=stream.index, columns=CARD_COLS)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
     "ratios": _ratios,
+    "carddepth": _carddepth,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
+    "carddepth": CARD_COLS,
 }
 
 
@@ -87,7 +191,7 @@ def group_columns(name: str) -> list[str]:
 
 
 CACHE_VERSION = 1
-GROUP_HELPERS = {"ratios": ()}      # shared helper functions each group calls (their source enters its key)
+GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,)}   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
