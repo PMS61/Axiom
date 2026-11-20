@@ -50,3 +50,15 @@ def test_has_cache_and_run_skips_raw_data(tmp_path):
         E.has_cache(10, DATA, cache)
     # a stale meta (different data dir) is not a hit
     assert not E.has_cache(2308, tmp_path / "other", cache)
+
+
+def test_cli_skips_cached_users_without_raw_data(tmp_path, capsys):
+    """A second CLI run over an already-built cache needs no raw data and builds nothing."""
+    import shutil
+    d = tmp_path / "d"
+    (d / "revlogs").mkdir(parents=True)
+    shutil.copytree(DATA / "revlogs" / "user_id=2308", d / "revlogs" / "user_id=2308")
+    assert B.main(["--users", "2308", "--data", str(d), "--cache_dir", str(tmp_path / "c"), "--workers", "1"]) == 0
+    shutil.rmtree(d / "revlogs" / "user_id=2308")
+    assert B.main(["--users", "2308", "--data", str(d), "--cache_dir", str(tmp_path / "c"), "--workers", "1"]) == 0
+    assert "1 users already cached, 0 to build" in capsys.readouterr().out

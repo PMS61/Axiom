@@ -71,14 +71,17 @@ def main(argv=None) -> int:
     ids = parse_ids(a.users)
     for u in ids:
         E.check_user(u, a.final)
-    if a.download:
-        _, miss = D.download_revlogs(ids, a.data)
-        side = D.download_side_tables(ids, a.data)
+    # Users already in the cache (e.g. unpacked from an earlier run's output) need no raw data.
+    todo = [u for u in ids if not E.has_cache(u, a.data, a.cache_dir, a.final)]
+    print(f"{len(ids) - len(todo)} users already cached, {len(todo)} to build", flush=True)
+    if a.download and todo:
+        _, miss = D.download_revlogs(todo, a.data)
+        side = D.download_side_tables(todo, a.data)
         print(f"download: revlogs missing {miss}; side-table files missing {len(side['missing'])}", flush=True)
-    miss = missing_users(ids, Path(a.data))
+    miss = missing_users(todo, Path(a.data))
     if miss:
         raise SystemExit(f"revlogs missing for {len(miss)} users, first 10: {miss[:10]}")
-    res = build(ids, a.data, a.cache_dir, a.workers, a.final, log=lambda s: print(s, flush=True))
+    res = build(todo, a.data, a.cache_dir, a.workers, a.final, log=lambda s: print(s, flush=True))
     Path(a.cache_dir, "build_summary.json").write_text(json.dumps(res, indent=2) + "\n")
     print(f"built {len(res['built'])}, failed {len(res['failed'])} in {res['seconds'] / 60:.1f} min", flush=True)
     return 1 if res["failed"] else 0
