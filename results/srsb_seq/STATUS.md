@@ -37,3 +37,13 @@ GPU quota at launch: 23 h left this week.
 - v12 (both notebooks, GPU T4 x2): build cache 2301-3300 + 8001-8100 with 4 workers (expect ~2 h), tar it to
   output (`seq_cache_t1000.tar`, reusable as input later), then the same 4 runs per model.
 - Unused draft notebook `notebookb2289859b8` (editor would not render) can be deleted.
+
+## 2026-11-20 ~07:50: v12 progress (A 371604133, B 371604583)
+
+- Cache build worked: B 56 min, A 114 min (its HF download took 57 min), 0 failures.
+- Training speed (GPU, 1,000 users, batch 32, chunk 8192): B 68 min/epoch (epoch-1 train loss 0.3148);
+  A ~122 min/epoch. So each session fits only ONE 4-epoch run per model (b_M ~6 h in, a_M ~10 h in);
+  the second run will hit the 12 h limit.
+- Next launch (template `.playwright-mcp/kaggle_seq_v14_template.py`, needs code v14 = commit 5385965):
+  reuse the cache tar from the other notebook's output, two runs at once (one per T4), time guard,
+  validation summary printed to the log.
