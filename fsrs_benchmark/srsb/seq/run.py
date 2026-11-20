@@ -151,6 +151,7 @@ def _parse(argv):
     ap.add_argument("--deck_slot", action="store_true", help="model A: deck memory slot")
     ap.add_argument("--time_cycles", action="store_true", help="model A: sin/cos of the card gap")
     ap.add_argument("--train_all_rows", action="store_true", help="loss on every non-first row, not only scored rows")
+    ap.add_argument("--eval_batch", type=int, default=16, help="eval users predicted together (same predictions, faster)")
     ap.add_argument("--download", action="store_true", help="download revlogs and side tables first")
     ap.add_argument("--final", action="store_true", help="allow users 9000-9999 (needs the pre-registration)")
     ap.add_argument("--load", default=None, help="model file to score instead of training")
@@ -263,11 +264,14 @@ def main(argv=None) -> int:
             preds[int(key)] = average_logits(a[key], b[key])
         info["avg_of"] = list(args.avg_of)
     else:
-        for u in eval_ids:
-            ev = eval_evs[u]
-            if not ev["test"].any():
-                continue
-            preds[u] = T.predict_user(model, ev, args.device)[ev["test"]]
+        todo = sorted([u for u in eval_ids if eval_evs[u]["test"].any()], key=lambda u: len(eval_evs[u]["y"]))
+        t_pred = time.time()
+        for i in range(0, len(todo), args.eval_batch):
+            group = todo[i:i + args.eval_batch]   # similar lengths (sorted), so little padding
+            for u, p in zip(group, T.predict_users(model, [eval_evs[u] for u in group], args.device)):
+                preds[u] = p[eval_evs[u]["test"]]
+            print(f"  predict: {min(i + args.eval_batch, len(todo))}/{len(todo)} users, "
+                  f"{(time.time() - t_pred) / 60:.1f} min", flush=True)
 
     lines, skipped_eval = [], []
     for u in eval_ids:

@@ -202,3 +202,23 @@ def test_real_users_smoke(tmp_path, monkeypatch):
     for l in lines:
         assert l["size"] > 0
         assert all(np.isfinite(v) for v in l["metrics"].values() if v is not None)
+
+
+def test_batched_prediction_matches_one_user_at_a_time():
+    """predict_users on a group gives the same p as predict_user per user (padding never leaks)."""
+    import numpy as np
+    import torch
+    from fsrs_benchmark.srsb.seq import train as T
+    from fsrs_benchmark.srsb.seq.model_a import build_a
+    from fsrs_benchmark.srsb.seq.model_b import build_b
+    rng = np.random.default_rng(3)
+    def fake(n):
+        return dict(pre=rng.normal(size=(n, 9)).astype(np.float32), post=rng.normal(size=(n, 7)).astype(np.float32),
+                    card=rng.integers(0, 30, n), note=rng.integers(0, 20, n), deck=rng.integers(0, 3, n),
+                    y=(rng.random(n) < .9).astype(np.float32), loss=rng.random(n) < .5)
+    evs = [fake(n) for n in (5, 40, 17)]
+    for m in (build_a("S"), build_b("S")):
+        torch.manual_seed(0)
+        group = T.predict_users(m, evs)
+        for ev, g in zip(evs, group):
+            np.testing.assert_allclose(g, T.predict_user(m, ev), rtol=1e-5, atol=1e-6)
