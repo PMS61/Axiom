@@ -1,0 +1,9 @@
+# Feature groups: validation gain over the base 78 features
+
+Validation users 8001-8100 (benchmark test rows), GBDT final params, 4M training rows (users 2001-2300), base and
+new fitted on identical rows. diff = new - base (size-weighted log loss; negative = better), 99% user bootstrap.
+Base: LogLoss_w 0.3138, AUC_w 0.7605 (RWKV-Instant 0.2966).
+
+| Group | Cols | New LogLoss_w | AUC_w | diff [99% CI] | users better | best gain rank |
+|---|---|---|---|---|---|---|
+| ratios | 4 | 0.3137 | 0.7611 | -0.0001 [-0.0005, +0.0004] | 57/100 | 13 of 82 (el_over_maxgap) |
