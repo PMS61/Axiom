@@ -1,0 +1,215 @@
+"""Feature groups for the feature-engineering push (plan 2026-11-20-feature-engineering.md, Phase 1).
+
+A feature group is a function group(stream, cards, decks) -> DataFrame indexed like `stream` (review_th),
+with the columns listed in GROUP_COLUMNS[name] (float64, NaN allowed). `stream` is the frame that
+run_gbdt.review_stream() builds (rows in time order, columns card_id, rating, elapsed_days, day_offset,
+state, duration, elapsed_seconds, y, is_first, dt_days). cards / decks are the optional side tables
+(may be None, then the features that need them are NaN).
+
+Past-only rule: the features of row t use only rows strictly before t, plus what is shown before the answer
+of t: card_id, day_offset, elapsed_days, elapsed_seconds, state and the card's note/deck/preset ids. They
+never use the rating, y or duration of row t or later rows. assert_past_only() checks this for any group.
+
+user_group_table() turns a group into the table aligned with the base GBDT feature cache (the scored rows of
+the seq event cache, in stream order) and caches it per group and per code hash of this file.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from fsrs_benchmark.srsb import run_gbdt as R
+
+MAX_CARD_REVIEWS = 128          # = cfg.max_seq_len * 2, as everywhere else
+DATA_DIR = Path("data/anki10k")
+CACHE_DIR = Path("data/anki10k/fx_cache")
+SOURCE = Path(__file__)
+
+
+# ---- group "ratios": gap of the current review relative to the card's earlier gaps --------------------
+#
+# Notation: for row t of card c, el = elapsed_days of t (days since c's previous review; NaN on a first
+# review), prev = c's previous row, and "earlier" means c's rows strictly before t.
+#   el_over_gap1            = el / max(el of prev, 1)                  NaN if prev is a first review
+#   el_over_maxgap          = el / max(max el of earlier reviews, 1)   NaN if no earlier non-first review
+#   el_over_last_success_gap= el / max(el of the most recent earlier successful review, 1)
+#                             (success = rating >= 2; NaN if none, or if that review is a first review)
+#   gap_ratio12             = el(prev) / max(el of the review before prev, 1)   NaN if either is a first review
+RATIO_COLS = ["el_over_gap1", "el_over_maxgap", "el_over_last_success_gap", "gap_ratio12"]
+
+
+def _ratios(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "ratios" group (formulas in the block above)."""
+    card = stream["card_id"]
+    first = stream["is_first"].to_numpy(bool)
+    el = stream["elapsed_days"].astype(float).where(~first)     # NaN on a card's first review
+    success = stream["y"].to_numpy(np.int64) == 1
+    g = el.groupby(card)
+
+    prev = g.shift(1)
+    prev2 = g.shift(2)
+    gap1 = el / prev.clip(lower=1)
+    max_before = g.cummax().groupby(card).shift(1)               # max over earlier rows (skipna)
+    maxgap = el / max_before.clip(lower=1)
+
+    # el of each successful review, -2 marks a successful first review (no gap, so it cannot be used)
+    succ = el.fillna(-2.0).where(success)
+    last_succ = succ.groupby(card).ffill().groupby(card).shift(1)  # most recent successful row before t
+    last_succ = last_succ.where(last_succ != -2.0)
+    lsg = el / last_succ.clip(lower=1)
+
+    gap12 = prev / prev2.clip(lower=1)
+    out = pd.DataFrame({"el_over_gap1": gap1, "el_over_maxgap": maxgap,
+                        "el_over_last_success_gap": lsg, "gap_ratio12": gap12}, index=stream.index)
+    return out[RATIO_COLS].astype(np.float64)
+
+
+# ---- registry -------------------------------------------------------------------------------------
+
+GROUPS = {
+    "ratios": _ratios,
+}
+GROUP_COLUMNS = {
+    "ratios": RATIO_COLS,
+}
+
+
+def group_columns(name: str) -> list[str]:
+    """Column names produced by group `name`."""
+    if name not in GROUP_COLUMNS:
+        raise KeyError(f"unknown feature group {name!r}; known: {sorted(GROUPS)}")
+    return list(GROUP_COLUMNS[name])
+
+
+def code_hash() -> str:
+    """First 16 hex digits of sha256 over this file's source. A cache entry is valid only for this code."""
+    return hashlib.sha256(SOURCE.read_bytes()).hexdigest()[:16]
+
+
+# ---- per-user tables aligned with the base GBDT cache ----------------------------------------------
+
+def _read_side(path: Path):
+    """Side table of one user (cards/decks: a directory holding data.parquet). None when absent or empty."""
+    p = Path(path) / "data.parquet"
+    if not p.is_file():
+        return None
+    df = pd.read_parquet(p)
+    return df if len(df) else None
+
+
+def user_group_table(uid: int, group: str, data_dir=DATA_DIR, cache_dir=CACHE_DIR) -> np.ndarray:
+    """Group `group` for the scored rows of user `uid`, [n_scored, n_cols] float32, in stream order.
+
+    The scored rows are seq_cache/u<uid>.npz review_th[scored]. Raises RuntimeError if one of them is missing
+    from the review stream. The result is cached at <cache_dir>/<group>/<code_hash>/u<uid>.npz.
+    """
+    if group not in GROUPS:
+        raise KeyError(f"unknown feature group {group!r}")
+    data_dir, cache_dir = Path(data_dir), Path(cache_dir)
+    path = cache_dir / group / code_hash() / f"u{uid}.npz"
+    if path.is_file():
+        with np.load(path) as z:
+            return z["X"]
+
+    raw = pd.read_parquet(data_dir / "revlogs" / f"user_id={uid}" / "data.parquet")
+    stream = R.review_stream(raw, MAX_CARD_REVIEWS)
+    cards = _read_side(data_dir / "cards" / f"user_id={uid}")
+    decks = _read_side(data_dir / "decks" / f"user_id={uid}")
+    with np.load(data_dir / "seq_cache" / f"u{uid}.npz") as seq:
+        keys = seq["review_th"][seq["scored"].astype(bool)]
+    missing = np.setdiff1d(keys, stream.index.to_numpy())
+    if missing.size:
+        raise RuntimeError(f"user {uid}: scored rows missing from the review stream ({missing[:5]})")
+
+    frame = GROUPS[group](stream, cards, decks)[group_columns(group)]
+    X = frame.reindex(keys).to_numpy(np.float32)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        np.savez(f, X=X)
+    os.replace(tmp, path)
+    return X
+
+
+# ---- leak test helper -------------------------------------------------------------------------------
+
+def _rotate_rating(r: np.ndarray) -> np.ndarray:
+    return r % 4 + 1                                              # 1->2, 2->3, 3->4, 4->1
+
+
+def _perturb_from(stream: pd.DataFrame, start: int, outcome_only: bool) -> pd.DataFrame:
+    """Copy of stream with rows at positions >= start changed. outcome_only: only rating, y and duration.
+    Otherwise every column except card_id and is_first (which fix the stream's structure) is changed."""
+    s = stream.copy()
+    m = np.zeros(len(s), bool)
+    m[start:] = True
+    rating = s["rating"].to_numpy(np.int64).copy()
+    rating[m] = _rotate_rating(rating[m])
+    s["rating"] = rating
+    s["y"] = (rating >= 2).astype(np.int64)
+    dur = s["duration"].to_numpy(np.int64).copy()
+    dur[m] += 7777
+    s["duration"] = dur
+    if not outcome_only:
+        first = s["is_first"].to_numpy(bool)
+        nf = m & ~first
+        el = s["elapsed_days"].to_numpy(np.int64).copy()
+        el[nf] += 3
+        s["elapsed_days"] = el
+        es = s["elapsed_seconds"].to_numpy(np.int64).copy()
+        es[nf] += 5000
+        s["elapsed_seconds"] = es
+        st = s["state"].to_numpy(np.int64).copy()
+        st[m] = (st[m] + 1) % 4
+        s["state"] = st
+        day = s["day_offset"].to_numpy(np.int64).copy()
+        day[m] += 1
+        s["day_offset"] = day
+    return s
+
+
+def _append_copies(stream: pd.DataFrame, k: int = 2) -> pd.DataFrame:
+    """Stream with k extra reviews appended after the last row (copies of the last rows, new outcome)."""
+    tail = stream.iloc[-k:].copy()
+    tail["rating"] = _rotate_rating(tail["rating"].to_numpy(np.int64))
+    tail["y"] = (tail["rating"] >= 2).astype(np.int64)
+    tail["duration"] = tail["duration"] + 999
+    tail["is_first"] = False                    # copies of rows whose cards already appear earlier
+    tail.index = pd.Index(stream.index.max() + 1 + np.arange(len(tail)), name=stream.index.name)
+    return pd.concat([stream, tail])
+
+
+def assert_past_only(group_fn, stream: pd.DataFrame, cards=None, decks=None, positions=None) -> None:
+    """Raise AssertionError unless group_fn(stream) is past-only at the given row positions (default: every row
+    of a short stream, else 20 evenly spaced rows). For each position t:
+      (a) rows < t are unchanged when every column of rows >= t changes (outcome and timing alike);
+      (b) rows <= t are unchanged when only rating/duration (and y) of rows >= t change;
+      (c) rows <= t are unchanged when reviews are appended after the end of the stream."""
+    n = len(stream)
+    if positions is None:
+        positions = range(n) if n <= 40 else np.unique(np.linspace(0, n - 1, 20).astype(int))
+    base = group_fn(stream, cards, decks)
+    assert len(base) == n and base.index.equals(stream.index), "group must return a frame indexed like stream"
+    base_app = None
+    for t in positions:
+        t = int(t)
+        s_all = _perturb_from(stream, t, outcome_only=False)
+        out_all = group_fn(s_all, cards, decks)
+        np.testing.assert_array_equal(base.iloc[:t].to_numpy(), out_all.iloc[:t].to_numpy(),
+                                      err_msg=f"(a) row < {t} changed when rows >= {t} changed")
+
+        s_out = _perturb_from(stream, t, outcome_only=True)
+        out_out = group_fn(s_out, cards, decks)
+        np.testing.assert_array_equal(base.iloc[:t + 1].to_numpy(), out_out.iloc[:t + 1].to_numpy(),
+                                      err_msg=f"(b) row <= {t} changed when rating/duration of rows >= {t} changed")
+
+        if base_app is None:
+            s_app = _append_copies(stream)
+            base_app = group_fn(s_app, cards, decks)
+        np.testing.assert_array_equal(base.iloc[:t + 1].to_numpy(), base_app.iloc[:t + 1].to_numpy(),
+                                      err_msg=f"(c) row <= {t} changed when reviews were appended")
