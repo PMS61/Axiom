@@ -71,6 +71,8 @@ def _user(uid: int, cols, groups, data_dir: Path, feat_cache: Path, seq_cache: P
 
 def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path, fx_cache: Path,
         max_train_rows: int, max_rounds: int, patience: int, workers: int, base_cache: Path | None) -> dict:
+    train_ids, eval_ids = sorted(train_ids), sorted(eval_ids)
+    _guard_users(train_ids, eval_ids)                 # before anything is read or written
     t0 = time.time()
     out.mkdir(parents=True, exist_ok=True)
     feat_cache = V.cache_dir_for(data_dir)
@@ -80,9 +82,6 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     new_names = [c for g in groups for c in FX.group_columns(g)]
     if len(set(new_names)) != len(new_names) or set(new_names) & set(cols):
         raise ValueError(f"group column names collide: {new_names}")
-    train_ids, eval_ids = sorted(train_ids), sorted(eval_ids)
-    V.check_users(train_ids, eval_ids)
-
     warm_cache(train_ids + eval_ids, groups, data_dir, fx_cache, workers)
 
     # row counts from the base cache only, then the same seeded per-user sample as grade_target
@@ -108,6 +107,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
 
     summary = dict(groups=list(groups), new_columns=new_names, train_users=train_ids, eval_users=eval_ids,
                    max_train_rows=max_train_rows, max_rounds=max_rounds, patience=patience, features=cols,
+                   params=params, feat_cache=feat_cache.name,
                    fit_rows=int(len(yf)), hold_rows=int(len(yh)))
 
     # BASE: reuse a previous run's base model and scores when the settings match
@@ -115,9 +115,12 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     if base_cache is not None and (base_cache / f"{NAME_BASE}.jsonl").is_file() \
             and (base_cache / "summary.json").is_file():
         prev = json.loads((base_cache / "summary.json").read_text())
-        if all(prev.get(k) == summary[k] for k in ("max_train_rows", "train_users", "eval_users", "features")):
+        keys = ("max_train_rows", "train_users", "eval_users", "features", "max_rounds", "patience", "params",
+                "feat_cache")
+        if all(prev.get(k) == summary[k] for k in keys):
             base_reused = True
-            shutil.copyfile(base_cache / f"{NAME_BASE}.jsonl", out / f"{NAME_BASE}.jsonl")
+            if base_cache.resolve() != out.resolve():
+                shutil.copyfile(base_cache / f"{NAME_BASE}.jsonl", out / f"{NAME_BASE}.jsonl")
             base_best = prev["base"]["best_iter"]
             print(f"base reused from {base_cache}", flush=True)
     if not base_reused:
@@ -161,6 +164,19 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
     _print(summary)
     return summary
+
+
+def _guard_users(train_ids, eval_ids) -> None:
+    """Plan rules for this task: train users 2001-8000, eval users 8001-8100 (validation); never 1-2000 or >= 9000."""
+    if len(train_ids) < 2:
+        raise ValueError(f"need at least 2 train users (one for the holdout), got {len(train_ids)}")
+    bad = [u for u in train_ids if not 2001 <= u <= 8000]
+    if bad:
+        raise ValueError(f"train users must be in 2001-8000, got {bad[:10]}")
+    bad = [u for u in eval_ids if not 8001 <= u <= 8100]
+    if bad:
+        raise ValueError(f"eval users must be in 8001-8100 (validation), got {bad[:10]}")
+    V.check_users(train_ids, eval_ids)
 
 
 def _fit(Xf, yf, Xh, yh, names, params, max_rounds, patience):

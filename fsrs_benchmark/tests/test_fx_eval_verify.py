@@ -51,7 +51,7 @@ def test_paired_boot_uses_common_users_only():
     assert d["n_users"] == 1 and d["diff"] == pytest.approx(-0.1, abs=1e-5)
 
 
-@pytest.mark.xfail(strict=True, reason="verifier finding: check_users does not reject users 1001-2000 or >= 9000")
+@pytest.mark.xfail(strict=True, reason="shared V.check_users not changed (other modules use 1001-2000 fixtures); fx_eval guards it itself, see test_fx_eval_guard")
 @pytest.mark.parametrize("train,eval_", [([1500], [8002]), ([2001], [9500])])
 def test_user_ranges_are_guarded(train, eval_):
     with pytest.raises(ValueError):
@@ -128,9 +128,19 @@ def test_base_reuse_when_settings_match_and_not_otherwise(tmp_path):
 
 
 @needs_data
-@pytest.mark.xfail(strict=True, reason="verifier finding: base reuse ignores max_rounds, patience and run_info params")
 def test_base_not_reused_when_max_rounds_differs(tmp_path):
     out = tmp_path / "out"
     _run(out, tmp_path / "fx", max_rounds=20)
     s2 = _run(tmp_path / "out2", tmp_path / "fx", base_cache=out, max_rounds=21)
     assert s2["base"]["reused"] is False
+
+
+@pytest.mark.parametrize("train,eval_", [([1500], [8002]), ([2001], [9500]), ([2001], [8002, 8500]),
+                                         ([8001], [8002]), ([2001], [8050, 9000]), ([2001], [])])
+def test_fx_eval_guard_refuses_out_of_range(train, eval_):
+    with pytest.raises(ValueError):
+        E._guard_users(train, eval_)
+
+
+def test_fx_eval_guard_accepts_plan_ranges():
+    E._guard_users([2001, 2002], [8001, 8100])            # no exception
