@@ -105,6 +105,16 @@ Notation: stream rows in time order; for row t of card c: prev = the card's prev
   `deck_new_today` = first reviews today in this deck before t, `note_reviews_today` = earlier reviews today of
   cards of the same note (excluding this card), `deck_days_since` = days since the deck's previous review.
 
+- **2.8 profile** (learner style; the user's clustering idea as features, past-only running values):
+  `share_g1..share_g4` = the user's earlier share of each grade on non-first reviews; `hard_next_fail`,
+  `good_next_fail`, `easy_next_fail` = among the user's earlier non-first reviews with that grade whose card was
+  reviewed again, the share whose NEXT review of that card failed (only counting next reviews that happened before t;
+  smoothed toward the user's fail rate with weight 5); `mean_log_el_user`, `sd_log_el_user` = running mean / sd of
+  log1p(el) over earlier non-first reviews; `dur_cv_user` = running coefficient of variation of duration;
+  `prof_k`, `prof_d0..prof_d{K-1}` = k-means (K=6, fitted ONCE on the training users' end-of-stream profile vectors
+  [share_g1..4, hard_next_fail, mean_log_el_user, sd_log_el_user, dur_cv_user], standardized, centroids saved to
+  `results/srsb_fx/profile_centroids.json`) label and distances of the CURRENT running profile vector.
+
 After each group: the orchestrator runs fx_eval with that group alone on top of base, records the gain and CI in
 `results/srsb_fx/RESULTS.md`.
 
