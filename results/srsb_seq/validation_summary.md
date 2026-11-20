@@ -25,3 +25,19 @@ Notes
 - GBDT 4-grade value 0.3191 = 0.3138 + 0.0054 (paired difference over the same users).
 - Training cost: B 68 min/epoch, A ~120 min/epoch on one T4 (1,000 users); Kaggle GPU quota (30 h/week) used up
   on 2026-11-20, resets ~2026-11-21 05:00 IST.
+
+## Information audit of the 78 GBDT features (`fsrs_benchmark/srsb/feature_info.py`, train users 2001-2300)
+
+- H(y) = 0.4095 nats per scored review (859k sampled rows). Best single features: ewm50 (user's recent recall,
+  18.2% of H(y)), u_recent 17.9%, ewm10 17.6%, ewm200 16.6%, rate_today 14.8%, FSRS R 14.7%.
+- 53 redundancy clusters at normalized MI >= 0.5; near-duplicates: {f_R, f_logitR, f_el_over_S, f_R_secs},
+  {el, log_el, el_frac, log_el_frac}, {u_recent, u_last5, ewm10}, {card_lapses, f_D, rc1}, sibling group, deck group.
+- GBDT on the top-k mRMR features (max relevance, min redundancy), validation 8001-8100:
+
+| k | 5 | 10 | 20 | 40 | 78 |
+|---|---|---|---|---|---|
+| LogLoss_w | 0.3290 | 0.3241 | 0.3202 | 0.3166 | 0.3141 |
+
+Reading: the information is spread over many weak features; a decoupled small set loses accuracy, and removing
+redundancy does not reveal hidden gain. The gap to RWKV (0.2966) is missing information, not redundancy, so new
+features must carry NEW information (step 2: find where the sequence model beats the GBDT).
