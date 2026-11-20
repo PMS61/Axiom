@@ -115,6 +115,70 @@ def export(work: Path, out: Path) -> int:
     return n
 
 
+def run_per_user(a, work: Path, env: dict, py: str) -> int:
+    """Each user in its own processes (label, data, result), shortest stream first, memory-capped. A user whose
+    result step fails (e.g. MemoryError at the cap) is logged and skipped. Exports after every user."""
+    import time
+    import pyarrow.parquet as pq
+    data = Path(a.data).resolve()
+    rows = {u: pq.ParquetFile(data / "revlogs" / f"user_id={u}" / "data.parquet").metadata.num_rows
+            for u in range(a.start, a.end + 1) if (data / "revlogs" / f"user_id={u}").exists()}
+    order = sorted(rows, key=rows.get)
+    if a.max_rows:
+        order = [u for u in order if rows[u] <= a.max_rows]
+    limit_kb = int(a.mem_gb * 1024 ** 2)
+
+    def tree_rss_kb(pid: int) -> int:
+        """Resident memory of a process and its children (from /proc), in kB."""
+        tot, todo = 0, [pid]
+        while todo:
+            q = todo.pop()
+            try:
+                for line in open(f"/proc/{q}/status"):
+                    if line.startswith("VmRSS:"):
+                        tot += int(line.split()[1])
+                for t in os.listdir(f"/proc/{q}/task"):
+                    todo += [int(c) for c in open(f"/proc/{q}/task/{t}/children").read().split()]
+            except (FileNotFoundError, ProcessLookupError, ValueError):
+                pass
+        return tot
+
+    def run_capped(cmd) -> tuple[int, str]:
+        """Run cmd; kill it (and its children) if their resident memory exceeds the cap."""
+        import signal
+        pr = subprocess.Popen(cmd, cwd=work, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                              start_new_session=True)
+        while pr.poll() is None:
+            if tree_rss_kb(pr.pid) > limit_kb:
+                os.killpg(pr.pid, signal.SIGKILL)
+                pr.wait()
+                return -9, f"killed: resident memory above {a.mem_gb} GB"
+            time.sleep(1)
+        err = pr.stderr.read().strip().splitlines()
+        return pr.returncode, (err[-1] if err else "")
+
+    status = {}
+    for u in order:
+        write_configs(work, data, u, u, a.device, 1)
+        ok = True
+        for cmd in ([py, "_run_label.py", "--config", "cfg_label.toml"],
+                    [py, "-m", "rwkv.data_processing", "--config", "cfg_data.toml"],
+                    [py, "_run_result.py", "--config", "cfg_result.toml"]):
+            code, msg = run_capped(cmd)
+            if code != 0:
+                ok = False
+                status[u] = f"failed at {cmd[1] if cmd[1] != '-m' else cmd[2]}: {msg}"
+                break
+        if ok:
+            status[u] = "ok"
+        print(f"user {u} ({rows[u]} rows): {status[u]}", flush=True)
+        if ok:
+            export(work, Path(a.out))
+    Path(a.out, "status.json").write_text(json.dumps({str(k): v for k, v in status.items()}, indent=1))
+    print(f"done: {sum(v == 'ok' for v in status.values())} ok of {len(status)}", flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", type=int, required=True)
@@ -125,6 +189,10 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--procs", type=int, default=2)
     ap.add_argument("--extra_path", default="", help="extra PYTHONPATH (e.g. a dir with psutil)")
+    ap.add_argument("--per_user", action="store_true",
+                    help="one process per user, shortest first, each under --mem_gb (RLIMIT_AS); failures are skipped")
+    ap.add_argument("--mem_gb", type=float, default=10.0)
+    ap.add_argument("--max_rows", type=int, default=None, help="with --per_user: skip users with more revlog rows")
     a = ap.parse_args(argv)
     if a.start <= 2000 or a.end >= 9000:
         raise ValueError("users 1-2000 and >= 9000 are test sets; not run here")
@@ -138,6 +206,8 @@ def main(argv=None) -> int:
     write_configs(work, Path(a.data).resolve(), a.start, a.end, a.device, a.procs)
     env = dict(os.environ, PYTORCH_JIT="0", PYTHONPATH=os.pathsep.join(p for p in [a.extra_path, "."] if p))
     py = sys.executable
+    if a.per_user:
+        return run_per_user(a, work, env, py)
     for cmd in ([py, "_run_label.py", "--config", "cfg_label.toml"],
                 [py, "-m", "rwkv.data_processing", "--config", "cfg_data.toml"],
                 [py, "_run_result.py", "--config", "cfg_result.toml"]):
