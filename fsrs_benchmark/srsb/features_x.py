@@ -392,6 +392,190 @@ def _deckrecent(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return pd.DataFrame(res, index=stream.index, columns=DECK_COLS)
 
 
+# ---- group "profile": the user's learner-style profile as running features, plus a k-means label ----
+#
+# Notation: "earlier" = stream positions < t. nf = non-first review. Shares and running moments use nf rows only.
+#   share_g1..4        = earlier share of grade g among nf rows (NaN if none)
+#   hard/good/easy_next_fail: a pair is (review r of card c with grade g in {2,3,4}, nf, and the card's next review
+#                        r'). A pair counts only when r' is strictly before t. Its fail is r'.rating == 1.
+#                        value = (fails + 5*u) / (n + 5), u = earlier fail rate on nf rows (0.1 if none)
+#   mean_log_el_user   = mean of log1p(elapsed_days) over earlier nf rows with elapsed_days >= 0 (NaN if none)
+#   sd_log_el_user     = population sd of the same (NaN if none)
+#   dur_cv_user        = sd / mean of min(duration, 60000) over earlier nf rows (NaN if none or mean 0)
+#   prof_k, prof_d0..  = nearest of K centroids for the running profile vector at t, and the distance to each.
+#                        The vector is PROFILE_VEC_COLS, standardized with the fitted mean and sd. The centroids
+#                        are fitted once on the training users' end-of-stream vectors by fit_profile_centroids and
+#                        read from PROFILE_CENTROIDS_PATH. Without that file prof_k and prof_d* are NaN.
+PROFILE_CENTROIDS_PATH = Path("results/srsb_fx/profile_centroids.json")
+PROFILE_K = 6
+PROFILE_VEC_COLS = ["share_g1", "share_g2", "share_g3", "share_g4", "hard_next_fail", "mean_log_el_user",
+                    "sd_log_el_user", "dur_cv_user"]
+PROFILE_FEAT_COLS = ["share_g1", "share_g2", "share_g3", "share_g4", "hard_next_fail", "good_next_fail",
+                     "easy_next_fail", "mean_log_el_user", "sd_log_el_user", "dur_cv_user"]
+PROFILE_COLS = PROFILE_FEAT_COLS + ["prof_k"] + [f"prof_d{j}" for j in range(PROFILE_K)]
+PROFILE_DUR_CAP = 60000.0
+
+
+def _running_moments_loop(v, nf, mean_out, sd_out):
+    """Welford running mean and population sd of v over the rows with nf set, read before each row's update
+    (numba). Exact 0 sd after one value, unlike a cumulative sum of squares."""
+    count = 0
+    mean = 0.0
+    m2 = 0.0
+    for i in range(v.shape[0]):
+        if count > 0:
+            mean_out[i] = mean
+            sd_out[i] = np.sqrt(m2 / count)
+        else:
+            mean_out[i] = np.nan
+            sd_out[i] = np.nan
+        if nf[i]:
+            count += 1
+            delta = v[i] - mean
+            mean += delta / count
+            m2 += delta * (v[i] - mean)
+
+
+_running_moments_kernel = njit(cache=True)(_running_moments_loop)
+
+
+def _running_moments(v: np.ndarray, nf: np.ndarray):
+    """(running mean, running sd) of v over earlier rows with nf set, as arrays aligned with the stream."""
+    mean = np.empty(len(v), np.float64)
+    sd = np.empty(len(v), np.float64)
+    _running_moments_kernel(np.ascontiguousarray(v, dtype=np.float64), np.ascontiguousarray(nf, dtype=np.bool_),
+                            mean, sd)
+    return mean, sd
+
+
+def _profile_features(stream: pd.DataFrame) -> pd.DataFrame:
+    """The running profile features (PROFILE_FEAT_COLS), without the k-means label. Exclusive cumulative sums."""
+    n = len(stream)
+    idx = np.arange(n, dtype=np.int64)
+    rating = stream["rating"].to_numpy(np.int64)
+    first = stream["is_first"].to_numpy(bool)
+    card = stream["card_id"].to_numpy()
+    nf = ~first
+    el = stream["elapsed_days"].to_numpy(np.float64)
+    dur = np.minimum(stream["duration"].to_numpy(np.float64), PROFILE_DUR_CAP)
+    fail = rating == 1
+
+    def excl(a):
+        return np.cumsum(a, dtype=np.float64) - a          # sum over positions < t
+
+    cnf = excl(nf.astype(np.float64))
+    has_nf = cnf > 0
+    safe = np.maximum(cnf, 1.0)
+    out = {}
+    for g in (1, 2, 3, 4):
+        out[f"share_g{g}"] = np.where(has_nf, excl((nf & (rating == g)).astype(np.float64)) / safe, np.nan)
+
+    ufr = np.where(has_nf, excl((nf & fail).astype(np.float64)) / safe, 0.1)
+
+    prevpos = pd.Series(idx).groupby(card).shift(1).to_numpy(np.float64)
+    has_prev = ~np.isnan(prevpos)
+    p = np.where(has_prev, prevpos, 0).astype(np.int64)
+    pair_ok = has_prev & nf[p]
+    grade_prev = rating[p]
+    for h, name in ((2, "hard_next_fail"), (3, "good_next_fail"), (4, "easy_next_fail")):
+        m = (pair_ok & (grade_prev == h)).astype(np.float64)
+        n_h = excl(m)
+        f_h = excl(m * fail)
+        out[name] = (f_h + 5.0 * ufr) / (n_h + 5.0)
+
+    ok_el = nf & (el >= 0)                       # log1p needs el >= 0 (a non-first row with -1 is skipped)
+    x = np.where(ok_el, np.log1p(np.where(ok_el, el, 0.0)), 0.0)
+    mean_le, sd_le = _running_moments(x, ok_el)
+    out["mean_log_el_user"] = mean_le
+    out["sd_log_el_user"] = sd_le
+
+    md, sd_d = _running_moments(dur, nf)
+    out["dur_cv_user"] = np.where(has_nf & (md > 0), sd_d / np.where(md > 0, md, 1.0), np.nan)
+    return pd.DataFrame(out, index=stream.index)[PROFILE_FEAT_COLS].astype(np.float64)
+
+
+def _load_profile_centroids():
+    """The fitted standardization and centroids from PROFILE_CENTROIDS_PATH, or None if the file is absent.
+    Read at call time, so the path can be changed (tests do this)."""
+    p = Path(PROFILE_CENTROIDS_PATH)
+    if not p.is_file():
+        return None
+    d = json.loads(p.read_text())
+    if d["feature_names"] != PROFILE_VEC_COLS or len(d["centroids"]) != PROFILE_K:
+        raise ValueError(f"{p}: centroids do not match PROFILE_VEC_COLS / PROFILE_K")
+    return {"mean": np.asarray(d["mean"], np.float64), "sd": np.asarray(d["sd"], np.float64),
+            "centroids": np.asarray(d["centroids"], np.float64)}
+
+
+def _profile(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "profile" group (formulas in the block above)."""
+    F = _profile_features(stream)
+    n = len(stream)
+    prof_k = np.full(n, np.nan)
+    prof_d = np.full((n, PROFILE_K), np.nan)
+    cen = _load_profile_centroids()
+    if cen is not None and n:
+        V = F[PROFILE_VEC_COLS].to_numpy(np.float64)
+        ok = np.isfinite(V).all(axis=1)
+        sd = np.where(cen["sd"] > 0, cen["sd"], 1.0)
+        Z = (V - cen["mean"]) / sd
+        D = np.empty((n, PROFILE_K))
+        for j in range(PROFILE_K):
+            D[:, j] = np.sqrt(((Z - cen["centroids"][j]) ** 2).sum(axis=1))
+        prof_k = np.where(ok, np.argmin(D, axis=1).astype(np.float64), np.nan)
+        prof_d = np.where(ok[:, None], D, np.nan)
+    out = F.copy()
+    out["prof_k"] = prof_k
+    for j in range(PROFILE_K):
+        out[f"prof_d{j}"] = prof_d[:, j]
+    return out[PROFILE_COLS].astype(np.float64)
+
+
+def _end_profile_vector(stream: pd.DataFrame) -> np.ndarray:
+    """The profile vector (PROFILE_VEC_COLS) after the last row of the stream: the running features at one extra
+    row that copies the last row under a new card id, so it reads only the stream."""
+    last = stream.iloc[[-1]].copy()
+    last["card_id"] = int(stream["card_id"].max()) + 1
+    last["is_first"] = False
+    last["elapsed_days"] = last["elapsed_days"].clip(lower=0)      # the copy may be a first review (-1)
+    last.index = pd.Index([int(stream.index.max()) + 1], name=stream.index.name)
+    F = _profile_features(pd.concat([stream, last]))
+    return F.iloc[-1][PROFILE_VEC_COLS].to_numpy(np.float64)
+
+
+def fit_profile_centroids(train_uids=range(2001, 2301), k: int = PROFILE_K, seed: int = 0,
+                          data_dir=DATA_DIR, out_path=PROFILE_CENTROIDS_PATH) -> dict:
+    """Fit the standardization and k-means centroids once, on the end-of-stream profile vectors of the training
+    users, and write them to out_path (JSON). Only the given users are read."""
+    from sklearn.cluster import KMeans
+    if k != PROFILE_K:
+        raise ValueError(f"k must be PROFILE_K={PROFILE_K} (the group has fixed prof_d columns)")
+    rows, used = [], []
+    for uid in train_uids:
+        raw = pd.read_parquet(Path(data_dir) / "revlogs" / f"user_id={uid}" / "data.parquet")
+        stream = R.review_stream(raw, MAX_CARD_REVIEWS)
+        if stream.empty:
+            continue
+        v = _end_profile_vector(stream)
+        if np.isfinite(v).all():
+            rows.append(v)
+            used.append(int(uid))
+    if len(rows) < k:
+        raise ValueError(f"need at least {k} users with a finite profile vector, got {len(rows)}")
+    X_ = np.asarray(rows, np.float64)
+    mean = X_.mean(axis=0)
+    sd = X_.std(axis=0)
+    sd = np.where(sd > 0, sd, 1.0)
+    km = KMeans(n_clusters=k, n_init=10, random_state=seed).fit((X_ - mean) / sd)
+    payload = {"feature_names": PROFILE_VEC_COLS, "k": k, "seed": seed, "train_uids": used,
+               "n_users": len(used), "mean": mean.tolist(), "sd": sd.tolist(),
+               "centroids": km.cluster_centers_.tolist(), "inertia": float(km.inertia_)}
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=1))
+    return payload
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -402,6 +586,7 @@ GROUPS = {
     "weekday": _weekday,
     "session": _session,
     "deckrecent": _deckrecent,
+    "profile": _profile,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -411,6 +596,7 @@ GROUP_COLUMNS = {
     "weekday": WEEKDAY_COLS,
     "session": SESSION_COLS,
     "deckrecent": DECK_COLS,
+    "profile": PROFILE_COLS,
 }
 
 
@@ -423,7 +609,19 @@ def group_columns(name: str) -> list[str]:
 
 CACHE_VERSION = 1
 GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": (),
-                 "session": (), "deckrecent": (_deck_ewm_loop,)}   # helper functions each group calls (their source enters its key)
+                 "session": (), "deckrecent": (_deck_ewm_loop,),
+                 "profile": (_running_moments_loop, _running_moments, _profile_features,
+                            _load_profile_centroids)}
+
+
+def _group_extra(group: str) -> list:
+    """Extra key material for a group whose table depends on a file (empty for the others, so their keys do not
+    change). For "profile": the sha256 of the centroid file, or "absent"."""
+    if group == "profile":
+        p = Path(PROFILE_CENTROIDS_PATH)
+        digest = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "absent"
+        return ["profile_centroids", digest]
+    return []   # helper functions each group calls (their source enters its key)
 
 
 def group_code_hash(group: str) -> str:
@@ -435,6 +633,9 @@ def group_code_hash(group: str) -> str:
     parts = [CACHE_VERSION, group, repr(GROUP_COLUMNS[group]), inspect.getsource(GROUPS[group]),
              [inspect.getsource(h) for h in GROUP_HELPERS.get(group, ())],
              inspect.getsource(R.review_stream)]
+    extra = _group_extra(group)
+    if extra:
+        parts.append(extra)
     return hashlib.sha256(json.dumps(parts, default=str).encode()).hexdigest()[:16]
 
 
