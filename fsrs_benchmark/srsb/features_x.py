@@ -897,6 +897,79 @@ def _condrates(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[COND_COLS].astype(np.float64)
 
 
+# ---- group "condrates2": richer keys for the keyed recall EWMs (condrates, rank 1-3 of all features) -------
+#
+# Same construction and notation as "condrates" (EWM of y over the user's earlier non-first rows sharing the key,
+# keys from pre-answer information only, NaN on first reviews / unseen keys). Extra key parts: lb = the card's
+# earlier failures (rating 1, first review included) capped at 3; fr = the card's first rating (1-4);
+# pos = bucket of the user's earlier rows today (0, 1-9, 10-49, 50+ -> 0..3).
+#   c2_ppen       key (pr2, pr, eb, nb), alpha 0.05;   c2_ppen_n = earlier rows with that key
+#   c2_pel        key (pr, eb, lb), alpha 0.05
+#   c2_pehn       key (pr, eh, nb), alpha 0.03
+#   c2_pes        key (pr, eb, st), alpha 0.05
+#   c2_pepos      key (pr, eb, pos), alpha 0.05
+#   c2_pefr       key (pr, eb, fr), alpha 0.05
+#   c2_pen_a01, c2_pen_a20   key (pr, eb, nb), alpha 0.01 / 0.2
+#   c2_deck_pen   key (deck, pr, min(eb, 7), min(nb, 2)), alpha 0.05
+COND2_COLS = ["c2_ppen", "c2_ppen_n", "c2_pel", "c2_pehn", "c2_pes", "c2_pepos", "c2_pefr", "c2_pen_a01",
+              "c2_pen_a20", "c2_deck_pen"]
+
+
+def _condrates2(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "condrates2" group (formulas in the block above)."""
+    n = len(stream)
+    card = stream["card_id"].to_numpy()
+    first = stream["is_first"].to_numpy(bool)
+    y = stream["y"].to_numpy(np.float64)
+    rating = stream["rating"].astype(np.float64)
+    el = stream["elapsed_days"].astype(np.float64).clip(lower=0).where(~first).fillna(0).to_numpy()
+    gr = rating.groupby(card)
+    pr = gr.shift(1).fillna(0).to_numpy().astype(np.int64)
+    pr2 = gr.shift(2).fillna(0).to_numpy().astype(np.int64)
+    ok = (~first) & (pr > 0)
+    eb = np.minimum(np.floor(np.log2(1.0 + el)), 15).astype(np.int64)
+    eh = np.minimum(np.floor(2.0 * np.log2(1.0 + el)), 31).astype(np.int64)
+    nbef = pd.Series(np.ones(n)).groupby(card).cumsum().to_numpy() - 1
+    nb = np.select([nbef <= 1, nbef <= 2, nbef <= 4, nbef <= 8], [0, 1, 2, 3], 4).astype(np.int64)
+    fail = (rating == 1).astype(np.float64)
+    lb = np.minimum(fail.groupby(card).cumsum().to_numpy() - fail.to_numpy(), 3).astype(np.int64)
+    fr = np.clip(gr.transform("first").to_numpy().astype(np.int64), 1, 4)
+    st = np.clip(stream["state"].to_numpy(np.int64), 0, 3)
+    today = pd.Series(np.arange(n)).groupby(stream["day_offset"].to_numpy()).cumcount().to_numpy()
+    pos = np.select([today == 0, today < 10, today < 50], [0, 1, 2], 3).astype(np.int64)
+    p = pr - 1
+
+    def ewm(key, mask, alpha):
+        code = np.where(mask, key, -1).astype(np.int64)
+        o = np.empty(n, np.float64)
+        _cond_ewm_kernel(code, code >= 0, y, int(code.max()) + 1 if n else 1, alpha, o)
+        return o
+
+    k_ppen = ((pr2 * 4 + p) * 16 + eb) * 5 + nb
+    cols = {"c2_ppen": ewm(k_ppen, ok, 0.05)}
+    kk = np.where(ok, k_ppen, -1)
+    cols["c2_ppen_n"] = np.where(ok, pd.Series(kk).groupby(kk).cumcount().to_numpy().astype(float), np.nan)
+    cols["c2_pel"] = ewm((p * 16 + eb) * 4 + lb, ok, 0.05)
+    cols["c2_pehn"] = ewm((p * 32 + eh) * 5 + nb, ok, 0.03)
+    cols["c2_pes"] = ewm((p * 16 + eb) * 4 + st, ok, 0.05)
+    cols["c2_pepos"] = ewm((p * 16 + eb) * 4 + pos, ok, 0.05)
+    cols["c2_pefr"] = ewm((p * 16 + eb) * 4 + (fr - 1), ok, 0.05)
+    k_pen = (p * 16 + eb) * 5 + nb
+    cols["c2_pen_a01"] = ewm(k_pen, ok, 0.01)
+    cols["c2_pen_a20"] = ewm(k_pen, ok, 0.2)
+    if cards is not None:
+        side = cards.drop_duplicates("card_id").set_index("card_id")
+        deck = side["deck_id"].reindex(card).to_numpy()
+        known = pd.notna(deck)
+        dcode = np.where(known, pd.factorize(deck)[0], 0).astype(np.int64)
+        cols["c2_deck_pen"] = ewm(((dcode * 4 + p) * 8 + np.minimum(eb, 7)) * 3 + np.minimum(nb, 2),
+                                  ok & known, 0.05)
+    else:
+        cols["c2_deck_pen"] = np.full(n, np.nan)
+    out = pd.DataFrame({c: np.asarray(v, np.float64) for c, v in cols.items()}, index=stream.index)
+    return out[COND2_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -911,6 +984,7 @@ GROUPS = {
     "siblings": _siblings,
     "lags": _lags,
     "condrates": _condrates,
+    "condrates2": _condrates2,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -924,6 +998,7 @@ GROUP_COLUMNS = {
     "siblings": SIB_COLS,
     "lags": LAG_COLS,
     "condrates": COND_COLS,
+    "condrates2": COND2_COLS,
 }
 
 
@@ -940,7 +1015,8 @@ GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "inte
                  "profile": (_running_moments_loop, _running_moments, _profile_features,
                             _load_profile_centroids),
                  "siblings": (_sib_stream_loop, _note_other_loop),
-                 "lags": (_cond_ewm_loop,), "condrates": (_cond_ewm_loop,)}
+                 "lags": (_cond_ewm_loop,), "condrates": (_cond_ewm_loop,),
+                 "condrates2": (_cond_ewm_loop,)}
 
 
 def _group_extra(group: str) -> list:
