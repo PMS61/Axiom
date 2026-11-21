@@ -40,6 +40,9 @@ def _mega_task(task):
     X = M.user_mega(uid, Path(data_dir), names)
     if keep is not None:
         X = X[keep]
+    if test_only:                                   # only the scored test rows travel back to the parent
+        with np.load(V.cache_dir_for(Path(data_dir)) / f"u{uid}.npz") as z:
+            X = X[z["test"]]
     return uid, X
 
 
@@ -107,7 +110,15 @@ def run(a) -> dict:
         whole = idx == list(range(Xf.shape[1]))
         Xa = Xf if whole else np.ascontiguousarray(Xf[:, idx])      # no copy of the full matrix
         Xb = Xh if whole else np.ascontiguousarray(Xh[:, idx])
-        b = GT.fit("binary", Xa, yf, None, Xb, yh, None, params, mc, a.max_rounds, a.patience)
+        mpath = out / f"{m}.model.txt"
+        if a.reuse and mpath.is_file():
+            import lightgbm as lgb
+            b = lgb.Booster(model_file=str(mpath))
+            b.best_iteration = b.current_iteration()
+        else:
+            b = GT.fit("binary", Xa, yf, None, Xb, yh, None, params, mc, a.max_rounds, a.patience)
+            b.save_model(str(mpath), num_iteration=b.best_iteration)
+            b.free_dataset()                        # the booster would otherwise keep the training matrix alive
         del Xa, Xb
         boosters[m] = (b, idx)
         print(f"fit {m}: {len(mc)} columns, best_iter {b.best_iteration}, {(time.time() - ts) / 60:.1f} min",
@@ -122,7 +133,7 @@ def run(a) -> dict:
             msk = t["test"]
             if not msk.any():
                 continue
-            X = np.hstack([t["Xn"][msk][:, need_bg], Xm[msk]]).astype(np.float32)
+            X = np.hstack([t["Xn"][msk][:, need_bg], Xm]).astype(np.float32)
             yt = t["y"][msk].astype(np.float64)
             meta = t["meta"][msk].reset_index(drop=True)
             for m, (b, idx) in boosters.items():
@@ -169,6 +180,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max_rounds", type=int, default=10000)
     ap.add_argument("--patience", type=int, default=50)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--reuse", action="store_true", help="load <out>/<model>.model.txt instead of refitting")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
     ap.add_argument("--fx_cache", default=str(FX.CACHE_DIR))
