@@ -1,0 +1,180 @@
+"""Train the GBDT on EVERYTHING (base 78 + cached feature groups + ~1000 MEGA columns), rank all columns, then
+condense: retrain on the top-K columns.
+
+Screening (no --keep): three models on the same seeded rows (same per-user sample as fx_eval): "base" (78),
+"groups" (78 + the cached groups), "all" (+ every MEGA column). Writes per-user jsonl, summary.json (LogLoss_w,
+paired CIs vs base and vs groups) and ranking.json (LightGBM gain of every column of "all", sorted).
+Condensed (--keep ranking.json --top K [K ...]): for each K, one model on the top-K columns of that ranking, plus
+the base; paired CI vs base.
+
+MEGA columns are computed on the fly in a spawn pool (never cached); eval users are scored one at a time.
+
+  .venv/bin/python -m fsrs_benchmark.srsb.mega_eval --out results/srsb_fx/mega --max_train_rows 1000000
+  .venv/bin/python -m fsrs_benchmark.srsb.mega_eval --out results/srsb_fx/mega_top --keep \
+      results/srsb_fx/mega/ranking.json --top 50 100 200 --max_train_rows 4000000
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import multiprocessing as mp
+import time
+from pathlib import Path
+
+import numpy as np
+
+from fsrs_benchmark.srsb import features_x as FX
+from fsrs_benchmark.srsb import fx_eval as FE
+from fsrs_benchmark.srsb import grade_target as GT
+from fsrs_benchmark.srsb import mega as M
+from fsrs_benchmark.srsb import run_gbdt as R
+from fsrs_benchmark.srsb import val_plus as V
+from fsrs_benchmark.srsb.seq.run import parse_ids
+
+DEFAULT_GROUPS = ["ratios", "carddepth", "tod", "interference", "weekday", "session", "deckrecent", "profile",
+                  "siblings", "lags", "condrates", "condrates2"]
+
+
+def _mega_task(task):
+    uid, data_dir, names, keep, test_only = task
+    X = M.user_mega(uid, Path(data_dir), names)
+    if keep is not None:
+        X = X[keep]
+    return uid, X
+
+
+def run(a) -> dict:
+    t0 = time.time()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    data_dir, seq_cache, fx_cache = Path(a.data), Path(a.seq_cache), Path(a.fx_cache)
+    train_ids, eval_ids = sorted(parse_ids(a.train_users)), sorted(parse_ids(a.eval_users))
+    FE._guard_users(train_ids, eval_ids)
+    feat_cache = V.cache_dir_for(data_dir)
+    ri = json.loads(FE.FINAL_RUN_INFO.read_text())
+    cols, params = list(ri["features"]), dict(ri["params"])
+    groups = list(a.groups.split(",")) if a.groups else []
+    gnames = [c for g in groups for c in FX.group_columns(g)]
+    universe = cols + gnames + M.NAMES
+    FE.warm_cache(train_ids + eval_ids, groups, data_dir, fx_cache, a.workers)
+
+    # models: name -> list of column names (subsets of universe)
+    if a.keep:
+        ranked = [r[0] for r in json.loads(Path(a.keep).read_text())["ranking"]]
+        models = {"base": cols}
+        for k in a.top:
+            models[f"top{k}"] = ranked[:k]
+    else:
+        models = {"base": cols, "groups": cols + gnames, "all": universe}
+    need = sorted(set().union(*map(set, models.values())), key=universe.index)
+    need_mega = [c for c in need if c in set(M.NAMES)]
+    need_bg = [universe.index(c) for c in need if c not in set(M.NAMES)]      # indices into base+groups
+    col_of = {c: j for j, c in enumerate([universe[i] for i in need_bg] + need_mega)}
+    print(f"models {[(m, len(c)) for m, c in models.items()]}; columns loaded {len(col_of)} "
+          f"({len(need_mega)} mega)", flush=True)
+
+    counts = {}
+    for u in train_ids:
+        with np.load(feat_cache / f"u{u}.npz") as z:
+            counts[u] = len(z["y"])
+    q = GT.quotas(counts, a.max_train_rows)
+    keeps = {}
+    for u in train_ids:
+        rng = np.random.default_rng(u)
+        n = counts[u]
+        keeps[u] = np.sort(rng.choice(n, q[u], replace=False)) if q[u] < n else np.arange(n)
+    hold = set(R.holdout_users(train_ids))
+    parts = {"fit": [], "hold": []}
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(a.workers) as pool:
+        tasks = [(u, str(data_dir), need_mega, keeps[u], False) for u in train_ids]
+        for u, Xm in pool.imap(_mega_task, tasks, chunksize=1):
+            t = FE._user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
+            Xbg = t["Xn"][keeps[u]][:, need_bg]
+            parts["hold" if u in hold else "fit"].append((np.hstack([Xbg, Xm]).astype(np.float32),
+                                                          t["y"][keeps[u]]))
+            del t
+    Xf, yf = (np.concatenate(z) for z in zip(*parts["fit"]))
+    Xh, yh = (np.concatenate(z) for z in zip(*parts["hold"]))
+    del parts
+    print(f"fit rows {len(yf)}, holdout rows {len(yh)}, matrix {Xf.shape} "
+          f"({Xf.nbytes / 2**30:.1f} GB), {(time.time() - t0) / 60:.1f} min", flush=True)
+
+    boosters = {}
+    for m, mc in models.items():
+        idx = [col_of[c] for c in mc]
+        ts = time.time()
+        whole = idx == list(range(Xf.shape[1]))
+        Xa = Xf if whole else np.ascontiguousarray(Xf[:, idx])      # no copy of the full matrix
+        Xb = Xh if whole else np.ascontiguousarray(Xh[:, idx])
+        b = GT.fit("binary", Xa, yf, None, Xb, yh, None, params, mc, a.max_rounds, a.patience)
+        del Xa, Xb
+        boosters[m] = (b, idx)
+        print(f"fit {m}: {len(mc)} columns, best_iter {b.best_iteration}, {(time.time() - ts) / 60:.1f} min",
+              flush=True)
+    del Xf, yf, Xh, yh
+
+    lines = {m: {} for m in models}
+    with ctx.Pool(a.workers) as pool:
+        tasks = [(u, str(data_dir), need_mega, None, True) for u in eval_ids]
+        for u, Xm in pool.imap(_mega_task, tasks, chunksize=1):
+            t = FE._user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
+            msk = t["test"]
+            if not msk.any():
+                continue
+            X = np.hstack([t["Xn"][msk][:, need_bg], Xm[msk]]).astype(np.float32)
+            yt = t["y"][msk].astype(np.float64)
+            meta = t["meta"][msk].reset_index(drop=True)
+            for m, (b, idx) in boosters.items():
+                p = GT.p_recall("binary", b, X[:, idx])
+                lines[m][u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(msk.sum())}
+            del t, X
+
+    summary = dict(groups=groups, n_mega=len(M.NAMES), max_train_rows=a.max_train_rows,
+                   models={m: len(c) for m, c in models.items()}, keep=a.keep, top=a.top)
+    for m in models:
+        FE._write_lines(out / f"{m}.jsonl", lines[m])
+        cmp = FE._cmp(out / f"{m}.jsonl")
+        row = [r for r in cmp.get("table", []) if r.get("model") == "GBDT (ours)"]
+        summary[m] = dict(best_iter=int(boosters[m][0].best_iteration),
+                          LogLoss_w=row[0].get("LogLoss_w") if row else None,
+                          AUC_w=row[0].get("AUC_w") if row else None)
+        if m != "base":
+            summary[m]["minus_base"] = GT.paired_boot(lines["base"], lines[m])
+        if m == "all":
+            summary[m]["minus_groups"] = GT.paired_boot(lines["groups"], lines[m])
+        print(m, summary[m], flush=True)
+    big = "all" if "all" in boosters else list(boosters)[-1]
+    b = boosters[big][0]
+    gain = b.feature_importance("gain")
+    names = b.feature_name()
+    order = np.argsort(-gain, kind="stable")
+    (out / "ranking.json").write_text(json.dumps(
+        {"model": big, "ranking": [[names[i], float(gain[i])] for i in order]}, indent=0) + "\n")
+    summary["minutes"] = round((time.time() - t0) / 60, 1)
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
+    print("top 25:", [names[i] for i in order[:25]], flush=True)
+    return summary
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--groups", default=",".join(DEFAULT_GROUPS))
+    ap.add_argument("--keep", default=None, help="ranking.json of a screening run (condensed mode)")
+    ap.add_argument("--top", type=int, nargs="*", default=[50, 100, 200])
+    ap.add_argument("--train_users", default="2001-2300")
+    ap.add_argument("--eval_users", default="8001-8100")
+    ap.add_argument("--max_train_rows", type=int, default=1_000_000)
+    ap.add_argument("--max_rounds", type=int, default=10000)
+    ap.add_argument("--patience", type=int, default=50)
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--data", default="data/anki10k")
+    ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
+    ap.add_argument("--fx_cache", default=str(FX.CACHE_DIR))
+    run(ap.parse_args(argv))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
