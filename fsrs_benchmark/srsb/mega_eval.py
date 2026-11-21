@@ -27,6 +27,7 @@ from fsrs_benchmark.srsb import features_x as FX
 from fsrs_benchmark.srsb import fx_eval as FE
 from fsrs_benchmark.srsb import grade_target as GT
 from fsrs_benchmark.srsb import mega as M
+from fsrs_benchmark.srsb import online_adapt as OA
 from fsrs_benchmark.srsb import run_gbdt as R
 from fsrs_benchmark.srsb import val_plus as V
 from fsrs_benchmark.srsb.seq.run import parse_ids
@@ -73,6 +74,9 @@ def run(a) -> dict:
                 models[f"top{k}_m2"] = ranked[:k] + [c for c in M.NAMES2 if c not in ranked[:k]]
     else:
         models = {"base": cols, "groups": cols + gnames, "all": universe}
+    if a.only:
+        keepm = set(a.only.split(","))
+        models = {m: c for m, c in models.items() if m in keepm}
     need = sorted(set().union(*map(set, models.values())), key=universe.index)
     need_mega = [c for c in need if c in set(M.ALL_NAMES)]
     need_bg = [universe.index(c) for c in need if c not in set(M.ALL_NAMES)]      # indices into base+groups
@@ -131,22 +135,50 @@ def run(a) -> dict:
 
     lines = {m: {} for m in models}
     with ctx.Pool(a.workers) as pool:
-        tasks = [(u, str(data_dir), need_mega, None, True) for u in eval_ids]
+        tasks = [(u, str(data_dir), need_mega, None, not a.online) for u in eval_ids]
         for u, Xm in pool.imap(_mega_task, tasks, chunksize=1):
             t = FE._user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
             msk = t["test"]
             if not msk.any():
                 continue
-            X = np.hstack([t["Xn"][msk][:, need_bg], Xm]).astype(np.float32)
             yt = t["y"][msk].astype(np.float64)
             meta = t["meta"][msk].reset_index(drop=True)
-            for m, (b, idx) in boosters.items():
-                p = GT.p_recall("binary", b, X[:, idx])
-                lines[m][u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(msk.sum())}
-            del t, X
+            if a.online:                                  # all scored rows in stream order (online updates)
+                Xall = np.hstack([t["Xn"][:, need_bg], Xm]).astype(np.float32)
+                yall = t["y"].astype(np.float64)
+                for m, (b, idx) in boosters.items():
+                    mg = b.predict(Xall[:, idx], raw_score=True, num_iteration=b.best_iteration).astype(np.float64)
+                    p = np.clip(1 / (1 + np.exp(-mg[msk])), OA.P_CLIP, 1 - OA.P_CLIP)
+                    lines[m][u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(msk.sum())}
+                    D = OA.design(mg, None, "A")
+                    for lr in OA.LRS:
+                        po = OA.online_kernel(D, yall, np.ones(len(yall), bool), OA.w0_for("A"), lr, OA.LAMBDA)
+                        po = np.clip(po[msk], OA.P_CLIP, 1 - OA.P_CLIP)
+                        lines.setdefault(f"{m}_ol{lr}", {})[u] = {"metrics": R.user_metrics(yt, po, meta),
+                                                                  "user": int(u), "size": int(msk.sum())}
+                del Xall
+            else:
+                X = np.hstack([t["Xn"][msk][:, need_bg], Xm]).astype(np.float32)
+                for m, (b, idx) in boosters.items():
+                    p = GT.p_recall("binary", b, X[:, idx])
+                    lines[m][u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(msk.sum())}
+                del X
+            del t
 
     summary = dict(groups=groups, n_mega=len(M.ALL_NAMES), max_train_rows=a.max_train_rows,
                    models={m: len(c) for m, c in models.items()}, keep=a.keep, top=a.top, lgb=a.lgb)
+    for m in [x for x in lines if "_ol" in x]:          # online-layer variants: lr chosen on 8001-8050
+        base_m = m.split("_ol")[0]
+        FE._write_lines(out / f"{m}.jsonl", lines[m])
+        sel = [u for u in lines[m] if 8001 <= u <= 8050]
+        ll = lambda L: sum(L[u]["metrics"]["LogLoss"] * L[u]["size"] for u in sel) / max(1, sum(L[u]["size"] for u in sel))
+        summary[m] = dict(sel_LogLoss_w=round(ll(lines[m]), 5), minus_model=GT.paired_boot(lines[base_m], lines[m]))
+        if "base" in lines:
+            summary[m]["minus_base"] = GT.paired_boot(lines["base"], lines[m])
+        cmp = FE._cmp(out / f"{m}.jsonl")
+        row = [r for r in cmp.get("table", []) if r.get("model") == "GBDT (ours)"]
+        summary[m]["LogLoss_w"] = row[0].get("LogLoss_w") if row else None
+        print(m, summary[m], flush=True)
     for m in models:
         FE._write_lines(out / f"{m}.jsonl", lines[m])
         cmp = FE._cmp(out / f"{m}.jsonl")
@@ -160,7 +192,7 @@ def run(a) -> dict:
                           AUC_w=row[0].get("AUC_w") if row else None)
         if m != "base":
             summary[m]["minus_base"] = GT.paired_boot(lines["base"], lines[m])
-        if m.endswith("_m2"):
+        if m.endswith("_m2") and m[:-3] in lines:
             summary[m]["minus_" + m[:-3]] = GT.paired_boot(lines[m[:-3]], lines[m])
         if m == "all":
             summary[m]["minus_groups"] = GT.paired_boot(lines["groups"], lines[m])
@@ -192,6 +224,8 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--add_m2", action="store_true", help="with --keep: also each top-K plus all MEGA2 columns")
     ap.add_argument("--lgb", default=None, help="JSON overrides of the LightGBM params, e.g. {\"num_leaves\": 15}")
+    ap.add_argument("--online", action="store_true", help="also score the per-user online layer (variant A)")
+    ap.add_argument("--only", default=None, help="comma list: train only these models (e.g. base,top200_m2)")
     ap.add_argument("--reuse", action="store_true", help="load <out>/<model>.model.txt instead of refitting")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
