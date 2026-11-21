@@ -36,6 +36,56 @@ DEFAULT_GROUPS = ["ratios", "carddepth", "tod", "interference", "weekday", "sess
                   "siblings", "lags", "condrates", "condrates2"]
 
 
+class LRCombiner:
+    """FSRS-cheap combiner: logistic regression on the selected columns. Each column x becomes
+    [t(x), isnan(x)] with t = logit(clip(x, 1e-3, 1 - 1e-3)) for columns inside [0, 1] on the training rows (rates)
+    and x itself otherwise, NaN filled with the training median, standardized. Exposes the booster methods used here."""
+
+    def __init__(self, names):
+        self.names = list(names)
+        self.best_iteration = 1
+
+    def _t(self, X, fit=False):
+        X = np.asarray(X, np.float64)
+        if fit:
+            fin = np.where(np.isfinite(X), X, np.nan)
+            lo, hi = np.nanmin(fin, axis=0), np.nanmax(fin, axis=0)
+            self.rate = (lo >= 0) & (hi <= 1)
+        nan = ~np.isfinite(X)
+        Z = np.where(nan, np.nan, X)
+        Zr = np.log(np.clip(Z, 1e-3, 1 - 1e-3) / (1 - np.clip(Z, 1e-3, 1 - 1e-3)))
+        Z = np.where(self.rate[None, :], Zr, Z)
+        if fit:
+            self.med = np.nan_to_num(np.nanmedian(Z, axis=0))
+        Z = np.where(np.isnan(Z), self.med[None, :], Z)
+        if fit:
+            self.mu, self.sd = Z.mean(0), Z.std(0) + 1e-9
+        Z = (Z - self.mu) / self.sd
+        return np.hstack([Z, nan.astype(np.float64)])
+
+    def fit(self, X, y):
+        from sklearn.linear_model import LogisticRegression
+        self.m = LogisticRegression(C=1.0, max_iter=300).fit(self._t(X, fit=True), y)
+        return self
+
+    def predict(self, X, raw_score=False, num_iteration=None):
+        z = self.m.decision_function(self._t(X))
+        return z if raw_score else 1 / (1 + np.exp(-z))
+
+    def feature_importance(self, kind="gain"):
+        k = len(self.names)
+        return np.abs(self.m.coef_[0][:k])
+
+    def feature_name(self):
+        return self.names
+
+    def free_dataset(self):
+        pass
+
+    def save_model(self, path, num_iteration=None):
+        pass
+
+
 def _mega_task(task):
     uid, data_dir, names, keep, test_only = task
     X = M.user_mega(uid, Path(data_dir), names)
@@ -119,10 +169,12 @@ def run(a) -> dict:
         Xa = Xf if whole else np.ascontiguousarray(Xf[:, idx])      # no copy of the full matrix
         Xb = Xh if whole else np.ascontiguousarray(Xh[:, idx])
         mpath = out / f"{m}.model.txt"
-        if a.reuse and mpath.is_file():
+        if a.reuse and mpath.is_file() and a.combiner != "lr":
             import lightgbm as lgb
             b = lgb.Booster(model_file=str(mpath))
             b.best_iteration = b.current_iteration()
+        elif a.combiner == "lr":
+            b = LRCombiner(mc).fit(Xa, yf)
         else:
             b = GT.fit("binary", Xa, yf, None, Xb, yh, None, params, mc, a.max_rounds, a.patience)
             b.save_model(str(mpath), num_iteration=b.best_iteration)
@@ -226,6 +278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--lgb", default=None, help="JSON overrides of the LightGBM params, e.g. {\"num_leaves\": 15}")
     ap.add_argument("--online", action="store_true", help="also score the per-user online layer (variant A)")
     ap.add_argument("--only", default=None, help="comma list: train only these models (e.g. base,top200_m2)")
+    ap.add_argument("--combiner", default="gbdt", choices=["gbdt", "lr"], help="lr = logistic regression (FSRS-cheap)")
     ap.add_argument("--reuse", action="store_true", help="load <out>/<model>.model.txt instead of refitting")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
