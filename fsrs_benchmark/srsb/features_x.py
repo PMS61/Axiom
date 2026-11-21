@@ -706,6 +706,129 @@ def fit_profile_centroids(train_uids=range(2001, 2301), k: int = PROFILE_K, seed
     return payload
 
 
+# ---- group "lags": raw recent history (the "everything else" group) --------------------------------
+#
+# Raw lags let the trees read short-term patterns directly instead of through summaries. "prev k" of the card =
+# its k-th most recent earlier review; of the user = the k-th most recent earlier row of the stream (any card).
+# y = recall (rating > 1). NaN where the lag does not exist.
+#   c_r1..c_r6        rating (1-4) of the card's prev k
+#   c_ld1..c_ld4      log1p(elapsed_days of the card's prev k)   (NaN if that review was the card's first)
+#   c_since2, c_since3  log1p(day_offset(t) - day_offset of the card's prev k)
+#   c_dur1, c_dur2    log1p(duration ms of the card's prev k)
+#   c_first_rating    rating of the card's first review (NaN on the first review itself)
+#   c_n_today         earlier reviews of the card on the same day_offset
+#   c_hard_share      share of rating 2 among the card's earlier reviews
+#   u_y1..u_y10       y of the user's prev k;   u_r1..u_r3 rating;   u_first1..u_first3 is_first of prev k
+#   u_dur1..u_dur3    log1p(duration of the user's prev k)
+#   u_ewm_a50, u_ewm_a20, u_ewm_a05   EWM of y over all earlier rows, alpha 0.5 / 0.2 / 0.05
+#   u_ewm_nf20        EWM (alpha 0.2) of y over earlier non-first rows only
+#   u_today_n         earlier rows today;   u_today_fail = failures among them / u_today_n (NaN if 0)
+#   u_gap_days        day_offset(t) - the last earlier day_offset that is < day_offset(t)  (session gap)
+#   prevr_rate        EWM (alpha 0.02) of y over earlier non-first rows whose card's previous rating equals the
+#                     current card's previous rating (NaN on first reviews)
+#   prevr_el_rate     same with alpha 0.05, keyed by (card's previous rating, floor(log2(1 + el)) capped at 15)
+LAG_CARD_R, LAG_CARD_LD, LAG_USER_Y = 6, 4, 10
+LAG_COLS = ([f"c_r{k}" for k in range(1, LAG_CARD_R + 1)] + [f"c_ld{k}" for k in range(1, LAG_CARD_LD + 1)]
+            + ["c_since2", "c_since3", "c_dur1", "c_dur2", "c_first_rating", "c_n_today", "c_hard_share"]
+            + [f"u_y{k}" for k in range(1, LAG_USER_Y + 1)] + ["u_r1", "u_r2", "u_r3",
+                                                               "u_first1", "u_first2", "u_first3",
+                                                               "u_dur1", "u_dur2", "u_dur3",
+                                                               "u_ewm_a50", "u_ewm_a20", "u_ewm_a05", "u_ewm_nf20",
+                                                               "u_today_n", "u_today_fail", "u_gap_days",
+                                                               "prevr_rate", "prevr_el_rate"])
+
+
+def _cond_ewm_loop(code, upd, y, n_codes, alpha, out):
+    """Per-code EWM (numba). Row i reads the state of code[i] (NaN if code < 0 or the code has no update yet), then
+    the state of code[i] is updated with y[i] only when upd[i] is true."""
+    ewm = np.zeros(max(n_codes, 1), np.float64)
+    cnt = np.zeros(max(n_codes, 1), np.int64)
+    for i in range(code.shape[0]):
+        c = code[i]
+        if c < 0:
+            out[i] = np.nan
+            continue
+        out[i] = ewm[c] if cnt[c] > 0 else np.nan
+        if upd[i]:
+            ewm[c] = y[i] if cnt[c] == 0 else alpha * y[i] + (1.0 - alpha) * ewm[c]
+            cnt[c] += 1
+
+
+_cond_ewm_kernel = njit(cache=True)(_cond_ewm_loop)
+
+
+def _lags(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "lags" group (formulas in the block above)."""
+    n = len(stream)
+    card = stream["card_id"].to_numpy()
+    rating = stream["rating"].astype(np.float64)
+    y = stream["y"].to_numpy(np.float64)
+    first = stream["is_first"].to_numpy(bool)
+    day = stream["day_offset"].astype(np.float64)
+    el = stream["elapsed_days"].astype(np.float64).clip(lower=0).where(~first)
+    dur = np.log1p(stream["duration"].astype(np.float64).clip(lower=0))
+    idx = stream.index
+    cols = {}
+    gr = rating.groupby(card)
+    for k in range(1, LAG_CARD_R + 1):
+        cols[f"c_r{k}"] = gr.shift(k)
+    gel = np.log1p(el).groupby(card)
+    for k in range(1, LAG_CARD_LD + 1):
+        cols[f"c_ld{k}"] = gel.shift(k)
+    gday = day.groupby(card)
+    for k in (2, 3):
+        cols[f"c_since{k}"] = np.log1p(day - gday.shift(k))
+    gdur = dur.groupby(card)
+    cols["c_dur1"], cols["c_dur2"] = gdur.shift(1), gdur.shift(2)
+    cols["c_first_rating"] = gr.transform("first").where(~first)
+    cols["c_n_today"] = pd.Series(np.arange(n), index=idx).groupby([card, day.to_numpy()]).cumcount().astype(float)
+    hard = (rating == 2).astype(np.float64)
+    hard_before = hard.groupby(card).cumsum() - hard
+    n_before = pd.Series(np.ones(n), index=idx).groupby(card).cumsum() - 1
+    cols["c_hard_share"] = (hard_before / n_before).where(n_before > 0)
+
+    ys = pd.Series(y, index=idx)
+    for k in range(1, LAG_USER_Y + 1):
+        cols[f"u_y{k}"] = ys.shift(k)
+    fs = pd.Series(first.astype(np.float64), index=idx)
+    for k in (1, 2, 3):
+        cols[f"u_r{k}"] = rating.shift(k)
+        cols[f"u_first{k}"] = fs.shift(k)
+        cols[f"u_dur{k}"] = dur.shift(k)
+    zero = np.zeros(n, np.int64)
+    every = np.ones(n, bool)
+    for name, a in (("u_ewm_a50", 0.5), ("u_ewm_a20", 0.2), ("u_ewm_a05", 0.05)):
+        o = np.empty(n, np.float64)
+        _cond_ewm_kernel(zero, every, y, 1, a, o)
+        cols[name] = o
+    o = np.empty(n, np.float64)
+    _cond_ewm_kernel(zero, ~first, y, 1, 0.2, o)
+    cols["u_ewm_nf20"] = o
+    dvals = day.to_numpy()
+    today_n = pd.Series(np.arange(n), index=idx).groupby(dvals).cumcount().astype(float)
+    fail = 1.0 - ys
+    today_fail = fail.groupby(dvals).cumsum() - fail
+    cols["u_today_n"] = today_n
+    cols["u_today_fail"] = (today_fail / today_n).where(today_n > 0)
+    # last day before the current one: previous row's day where the day changes, carried forward within a day
+    prev_day = day.shift(1)
+    start = day != prev_day
+    cols["u_gap_days"] = (day - prev_day.where(start).ffill()).where(prev_day.notna())
+
+    prevr = gr.shift(1)
+    pcode = np.where(first | prevr.isna().to_numpy(), -1, prevr.fillna(0).to_numpy() - 1).astype(np.int64)
+    o = np.empty(n, np.float64)
+    _cond_ewm_kernel(pcode, pcode >= 0, y, 4, 0.02, o)
+    cols["prevr_rate"] = o
+    eb = np.minimum(np.floor(np.log2(1.0 + el.fillna(0).clip(lower=0).to_numpy())), 15).astype(np.int64)
+    ecode = np.where(pcode >= 0, pcode * 16 + eb, -1).astype(np.int64)
+    o = np.empty(n, np.float64)
+    _cond_ewm_kernel(ecode, ecode >= 0, y, 64, 0.05, o)
+    cols["prevr_el_rate"] = o
+    out = pd.DataFrame({c: np.asarray(v, np.float64) for c, v in cols.items()}, index=idx)
+    return out[LAG_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -718,6 +841,7 @@ GROUPS = {
     "deckrecent": _deckrecent,
     "profile": _profile,
     "siblings": _siblings,
+    "lags": _lags,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -729,6 +853,7 @@ GROUP_COLUMNS = {
     "deckrecent": DECK_COLS,
     "profile": PROFILE_COLS,
     "siblings": SIB_COLS,
+    "lags": LAG_COLS,
 }
 
 
@@ -744,7 +869,8 @@ GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "inte
                  "session": (), "deckrecent": (_deck_ewm_loop,),
                  "profile": (_running_moments_loop, _running_moments, _profile_features,
                             _load_profile_centroids),
-                 "siblings": (_sib_stream_loop, _note_other_loop)}
+                 "siblings": (_sib_stream_loop, _note_other_loop),
+                 "lags": (_cond_ewm_loop,)}
 
 
 def _group_extra(group: str) -> list:

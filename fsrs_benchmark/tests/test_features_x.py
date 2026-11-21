@@ -51,7 +51,7 @@ def _write_user(data_dir: Path, uid: int, raw: pd.DataFrame, scored: np.ndarray)
 
 def test_registry_and_columns():
     assert set(X.GROUPS) == set(X.GROUP_COLUMNS) == {"ratios", "carddepth", "tod", "interference", "weekday",
-                                                       "session", "deckrecent", "profile"}
+                                                       "session", "deckrecent", "profile", "siblings", "lags"}
     assert X.group_columns("ratios") == ["el_over_gap1", "el_over_maxgap", "el_over_last_success_gap", "gap_ratio12"]
     with pytest.raises(KeyError):
         X.group_columns("nope")
