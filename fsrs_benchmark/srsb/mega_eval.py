@@ -58,7 +58,7 @@ def run(a) -> dict:
     cols, params = list(ri["features"]), dict(ri["params"])
     groups = list(a.groups.split(",")) if a.groups else []
     gnames = [c for g in groups for c in FX.group_columns(g)]
-    universe = cols + gnames + M.NAMES
+    universe = cols + gnames + M.ALL_NAMES
     FE.warm_cache(train_ids + eval_ids, groups, data_dir, fx_cache, a.workers)
 
     # models: name -> list of column names (subsets of universe)
@@ -67,11 +67,13 @@ def run(a) -> dict:
         models = {"base": cols}
         for k in a.top:
             models[f"top{k}"] = ranked[:k]
+            if a.add_m2:
+                models[f"top{k}_m2"] = ranked[:k] + [c for c in M.NAMES2 if c not in ranked[:k]]
     else:
         models = {"base": cols, "groups": cols + gnames, "all": universe}
     need = sorted(set().union(*map(set, models.values())), key=universe.index)
-    need_mega = [c for c in need if c in set(M.NAMES)]
-    need_bg = [universe.index(c) for c in need if c not in set(M.NAMES)]      # indices into base+groups
+    need_mega = [c for c in need if c in set(M.ALL_NAMES)]
+    need_bg = [universe.index(c) for c in need if c not in set(M.ALL_NAMES)]      # indices into base+groups
     col_of = {c: j for j, c in enumerate([universe[i] for i in need_bg] + need_mega)}
     print(f"models {[(m, len(c)) for m, c in models.items()]}; columns loaded {len(col_of)} "
           f"({len(need_mega)} mega)", flush=True)
@@ -141,7 +143,7 @@ def run(a) -> dict:
                 lines[m][u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(msk.sum())}
             del t, X
 
-    summary = dict(groups=groups, n_mega=len(M.NAMES), max_train_rows=a.max_train_rows,
+    summary = dict(groups=groups, n_mega=len(M.ALL_NAMES), max_train_rows=a.max_train_rows,
                    models={m: len(c) for m, c in models.items()}, keep=a.keep, top=a.top)
     for m in models:
         FE._write_lines(out / f"{m}.jsonl", lines[m])
@@ -152,6 +154,8 @@ def run(a) -> dict:
                           AUC_w=row[0].get("AUC_w") if row else None)
         if m != "base":
             summary[m]["minus_base"] = GT.paired_boot(lines["base"], lines[m])
+        if m.endswith("_m2"):
+            summary[m]["minus_" + m[:-3]] = GT.paired_boot(lines[m[:-3]], lines[m])
         if m == "all":
             summary[m]["minus_groups"] = GT.paired_boot(lines["groups"], lines[m])
         print(m, summary[m], flush=True)
@@ -180,6 +184,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max_rounds", type=int, default=10000)
     ap.add_argument("--patience", type=int, default=50)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--add_m2", action="store_true", help="with --keep: also each top-K plus all MEGA2 columns")
     ap.add_argument("--reuse", action="store_true", help="load <out>/<model>.model.txt instead of refitting")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")

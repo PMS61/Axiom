@@ -166,5 +166,165 @@ def user_mega(uid: int, data_dir: Path, names=None) -> np.ndarray:
     missing = np.setdiff1d(keys, stream.index.to_numpy())
     if missing.size:
         raise RuntimeError(f"user {uid}: scored rows missing from the review stream ({missing[:5]})")
+    decks = FX._read_side(data_dir / "decks" / f"user_id={uid}")
     pos = stream.index.get_indexer(keys)
-    return mega_frame(stream, cards, None, names).to_numpy()[pos]
+    names = list(NAMES) if names is None else list(names)
+    n1 = [c for c in names if c in _N1]
+    n2 = [c for c in names if c in _N2]
+    parts = {}
+    if n1:
+        f = mega_frame(stream, cards, None, n1)
+        parts.update({c: f[c].to_numpy() for c in f.columns})
+    if n2:
+        f = mega2_frame(stream, cards, decks, n2)
+        parts.update({c: f[c].to_numpy() for c in f.columns})
+    return np.column_stack([parts[c][pos] for c in names]).astype(np.float32)
+
+
+# ---- MEGA2: what the RWKV ablations say carries its edge (ids +0.015, secs +0.008, state, duration) -----------
+#
+# Extra pre-answer attributes (all from rows < t plus what is shown before the answer of t):
+#   note  the card's note (factorized; a card without a note is its own note)   preset  deck -> preset_id
+#   sb    elapsed_seconds of t in minutes, floor(log2(1 + es/60)) + 1 capped 21; 0 on a first review
+#   db    the card's previous answer time: 1 + min(floor(log2(1 + duration_s)), 7); 0 if none
+#   ntd   another card of the note reviewed earlier today: 0 no, 1 yes and recalled, 2 yes and forgotten
+#   ngap  clock time since the last review of ANOTHER card of the note: none, <10 min, <1 h, <1 d, <7 d, more
+#   ugap  clock time since the user's previous review: first, <10 s, <30 s, <2 min, <10 min, <1 h, <1 d, more
+# The clock: clk(t) = max(clk(t-1), day_offset(t) * 86400, clk(card's previous review) + es(t)); a first review
+# happens at clk(t-1) (or at the day start). Continuous clock columns (log1p seconds):
+#   k_since_user, k_since_note_other, k_since_deck, k_note_other_y (y of that sibling review, NaN if none)
+ATTRS2 = ["note", "preset", "sb", "db", "ntd", "ngap", "ugap"]
+CORE = ["pr", "eb", "nb", "lb", "st", "sk", "fr"]
+CLOCK_COLS = ["k_since_user", "k_since_note_other", "k_since_deck", "k_note_other_y"]
+
+
+def specs2() -> list[tuple[str, tuple, str, float]]:
+    out = []
+    for a in ATTRS2:
+        for al in (0.02, 0.1, 0.3):
+            out.append(((a,), "y", al))
+    for a in ATTRS2:
+        for c in CORE:
+            out.append(((c, a), "y", 0.05))
+            out.append(((c, a), "y", 0.2))
+    for pair in combinations(ATTRS2, 2):
+        out.append((pair, "y", 0.05))
+    for g in ("note", "deck", "preset"):
+        for pair in combinations(CORE, 2):
+            out.append(((*pair, g), "y", 0.05))
+    for pair in (("pr", "st"), ("pr", "eb"), ("st", "eb")):
+        out.append(((*pair, "sb"), "y", 0.05))
+    res = []
+    for attrs, t, al in out:
+        res.append((f"m2_{'_'.join(attrs)}_{t}_a{int(round(al * 100)):02d}", attrs, t, al))
+    return res
+
+
+SPECS2 = specs2()
+NAMES2 = [s[0] for s in SPECS2] + CLOCK_COLS
+
+
+@njit(cache=True)
+def _clock_loop(prev, es, day, card_first, out):
+    for i in range(prev.shape[0]):
+        base = out[i - 1] if i > 0 else 0.0
+        t = max(base, day[i] * 86400.0)
+        if not card_first[i] and es[i] >= 0:
+            t = max(t, out[prev[i]] + es[i])
+        out[i] = t
+
+
+@njit(cache=True)
+def _note_other_clock(ncode, card, clk, y, day, n_codes, o_time, o_y, o_day):
+    """Per note: the most recent earlier review of a DIFFERENT card (time, y, day); NaN / -1 if none."""
+    l_card = np.full(n_codes, -1, np.int64)
+    l_t = np.zeros(n_codes); l_y = np.zeros(n_codes); l_d = np.zeros(n_codes, np.int64)
+    a_t = np.full(n_codes, np.nan); a_y = np.full(n_codes, np.nan); a_d = np.full(n_codes, -1, np.int64)
+    for i in range(ncode.shape[0]):
+        n = ncode[i]
+        if l_card[n] >= 0 and l_card[n] != card[i]:
+            o_time[i] = l_t[n]; o_y[i] = l_y[n]; o_day[i] = l_d[n]
+        else:
+            o_time[i] = a_t[n]; o_y[i] = a_y[n]; o_day[i] = a_d[n]
+        if l_card[n] >= 0 and l_card[n] != card[i]:
+            a_t[n] = l_t[n]; a_y[n] = l_y[n]; a_d[n] = l_d[n]
+        l_card[n] = card[i]; l_t[n] = clk[i]; l_y[n] = y[i]; l_d[n] = day[i]
+
+
+def _bucket(v: np.ndarray, edges) -> np.ndarray:
+    """0 for NaN, else 1 + number of edges <= v."""
+    out = np.zeros(len(v), np.int64)
+    ok = ~np.isnan(v)
+    out[ok] = 1 + np.searchsorted(np.asarray(edges, float), v[ok], side="right")
+    return out
+
+
+def attributes2(stream: pd.DataFrame, cards, decks, A: dict) -> tuple[dict, dict]:
+    """The MEGA2 attributes (added to A) and the continuous clock columns."""
+    n = len(stream)
+    card = stream["card_id"].to_numpy()
+    first = stream["is_first"].to_numpy(bool)
+    y = stream["y"].to_numpy(np.float64)
+    day = stream["day_offset"].to_numpy(np.int64)
+    es = stream["elapsed_seconds"].to_numpy(np.float64)
+    dur = stream["duration"].to_numpy(np.float64)
+    pos = np.arange(n)
+    prev = pd.Series(pos).groupby(card).shift(1).fillna(0).to_numpy().astype(np.int64)
+    clk = np.empty(n, np.float64)
+    _clock_loop(prev, es, day, first, clk)
+    if cards is not None:
+        side = cards.drop_duplicates("card_id").set_index("card_id")
+        note = side["note_id"].reindex(card).to_numpy()
+        deck = side["deck_id"].reindex(card)
+    else:
+        note = np.full(n, np.nan); deck = pd.Series(np.full(n, np.nan))
+    nk = pd.notna(note)
+    ncode = np.where(nk, pd.factorize(note)[0], -1)
+    ccode = pd.factorize(card)[0]
+    ncode = np.where(nk, ncode, ncode.max() + 1 + ccode).astype(np.int64)
+    A["note"] = ncode
+    if decks is not None and cards is not None:
+        pres = decks.drop_duplicates("deck_id").set_index("deck_id")["preset_id"].reindex(deck.to_numpy()).to_numpy()
+        pc = pd.factorize(pres)[0]
+        A["preset"] = np.where(pc < 0, pc.max() + 1, pc).astype(np.int64)
+    else:
+        A["preset"] = np.zeros(n, np.int64)
+    A["sb"] = np.where(first | (es < 0), 0, np.minimum(np.floor(np.log2(1 + np.maximum(es, 0) / 60.0)) + 1, 21)).astype(np.int64)
+    pdur = pd.Series(dur).groupby(card).shift(1).to_numpy()
+    A["db"] = np.where(np.isnan(pdur), 0, 1 + np.minimum(np.floor(np.log2(1 + np.nan_to_num(pdur) / 1000.0)), 7)).astype(np.int64)
+    o_t = np.empty(n); o_y = np.empty(n); o_d = np.empty(n, np.int64)
+    _note_other_clock(ncode, ccode.astype(np.int64), clk, y, day, int(ncode.max()) + 1 if n else 1, o_t, o_y, o_d)
+    today = (o_d == day)
+    A["ntd"] = np.where(today, np.where(o_y > 0.5, 1, 2), 0).astype(np.int64)
+    gap_n = clk - o_t
+    A["ngap"] = _bucket(gap_n, [600, 3600, 86400, 7 * 86400])
+    gap_u = np.concatenate([[np.nan], np.diff(clk)])
+    A["ugap"] = _bucket(gap_u, [10, 30, 120, 600, 3600, 86400])
+    dcode = A["deck"]
+    last_deck = pd.Series(clk).groupby(dcode).shift(1).to_numpy()
+    C = {"k_since_user": np.log1p(gap_u), "k_since_note_other": np.log1p(gap_n),
+         "k_since_deck": np.log1p(clk - last_deck), "k_note_other_y": o_y}
+    return A, C
+
+
+def mega2_frame(stream: pd.DataFrame, cards=None, decks=None, names=None) -> pd.DataFrame:
+    """All (or the named) MEGA2 columns for every stream row, float32."""
+    want = set(NAMES2 if names is None else names)
+    sel = [s for s in SPECS2 if s[0] in want]
+    A, C = attributes2(stream, cards, decks, attributes(stream, cards))
+    rating = stream["rating"].to_numpy(np.int64)
+    yv = (rating > 1).astype(np.float64)
+    cols = [s[0] for s in sel] + [c for c in CLOCK_COLS if c in want]
+    out = np.empty((len(stream), len(cols)), np.float32)
+    col = np.empty(len(stream), np.float64)
+    for j, (name, attrs, t, al) in enumerate(sel):
+        code, size = _combine(A, attrs)
+        _keyed(code, yv, size, al, col)
+        out[:, j] = col
+    for k, c in enumerate([c for c in CLOCK_COLS if c in want]):
+        out[:, len(sel) + k] = C[c]
+    return pd.DataFrame(out, index=stream.index, columns=cols)
+
+
+_N1, _N2 = set(NAMES), set(NAMES2)
+ALL_NAMES = NAMES + NAMES2
