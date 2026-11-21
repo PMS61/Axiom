@@ -33,3 +33,28 @@ recall than the GBDT. Our recent-rate features (ewm10..1000, u_recent) carry the
 reads the raw recent sequence (grades, durations, timing, which cards) directly.
 
 Next: input ablations (R3) to name which inputs carry this.
+
+## Input ablations (2026-11-21, Kaggle CPU run 372077898)
+
+Frozen RWKV_trained_on_101_4999 weights; one input group neutralised per run; 34 validation users
+(`ablation_users.txt`); LogLoss_w of the ablated run minus the normal run (99% paired user bootstrap).
+Full table: `ablations.md`.
+
+| ablation | diff [99% CI] |
+|---|---|
+| ids (note/deck/preset ids := card id) | +0.0150 [+0.0088, +0.0248] |
+| secs (elapsed-seconds encodings) | +0.0084 [+0.0044, +0.0133] |
+| state | +0.0056 [+0.0024, +0.0100] |
+| days (elapsed-days encodings) | +0.0040 [+0.0018, +0.0070] |
+| grades4to2 (Hard/Easy shown as Good) | +0.0038 [+0.0013, +0.0073] |
+| duration | +0.0037 [+0.0018, +0.0064] |
+| workload | +0.0008 [+0.0004, +0.0013] |
+| dow | +0.0000 |
+
+Caveat: the model never saw note = card during training, so "ids" is an upper bound on the value of the sibling
+structure (part may be distribution shift). The 27 missing users ran next; 14 finished before the time guard.
+
+## RWKV vs GBDT, 87 users (73 + 14)
+
+1,858,515 identical test rows: RWKV 0.2334, final GBDT 0.2521, RWKV - GBDT = -0.0187 [-0.0235, -0.0143];
+RWKV better on 85 of 87 users. 13 users still missing (largest streams).
