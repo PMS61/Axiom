@@ -56,6 +56,8 @@ def run(a) -> dict:
     feat_cache = V.cache_dir_for(data_dir)
     ri = json.loads(FE.FINAL_RUN_INFO.read_text())
     cols, params = list(ri["features"]), dict(ri["params"])
+    if a.lgb:
+        params.update(json.loads(a.lgb))
     groups = list(a.groups.split(",")) if a.groups else []
     gnames = [c for g in groups for c in FX.group_columns(g)]
     universe = cols + gnames + M.ALL_NAMES
@@ -144,12 +146,16 @@ def run(a) -> dict:
             del t, X
 
     summary = dict(groups=groups, n_mega=len(M.ALL_NAMES), max_train_rows=a.max_train_rows,
-                   models={m: len(c) for m, c in models.items()}, keep=a.keep, top=a.top)
+                   models={m: len(c) for m, c in models.items()}, keep=a.keep, top=a.top, lgb=a.lgb)
     for m in models:
         FE._write_lines(out / f"{m}.jsonl", lines[m])
         cmp = FE._cmp(out / f"{m}.jsonl")
         row = [r for r in cmp.get("table", []) if r.get("model") == "GBDT (ours)"]
-        summary[m] = dict(best_iter=int(boosters[m][0].best_iteration),
+        bm = boosters[m][0]
+        mc = models[m]
+        cost = dict(trees=int(bm.best_iteration), leaves=int(params.get("num_leaves", 31)),
+                    keyed_states=sum(c.startswith(("m_", "m2_", "cr_", "c2_")) for c in mc), columns=len(mc))
+        summary[m] = dict(cost=cost, best_iter=int(boosters[m][0].best_iteration),
                           LogLoss_w=row[0].get("LogLoss_w") if row else None,
                           AUC_w=row[0].get("AUC_w") if row else None)
         if m != "base":
@@ -185,6 +191,7 @@ def main(argv=None) -> int:
     ap.add_argument("--patience", type=int, default=50)
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--add_m2", action="store_true", help="with --keep: also each top-K plus all MEGA2 columns")
+    ap.add_argument("--lgb", default=None, help="JSON overrides of the LightGBM params, e.g. {\"num_leaves\": 15}")
     ap.add_argument("--reuse", action="store_true", help="load <out>/<model>.model.txt instead of refitting")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
