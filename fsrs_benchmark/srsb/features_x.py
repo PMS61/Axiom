@@ -392,6 +392,136 @@ def _deckrecent(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return pd.DataFrame(res, index=stream.index, columns=DECK_COLS)
 
 
+# ---- group "siblings": what RWKV's note / deck / preset layers see, as past-only summaries ----
+#
+# RWKV-Instant stacks recurrent layers over the reviews that share a card, then a note, a deck, a preset, then the
+# whole user stream. These columns summarise the note / deck / preset streams before row t. "earlier" = positions
+# < t; all rows count (first reviews included); y = recall (rating > 1).
+#   note_sib_n        = earlier reviews of OTHER cards of the same note
+#   note_sib_rate     = (sum y over those + 1) / (note_sib_n + 2)
+#   note_sib_last_rating = rating (1-4) of the most recent earlier review of another card of the note (NaN if none)
+#   note_sib_last_dt  = day_offset(t) - day_offset of that review (NaN if none)
+#   deck_ewm_fast     = EWM of y over earlier rows of the deck, alpha 0.3 (first value = first y; NaN if none)
+#   deck_last_rating  = rating of the deck's previous row (NaN if none)
+#   deck_fails_last10 = failures among the deck's last 10 earlier rows (NaN if none)
+#   deck_fail_streak  = consecutive failures ending at the deck's previous row (0 if it was a success; NaN if none)
+#   preset_ewm_fast, preset_fails_last10 = the same as the deck columns, over the preset (deck -> preset_id)
+SIB_COLS = ["note_sib_n", "note_sib_rate", "note_sib_last_rating", "note_sib_last_dt", "deck_ewm_fast",
+            "deck_last_rating", "deck_fails_last10", "deck_fail_streak", "preset_ewm_fast", "preset_fails_last10"]
+SIB_ALPHA = 0.3
+SIB_WIN = 10
+
+
+def _sib_stream_loop(code, y, rating, n_codes, alpha, win, out):
+    """Per-code sequential state (numba). code -1 = unknown (NaN). out columns: ewm, last rating, fails among the
+    last `win` rows, fail streak. Each row reads the state before its own update."""
+    ewm = np.zeros(n_codes, np.float64)
+    cnt = np.zeros(n_codes, np.int64)
+    last_r = np.zeros(n_codes, np.float64)
+    streak = np.zeros(n_codes, np.float64)
+    ring = np.zeros((n_codes, win), np.float64)
+    fails = np.zeros(n_codes, np.float64)
+    for i in range(code.shape[0]):
+        d = code[i]
+        if d < 0:
+            out[i, 0] = np.nan; out[i, 1] = np.nan; out[i, 2] = np.nan; out[i, 3] = np.nan
+            continue
+        if cnt[d] == 0:
+            out[i, 0] = np.nan; out[i, 1] = np.nan; out[i, 2] = np.nan; out[i, 3] = np.nan
+            ewm[d] = y[i]
+        else:
+            out[i, 0] = ewm[d]; out[i, 1] = last_r[d]; out[i, 2] = fails[d]; out[i, 3] = streak[d]
+            ewm[d] = alpha * y[i] + (1.0 - alpha) * ewm[d]
+        f = 1.0 - y[i]
+        slot = cnt[d] % win
+        fails[d] += f - ring[d, slot]
+        ring[d, slot] = f
+        streak[d] = streak[d] + 1.0 if f > 0 else 0.0
+        last_r[d] = rating[i]
+        cnt[d] += 1
+
+
+_sib_stream_kernel = njit(cache=True)(_sib_stream_loop)
+
+
+def _note_other_loop(ncode, card, rating, day, n_codes, out):
+    """Most recent earlier review of ANOTHER card of the same note (numba): keeps the note's last row and the last
+    row whose card differs from it. out columns: rating, day_offset gap."""
+    last_c = np.full(n_codes, -1, np.int64)
+    last_r = np.zeros(n_codes, np.float64)
+    last_d = np.zeros(n_codes, np.int64)
+    oth_ok = np.zeros(n_codes, np.bool_)
+    oth_r = np.zeros(n_codes, np.float64)
+    oth_d = np.zeros(n_codes, np.int64)
+    for i in range(ncode.shape[0]):
+        k = ncode[i]
+        out[i, 0] = np.nan; out[i, 1] = np.nan
+        if k < 0:
+            continue
+        if last_c[k] >= 0 and last_c[k] != card[i]:
+            out[i, 0] = last_r[k]; out[i, 1] = day[i] - last_d[k]
+        elif oth_ok[k]:
+            out[i, 0] = oth_r[k]; out[i, 1] = day[i] - oth_d[k]
+        if last_c[k] >= 0 and last_c[k] != card[i]:
+            oth_ok[k] = True; oth_r[k] = last_r[k]; oth_d[k] = last_d[k]
+        last_c[k] = card[i]; last_r[k] = rating[i]; last_d[k] = day[i]
+
+
+_note_other_kernel = njit(cache=True)(_note_other_loop)
+
+
+def _siblings(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "siblings" group (formulas in the block above). cards: card_id, note_id, deck_id; decks: deck_id,
+    preset_id (preset columns NaN without it)."""
+    n = len(stream)
+    out = pd.DataFrame(np.nan, index=stream.index, columns=SIB_COLS, dtype=np.float64)
+    if cards is None or n == 0:
+        return out
+    side = cards.drop_duplicates("card_id").set_index("card_id")
+    card = stream["card_id"].to_numpy()
+    note = side["note_id"].reindex(card).to_numpy()
+    deck = side["deck_id"].reindex(card).to_numpy()
+    y = stream["y"].to_numpy(np.float64)
+    rating = stream["rating"].to_numpy(np.float64)
+    day = stream["day_offset"].to_numpy(np.int64)
+    ccode = pd.factorize(card)[0].astype(np.int64)
+
+    def codes(v):
+        ok = pd.notna(v)
+        c = np.full(n, -1, np.int64)
+        if ok.any():
+            c[ok] = pd.factorize(v[ok])[0]
+        return c
+
+    ncode, dcode = codes(note), codes(deck)
+    pcode = np.full(n, -1, np.int64)
+    if decks is not None and "preset_id" in decks.columns:
+        pmap = decks.drop_duplicates("deck_id").set_index("deck_id")["preset_id"]
+        pcode = codes(pmap.reindex(deck).to_numpy())
+
+    # note: counts and sums over the note minus the card's own (both exclusive of row t)
+    s = pd.Series(y)
+    nk = ncode >= 0
+    note_n = pd.Series(np.ones(n)).groupby(ncode).cumsum().to_numpy() - 1
+    card_n = pd.Series(np.ones(n)).groupby(ccode).cumsum().to_numpy() - 1
+    note_sy = s.groupby(ncode).cumsum().to_numpy() - y
+    card_sy = s.groupby(ccode).cumsum().to_numpy() - y
+    sib_n = np.where(nk, note_n - card_n, np.nan)
+    sib_rate = np.where(nk, (note_sy - card_sy + 1.0) / (sib_n + 2.0), np.nan)
+    oth = np.empty((n, 2), np.float64)
+    _note_other_kernel(ncode, ccode, rating, day, int(ncode.max()) + 1 if ncode.max() >= 0 else 0, oth)
+
+    def stream_cols(c):
+        o = np.empty((n, 4), np.float64)
+        _sib_stream_kernel(c, y, rating, int(c.max()) + 1 if c.max() >= 0 else 0, SIB_ALPHA, SIB_WIN, o)
+        return o
+
+    dk, pk = stream_cols(dcode), stream_cols(pcode)
+    res = np.column_stack([sib_n, sib_rate, oth[:, 0], oth[:, 1], dk[:, 0], dk[:, 1], dk[:, 2], dk[:, 3],
+                           pk[:, 0], pk[:, 2]])
+    return pd.DataFrame(res, index=stream.index, columns=SIB_COLS)
+
+
 # ---- group "profile": the user's learner-style profile as running features, plus a k-means label ----
 #
 # Notation: "earlier" = stream positions < t. nf = non-first review. Shares and running moments use nf rows only.
@@ -587,6 +717,7 @@ GROUPS = {
     "session": _session,
     "deckrecent": _deckrecent,
     "profile": _profile,
+    "siblings": _siblings,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -597,6 +728,7 @@ GROUP_COLUMNS = {
     "session": SESSION_COLS,
     "deckrecent": DECK_COLS,
     "profile": PROFILE_COLS,
+    "siblings": SIB_COLS,
 }
 
 
@@ -611,7 +743,8 @@ CACHE_VERSION = 1
 GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "interference": (), "weekday": (),
                  "session": (), "deckrecent": (_deck_ewm_loop,),
                  "profile": (_running_moments_loop, _running_moments, _profile_features,
-                            _load_profile_centroids)}
+                            _load_profile_centroids),
+                 "siblings": (_sib_stream_loop, _note_other_loop)}
 
 
 def _group_extra(group: str) -> list:
