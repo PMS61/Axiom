@@ -829,6 +829,74 @@ def _lags(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[LAG_COLS].astype(np.float64)
 
 
+# ---- group "condrates": the user's recent recall on reviews LIKE this one --------------------------------
+#
+# Generalises lags.prevr_el_rate (rank 1 of 127): an EWM of y over the user's earlier non-first rows that share a
+# key with row t; the key is built only from what is known before the answer of t. NaN on first reviews and when
+# the key has no earlier row. Notation: pr = the card's previous rating (1-4), pr2 = the one before (0 = none),
+# eb = floor(log2(1 + el)) capped at 15, eh = floor(2 * log2(1 + el)) capped at 31, nb = bucket of the card's
+# earlier review count (1, 2, 3-4, 5-8, 9+ -> 0..4), rb = clip(round(log2((1 + el) / (1 + el of prev))), -4, 4),
+# st = state of row t (0-3), deck = the card's deck (side table; NaN without it).
+#   cr_pe_a01, cr_pe_a20  key (pr, eb), alpha 0.01 / 0.2;   cr_pe_n = earlier rows with that key
+#   cr_pe_fine            key (pr, eh), alpha 0.05
+#   cr_pen                key (pr, eb, nb), alpha 0.05
+#   cr_ppe                key (pr2, pr, eb), alpha 0.05
+#   cr_ratio              key (eb, rb), alpha 0.05 (NaN when the card has < 2 earlier reviews)
+#   cr_state              key (st, eb), alpha 0.05
+#   cr_deck_pe            key (deck, pr, min(eb, 7)), alpha 0.1
+COND_COLS = ["cr_pe_a01", "cr_pe_a20", "cr_pe_n", "cr_pe_fine", "cr_pen", "cr_ppe", "cr_ratio", "cr_state",
+             "cr_deck_pe"]
+
+
+def _condrates(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "condrates" group (formulas in the block above)."""
+    n = len(stream)
+    card = stream["card_id"].to_numpy()
+    first = stream["is_first"].to_numpy(bool)
+    y = stream["y"].to_numpy(np.float64)
+    rating = stream["rating"].astype(np.float64)
+    el = stream["elapsed_days"].astype(np.float64).clip(lower=0).where(~first).fillna(0).to_numpy()
+    gr = rating.groupby(card)
+    pr = gr.shift(1).fillna(0).to_numpy().astype(np.int64)            # 0 on first reviews
+    pr2 = gr.shift(2).fillna(0).to_numpy().astype(np.int64)
+    ok = (~first) & (pr > 0)
+    eb = np.minimum(np.floor(np.log2(1.0 + el)), 15).astype(np.int64)
+    eh = np.minimum(np.floor(2.0 * np.log2(1.0 + el)), 31).astype(np.int64)
+    nbef = pd.Series(np.ones(n)).groupby(card).cumsum().to_numpy() - 1
+    nb = np.select([nbef <= 1, nbef <= 2, nbef <= 4, nbef <= 8], [0, 1, 2, 3], 4).astype(np.int64)
+    prev_el = pd.Series(el).groupby(card).shift(1).to_numpy()
+    has2 = ok & (pr2 > 0)
+    rb = np.clip(np.round(np.log2((1.0 + el) / (1.0 + np.nan_to_num(prev_el)))), -4, 4).astype(np.int64) + 4
+    st = np.clip(stream["state"].to_numpy(np.int64), 0, 3)
+
+    def ewm(key, mask, n_codes, alpha):
+        code = np.where(mask, key, -1).astype(np.int64)
+        o = np.empty(n, np.float64)
+        _cond_ewm_kernel(code, code >= 0, y, int(n_codes), alpha, o)
+        return o
+
+    k_pe = (pr - 1) * 16 + eb
+    cols = {"cr_pe_a01": ewm(k_pe, ok, 64, 0.01), "cr_pe_a20": ewm(k_pe, ok, 64, 0.2)}
+    cnt = pd.Series(np.where(ok, k_pe, -1)).groupby(np.where(ok, k_pe, -1)).cumcount().to_numpy().astype(float)
+    cols["cr_pe_n"] = np.where(ok, cnt, np.nan)
+    cols["cr_pe_fine"] = ewm((pr - 1) * 32 + eh, ok, 128, 0.05)
+    cols["cr_pen"] = ewm(((pr - 1) * 16 + eb) * 5 + nb, ok, 320, 0.05)
+    cols["cr_ppe"] = ewm((pr2 * 4 + (pr - 1)) * 16 + eb, ok, 320, 0.05)
+    cols["cr_ratio"] = ewm(eb * 9 + rb, has2, 144, 0.05)
+    cols["cr_state"] = ewm(st * 16 + eb, ok, 64, 0.05)
+    if cards is not None:
+        side = cards.drop_duplicates("card_id").set_index("card_id")
+        deck = side["deck_id"].reindex(card).to_numpy()
+        known = pd.notna(deck)
+        dcode = np.where(known, pd.factorize(deck)[0], 0).astype(np.int64)
+        nd = int(dcode.max()) + 1 if n else 1
+        cols["cr_deck_pe"] = ewm((dcode * 4 + (pr - 1)) * 8 + np.minimum(eb, 7), ok & known, nd * 32, 0.1)
+    else:
+        cols["cr_deck_pe"] = np.full(n, np.nan)
+    out = pd.DataFrame({c: np.asarray(v, np.float64) for c, v in cols.items()}, index=stream.index)
+    return out[COND_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -842,6 +910,7 @@ GROUPS = {
     "profile": _profile,
     "siblings": _siblings,
     "lags": _lags,
+    "condrates": _condrates,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -854,6 +923,7 @@ GROUP_COLUMNS = {
     "profile": PROFILE_COLS,
     "siblings": SIB_COLS,
     "lags": LAG_COLS,
+    "condrates": COND_COLS,
 }
 
 
@@ -870,7 +940,7 @@ GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "inte
                  "profile": (_running_moments_loop, _running_moments, _profile_features,
                             _load_profile_centroids),
                  "siblings": (_sib_stream_loop, _note_other_loop),
-                 "lags": (_cond_ewm_loop,)}
+                 "lags": (_cond_ewm_loop,), "condrates": (_cond_ewm_loop,)}
 
 
 def _group_extra(group: str) -> list:
