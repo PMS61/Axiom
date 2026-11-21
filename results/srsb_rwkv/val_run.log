@@ -1,0 +1,94 @@
+user 8052 (4329 rows): ok
+user 8004 (4338 rows): ok
+user 8011 (4788 rows): ok
+user 8019 (4962 rows): ok
+user 8040 (4962 rows): ok
+user 8049 (5349 rows): ok
+user 8065 (5378 rows): ok
+user 8051 (5695 rows): ok
+user 8078 (6421 rows): ok
+user 8094 (6654 rows): ok
+user 8035 (6744 rows): ok
+user 8030 (6755 rows): ok
+user 8039 (6922 rows): ok
+user 8085 (6969 rows): ok
+user 8024 (7316 rows): ok
+user 8089 (7394 rows): ok
+user 8055 (7438 rows): ok
+user 8054 (7545 rows): ok
+user 8002 (7694 rows): ok
+user 8016 (7870 rows): ok
+user 8077 (8268 rows): ok
+user 8028 (8310 rows): ok
+user 8081 (8623 rows): ok
+user 8033 (9271 rows): ok
+user 8041 (9654 rows): ok
+user 8082 (10060 rows): ok
+user 8075 (10810 rows): ok
+user 8058 (12386 rows): ok
+user 8084 (12508 rows): ok
+user 8069 (13416 rows): ok
+user 8067 (14319 rows): ok
+user 8059 (14645 rows): ok
+user 8021 (16152 rows): ok
+user 8070 (16851 rows): ok
+user 8083 (17095 rows): ok
+user 8015 (17887 rows): ok
+user 8007 (17895 rows): ok
+user 8074 (18379 rows): ok
+user 8045 (18680 rows): ok
+user 8025 (18884 rows): ok
+user 8072 (19168 rows): ok
+user 8014 (19346 rows): ok
+user 8053 (19705 rows): ok
+user 8029 (20379 rows): ok
+user 8026 (20452 rows): ok
+user 8013 (20625 rows): ok
+user 8093 (23929 rows): ok
+user 8100 (25782 rows): ok
+user 8086 (26049 rows): ok
+user 8080 (27254 rows): ok
+user 8044 (29257 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8099 (29682 rows): ok
+user 8098 (30334 rows): ok
+user 8073 (32099 rows): ok
+user 8022 (32795 rows): ok
+user 8043 (33412 rows): ok
+user 8032 (34233 rows): ok
+user 8096 (38235 rows): ok
+user 8097 (39242 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8036 (40709 rows): ok
+user 8017 (41929 rows): ok
+user 8076 (46901 rows): ok
+user 8031 (50967 rows): ok
+user 8057 (58379 rows): ok
+user 8050 (59380 rows): ok
+user 8091 (61753 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8020 (61968 rows): ok
+user 8018 (63350 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8090 (65270 rows): ok
+user 8042 (75176 rows): ok
+user 8034 (80343 rows): ok
+user 8062 (82852 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8037 (83526 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8047 (85329 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8046 (108133 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8066 (116913 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8008 (125224 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8038 (128767 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8088 (131305 rows): ok
+user 8009 (132900 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8079 (137127 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8071 (148581 rows): ok
+user 8006 (155217 rows): ok
+user 8005 (157949 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8064 (160317 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8027 (173931 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8087 (178341 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8063 (179581 rows): ok
+user 8061 (179597 rows): ok
+user 8056 (183296 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8012 (190361 rows): ok
+user 8010 (194681 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+user 8092 (200030 rows): failed at _run_result.py: killed: resident memory above 9.0 GB
+done: 73 ok of 93
