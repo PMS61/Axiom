@@ -57,7 +57,44 @@ if __name__ == "__main__":
 '''
 
 
-def write_configs(w: Path, data: Path, start: int, end: int, device: str, procs: int) -> None:
+ABLATIONS = {
+    # name -> (CARD_FEATURE_COLUMNS set to 0 on every row [scaled columns: 0 = the training mean], id remap)
+    "duration": (["scaled_duration"], False),
+    "secs": (["scaled_elapsed_seconds", "elapsed_seconds_sin", "elapsed_seconds_cos",
+              "scaled_elapsed_seconds_cumulative", "elapsed_seconds_cumulative_sin", "elapsed_seconds_cumulative_cos"],
+             False),
+    "days": (["scaled_elapsed_days", "scaled_elapsed_days_cumulative", "day_offset_diff"], False),
+    "dow": (["day_of_week"], False),
+    "workload": (["diff_new_cards", "diff_reviews", "cum_new_cards_today", "cum_reviews_today"], False),
+    "state": (["scaled_state"], False),
+    "grades4to2": ([], False),   # history grades Hard/Easy shown as Good (pass/fail only)
+    "ids": ([], True),           # note/deck/preset ids := card id (no sharing across cards of a note/deck/preset)
+}
+
+RUN_DATA = '''import os
+import rwkv.data_processing as D
+ABL = os.environ.get("RWKV_ABLATE", "")
+COLS, REMAP = __ABLATIONS__.get(ABL, ([], False))
+_orig = D.add_segment_features
+def _patched(df, *a, **k):
+    df = _orig(df, *a, **k)
+    for c in COLS:
+        df[c] = 0.0
+    if ABL == "grades4to2":
+        p = (df["rating_2"] + df["rating_3"] + df["rating_4"]) > 0
+        df["rating_2"] = 0; df["rating_4"] = 0; df["rating_3"] = p.astype(df["rating_3"].dtype)
+    if REMAP:
+        for c in ("note_id", "deck_id", "preset_id"):
+            df[c] = df["card_id"]
+    return df
+D.add_segment_features = _patched
+from rwkv.parse_toml import parse_toml
+if __name__ == "__main__":
+    D.main(parse_toml())
+'''
+
+
+def write_configs(w: Path, data: Path, start: int, end: int, device: str, procs: int, tag: str = "") -> None:
     ckpt = "RWKV_trained_on_101_4999.pth" if start >= 5000 else "RWKV_trained_on_5000_10000.pth"
     if (start >= 5000) != (end >= 5000):
         raise ValueError("a range must not cross 5000 (two different checkpoints)")
@@ -75,7 +112,7 @@ PROCESSES = {procs}
     (w / "cfg_data.toml").write_text(f'''DEVICE = "{device}"
 DTYPE = "{dtype}"
 DATA_PATH = "{data}"
-LMDB_PATH = "test_db"
+LMDB_PATH = "test_db{tag}"
 LMDB_SIZE = 60_000_000_000
 LABEL_FILTER_LMDB_PATH = "label_filter_db"
 LABEL_FILTER_LMDB_SIZE = 2_000_000_000
@@ -84,17 +121,17 @@ USER_END = {end}
 MAX_BATCH_SIZE = 2097152
 RWKV_SUBMODULES = ["card_id", "note_id", "deck_id", "preset_id", "user_id"]
 ''')
-    (w / "cfg_result.toml").write_text(f'''FILE_AHEAD = "RWKV-short-secs"
-FILE_IMM = "RWKV-P-short-secs"
+    (w / "cfg_result.toml").write_text(f'''FILE_AHEAD = "RWKV-short-secs{tag}"
+FILE_IMM = "RWKV-P-short-secs{tag}"
 MODEL_PATH = "pretrain/{ckpt}"
 DEVICE = "{device}"
 DTYPE = "{dtype}"
-DATASET_LMDB_PATH = "test_db"
+DATASET_LMDB_PATH = "test_db{tag}"
 DATASET_LMDB_SIZE = 60_000_000_000
 LABEL_FILTER_LMDB_PATH = "label_filter_db"
 LABEL_FILTER_LMDB_SIZE = 2_000_000_000
 RAW = true
-RAW_DB_PATH = "raw/result_db"
+RAW_DB_PATH = "raw/result_db{tag}"
 RAW_DB_SIZE = 20_000_000_000
 USER_START = {start}
 USER_END = {end}
@@ -102,10 +139,10 @@ NUM_FETCH_PROCESSES = 1
 ''')
 
 
-def export(work: Path, out: Path) -> int:
+def export(work: Path, out: Path, tag: str = "") -> int:
     out.mkdir(parents=True, exist_ok=True)
     n = 0
-    with open(work / "raw" / "RWKV-P-short-secs.jsonl") as f:
+    with open(work / "raw" / f"RWKV-P-short-secs{tag}.jsonl") as f:
         for line in f:
             d = json.loads(line)
             np.savez(out / f"u{d['user']}.npz", review_th=np.asarray(d["review_th"], np.int64),
@@ -124,6 +161,9 @@ def run_per_user(a, work: Path, env: dict, py: str) -> int:
     rows = {u: pq.ParquetFile(data / "revlogs" / f"user_id={u}" / "data.parquet").metadata.num_rows
             for u in range(a.start, a.end + 1) if (data / "revlogs" / f"user_id={u}").exists()}
     order = sorted(rows, key=rows.get)
+    if a.users:
+        keep = {int(x) for x in a.users.split(",")}
+        order = [u for u in order if u in keep]
     if a.max_rows:
         order = [u for u in order if rows[u] <= a.max_rows]
     limit_kb = int(a.mem_gb * 1024 ** 2)
@@ -159,21 +199,21 @@ def run_per_user(a, work: Path, env: dict, py: str) -> int:
 
     status = {}
     for u in order:
-        write_configs(work, data, u, u, a.device, 1)
+        write_configs(work, data, u, u, a.device, 1, a.tag)
         ok = True
         for cmd in ([py, "_run_label.py", "--config", "cfg_label.toml"],
-                    [py, "-m", "rwkv.data_processing", "--config", "cfg_data.toml"],
+                    [py, "_run_data.py", "--config", "cfg_data.toml"],
                     [py, "_run_result.py", "--config", "cfg_result.toml"]):
             code, msg = run_capped(cmd)
             if code != 0:
                 ok = False
-                status[u] = f"failed at {cmd[1] if cmd[1] != '-m' else cmd[2]}: {msg}"
+                status[u] = f"failed at {cmd[1]}: {msg}"
                 break
         if ok:
             status[u] = "ok"
         print(f"user {u} ({rows[u]} rows): {status[u]}", flush=True)
         if ok:
-            export(work, Path(a.out))
+            export(work, Path(a.out), a.tag)
     Path(a.out, "status.json").write_text(json.dumps({str(k): v for k, v in status.items()}, indent=1))
     print(f"done: {sum(v == 'ok' for v in status.values())} ok of {len(status)}", flush=True)
     return 0
@@ -193,7 +233,11 @@ def main(argv=None) -> int:
                     help="one process per user, shortest first, each under --mem_gb (RLIMIT_AS); failures are skipped")
     ap.add_argument("--mem_gb", type=float, default=10.0)
     ap.add_argument("--max_rows", type=int, default=None, help="with --per_user: skip users with more revlog rows")
+    ap.add_argument("--users", default="", help="with --per_user: comma-separated subset of the range")
+    ap.add_argument("--ablate", default="", choices=[""] + list(ABLATIONS),
+                    help="neutralise one input group (frozen weights); own LMDB/result files per ablation")
     a = ap.parse_args(argv)
+    a.tag = f"_{a.ablate}" if a.ablate else ""
     if a.start <= 2000 or a.end >= 9000:
         raise ValueError("users 1-2000 and >= 9000 are test sets; not run here")
     work = Path(a.work)
@@ -203,17 +247,18 @@ def main(argv=None) -> int:
     (work / "raw").mkdir(exist_ok=True)
     (work / "_run_label.py").write_text(RUN_LABEL)
     (work / "_run_result.py").write_text(RUN_RESULT)
-    write_configs(work, Path(a.data).resolve(), a.start, a.end, a.device, a.procs)
-    env = dict(os.environ, PYTORCH_JIT="0", PYTHONPATH=os.pathsep.join(p for p in [a.extra_path, "."] if p))
+    (work / "_run_data.py").write_text(RUN_DATA.replace("__ABLATIONS__", repr(ABLATIONS)))
+    write_configs(work, Path(a.data).resolve(), a.start, a.end, a.device, a.procs, a.tag)
+    env = dict(os.environ, PYTORCH_JIT="0", RWKV_ABLATE=a.ablate, PYTHONPATH=os.pathsep.join(p for p in [a.extra_path, "."] if p))
     py = sys.executable
     if a.per_user:
         return run_per_user(a, work, env, py)
     for cmd in ([py, "_run_label.py", "--config", "cfg_label.toml"],
-                [py, "-m", "rwkv.data_processing", "--config", "cfg_data.toml"],
+                [py, "_run_data.py", "--config", "cfg_data.toml"],
                 [py, "_run_result.py", "--config", "cfg_result.toml"]):
         print("RUN", " ".join(cmd[1:]), flush=True)
         subprocess.run(cmd, cwd=work, env=env, check=True)
-    n = export(work, Path(a.out))
+    n = export(work, Path(a.out), a.tag)
     print(f"exported {n} users to {a.out}", flush=True)
     return 0
 
