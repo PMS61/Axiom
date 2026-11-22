@@ -1,0 +1,9 @@
+ablation,label,users,normal_LogLoss_weighted,ablated_LogLoss_weighted,diff,lo,hi,ablated_better_users
+ids,note/deck/preset ids replaced by the card id (sibling structure),34,0.2189,0.2338,+0.0150,+0.0088,+0.0248,0
+secs,elapsed-seconds encodings,34,0.2189,0.2273,+0.0084,+0.0044,+0.0133,1
+state,review state,34,0.2189,0.2245,+0.0056,+0.0024,+0.0100,5
+days,elapsed-days encodings,34,0.2189,0.2229,+0.0040,+0.0018,+0.0070,3
+grades4to2,Hard/Easy shown as Good,34,0.2189,0.2227,+0.0038,+0.0013,+0.0073,6
+duration,answer duration,34,0.2189,0.2226,+0.0038,+0.0018,+0.0064,2
+workload,workload,34,0.2189,0.2197,+0.0008,+0.0004,+0.0013,4
+dow,day of week,34,0.2189,0.2189,+0.0000,+0.0000,+0.0000,18

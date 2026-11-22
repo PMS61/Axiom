@@ -14,9 +14,11 @@ dataset does not touch the other.
 
 Usage: .venv/bin/python -m fsrs_benchmark.paper_export --run_dir results/paper_anki --name anki --out paper/data
        .venv/bin/python -m fsrs_benchmark.paper_export --srsb results/srsb_1000 --out paper/data
+       .venv/bin/python -m fsrs_benchmark.paper_export --srsb_final --results results --out paper/data
 """
 import argparse
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import numpy as np
@@ -170,7 +172,9 @@ def update_facts(path, name, section_lines):
     if start in text and end in text:
         before = text.split(start, 1)[0]
         after = text.split(end, 1)[1]
-        new = before + block + after.lstrip("\n")
+        # drop only the newline that ends the end-marker line, so blank lines after a block survive a re-run
+        after = after[1:] if after.startswith("\n") else after
+        new = before + block + after
     else:
         new = text.rstrip("\n") + "\n\n" + block
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -352,8 +356,301 @@ def export_srsb(srsb_dir, out_dir, n_boot=1000, ci=0.99, seed=0, result_dir=None
     return facts
 
 
+# ---- srs-benchmark final results (Phase 5, paper/docs/SRSB_FINAL_BRIEF.md §2 and §3): FACTS sections
+# srsb_test (pre-registered test, 1000 users) and srsb_gap (validation users 8001-8100 only) ----
+
+SRSB_FINAL_DIR = "srsb_beat/final"
+SRSB_RWKV_ABLATIONS = "srsb_rwkv/ablations.json"
+SRSB_FX_FINAL = "srsb_fx/kaggle_final_v18/final/final1000/summary.json"
+SRSB_FX_RWKV87 = "srsb_fx/kaggle_final_v18/final/vs_rwkv87.json"
+SRSB_FX_MEGA3M = "srsb_fx/kaggle_mega3m_v14/mega3m/summary.json"
+SRSB_FX_CHEAP = "srsb_fx/kaggle_final_v17/final/cheap/summary.json"
+SRSB_TEST_LABELS = {"Online layer (ours, final)": "Benchmark-tuned GBDT + online layer (ours)",
+                    "GBDT (stage 1)": "Benchmark-tuned GBDT alone (ours)",
+                    "RWKV-Instant": "RWKV-Instant", "RWKV-Curve": "RWKV-Curve", "FSRS-6": "FSRS-6"}
+SRSB_TEST_PAIRS = [("online - GBDT (stage 1)", "minus Benchmark-tuned GBDT alone (ours)"),
+                   ("online - RWKV-Instant", "minus RWKV-Instant"),
+                   ("online - RWKV-Curve", "minus RWKV-Curve"),
+                   ("online - FSRS-6", "minus FSRS-6")]
+SRSB_ABLATIONS = [("ids", "note/deck/preset ids replaced by the card id (sibling structure)"),
+                  ("secs", "elapsed-seconds encodings"), ("state", "review state"),
+                  ("days", "elapsed-days encodings"), ("grades4to2", "Hard/Easy shown as Good"),
+                  ("duration", "answer duration"), ("workload", "workload"), ("dow", "day of week")]
+SRSB_GAP_KEYS = [None, "top200", "top200_m2", "top200_m2_ol0.003"]  # base, + top-200, + sibling/clock, + online
+SRSB_CI_TEXT = "99% CI"
+
+
+def _final_path(results_root, rel):
+    """A results file under results_root; raises a clear error when it is missing."""
+    path = Path(results_root) / rel
+    if not path.exists():
+        raise FileNotFoundError(f"srs-benchmark final input missing: {path} (needed for the srsb_test/srsb_gap FACTS)")
+    return path
+
+
+class _Doc:
+    """A parsed result file. A missing key raises KeyError naming the file, at any depth."""
+
+    def __init__(self, path, data):
+        self._path = path
+        self._data = data
+
+    def __getitem__(self, key):
+        if not isinstance(self._data, dict) or key not in self._data:
+            raise KeyError(f"srs-benchmark final input malformed: {self._path}: missing key {key!r}")
+        v = self._data[key]
+        return _Doc(self._path, v) if isinstance(v, dict) else v
+
+    def __contains__(self, key):
+        return isinstance(self._data, dict) and key in self._data
+
+
+def _json_in(results_root, rel):
+    path = _final_path(results_root, rel)
+    try:
+        data = json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        raise ValueError(f"srs-benchmark final input malformed: {path}: {e}") from e
+    return _Doc(path.as_posix(), data)
+
+
+def _ids(path):
+    return [int(x) for x in path.read_text().split() if x.strip()]
+
+
+def _tree_count(path):
+    """Count the 'Tree=' blocks of a LightGBM text model, streaming so the big file is not read at once."""
+    with open(path) as fh:
+        return sum(1 for line in fh if line.startswith("Tree="))
+
+
+def _q(x):
+    """4-decimal value, rounded half-up from the shortest decimal repr of the file's number.
+
+    Half-up matters for the edge values the files print at 5 decimals (0.31425, 0.30485, -0.00555): the
+    brief and the existing srsb FACTS line round them up, so this keeps the sections consistent.
+    """
+    d = Decimal(repr(float(x))).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    return d if d != 0 else Decimal("0.0000")
+
+
+def _sg(x):
+    """Signed 4-decimal text (+0.0000 for zero, never -0.0000)."""
+    return f"{_q(x):+}"
+
+
+def _f(x):
+    return f"{_q(x)}"
+
+
+def _excl(lo, hi):
+    return "CI excludes 0" if (lo > 0 or hi < 0) else "CI includes 0"
+
+
+def srsb_test_data(results_root=Path("results")):
+    """Everything brief §2 needs, read from results/srsb_beat/final. Returns (facts_lines, table_rows)."""
+    rel = SRSB_FINAL_DIR
+    cmp_rel = f"{rel}/online_test1000.jsonl.comparison.json"
+    info_rel = f"{rel}/gbdt_test1000.jsonl.run_info.json"
+    model_rel = f"{rel}/gbdt_test1000.jsonl.model.txt"
+    cmp_ = _json_in(results_root, cmp_rel)
+    info = _json_in(results_root, info_rel)
+    trees = _tree_count(_final_path(results_root, model_rel))
+    train_ids = _ids(_final_path(results_root, f"{rel}/train_ids.txt"))
+    test_ids = _ids(_final_path(results_root, f"{rel}/test_ids.txt"))
+    fit = info["info"]
+    if len(train_ids) != fit["train_users"] + fit["holdout_users"]:
+        raise ValueError(f"train_ids.txt has {len(train_ids)} ids but run_info says "
+                         f"{fit['train_users']} fit + {fit['holdout_users']} holdout users")
+    if len(test_ids) != cmp_["n_users"]:
+        raise ValueError(f"test_ids.txt has {len(test_ids)} ids but comparison.json says {cmp_['n_users']} users")
+    if fit["best_iter"] != trees:
+        raise ValueError(f"model file has {trees} trees but run_info best_iter is {fit['best_iter']}")
+    fp = info["fingerprint"]
+    params = fp["params"]
+    lr_online = cmp_["setting"][1]
+    n_users = int(cmp_["n_users"])
+    shown = f"results/{rel}"
+    src_cmp = f"{shown}/online_test1000.jsonl.comparison.json"
+    src_info = f"{shown}/gbdt_test1000.jsonl.run_info.json"
+    src_ids_tr, src_ids_te = f"{shown}/train_ids.txt", f"{shown}/test_ids.txt"
+    src_model = f"{shown}/gbdt_test1000.jsonl.model.txt"
+    lines = [
+        "## srs-benchmark pre-registered test (results/srsb_beat/final)",
+        "",
+        "Benchmark-tuned GBDT plus a per-user online logistic layer, settings frozen and the test users scored once.",
+        "",
+        f"- GBDT: LightGBM, {params['num_leaves']} leaves, learning rate {_f(params['learning_rate'])}, "
+        f"{len(fp['features'])} past-only features (source: {src_info})",
+        f"- Online layer: per-user logistic layer, variant {cmp_['setting'][0]}, learning rate {_f(lr_online)}, "
+        f"chosen on validation users 8001-8050 (source: {src_cmp}; selection in "
+        "results/srsb_beat/online_adapt_side.jsonl.report.json)",
+        f"- Train users: {len(train_ids)} ids ({min(train_ids)}-{max(train_ids)}), of which {fit['train_users']} fit "
+        f"and {fit['holdout_users']} holdout (source: {src_ids_tr}; {src_info})",
+        f"- Fit rows: {fit['fit_rows']:,} (source: {src_info}, key info.fit_rows)",
+        f"- Trees: {trees} (count of Tree= lines; best_iter {fit['best_iter']}) (source: {src_model})",
+        f"- Test users: {n_users} ids ({min(test_ids)}-{max(test_ids)}) (source: {src_ids_te}; {src_cmp})",
+        f"- Test reviews: {int(cmp_['n_rows']):,} (source: {src_cmp}, key n_rows)",
+        "",
+        f"Test table over {n_users} test users, weighted and unweighted log loss and AUC (lower log loss is better):",
+        "",
+    ]
+    table_rows = []
+    for key, label in SRSB_TEST_LABELS.items():
+        r = cmp_["table"][key]
+        auc_w, auc_u = r["auc_weighted"], r["auc_unweighted"]
+        auc_txt = "AUC not reported" if auc_w is None or pd.isna(auc_w) else \
+            f"AUC weighted {_f(auc_w)}, unweighted {_f(auc_u)}"
+        lines.append(f"- {label}: LogLoss weighted {_f(r['weighted'])}, unweighted {_f(r['unweighted'])}; "
+                     f"{auc_txt} (source: {src_cmp})")
+        table_rows.append({"model": label, "LogLoss_weighted": _f(r["weighted"]),
+                           "LogLoss_unweighted": _f(r["unweighted"]),
+                           "AUC_weighted": "" if pd.isna(auc_w) else _f(auc_w),
+                           "AUC_unweighted": "" if pd.isna(auc_u) else _f(auc_u)})
+    lines += ["", f"Paired differences, weighted log loss, final model minus the other model, {SRSB_CI_TEXT} "
+              "user-cluster bootstrap:", ""]
+    for key, text in SRSB_TEST_PAIRS:
+        b = cmp_["bootstrap"][key]
+        lines.append(f"- Benchmark-tuned GBDT + online layer {text}: diff {_sg(b['mean'])}, {SRSB_CI_TEXT} "
+                     f"[{_sg(b['lo'])}, {_sg(b['hi'])}], {_excl(b['lo'], b['hi'])} (source: {src_cmp})")
+    return lines, table_rows
+
+
+def srsb_gap_data(results_root=Path("results")):
+    """Brief §3.1 and §3.2 (validation users only), read from the ablation and fx result files.
+
+    Returns (facts_lines, gap_rows, ablation_rows, closed_share).
+    """
+    abl = _json_in(results_root, SRSB_RWKV_ABLATIONS)
+    fin = _json_in(results_root, SRSB_FX_FINAL)
+    r87 = _json_in(results_root, SRSB_FX_RWKV87)
+    mega = _json_in(results_root, SRSB_FX_MEGA3M)
+    cheap = _json_in(results_root, SRSB_FX_CHEAP)
+    s_abl = f"results/{SRSB_RWKV_ABLATIONS}"
+    lines = ["## srs-benchmark validation gap (validation users 8001-8100 only, not the test users)", "",
+             "Validation users only: none of this was run on the test users. Keyed statistics are past-only.", ""]
+
+    # §3.1 RWKV-Instant input ablations (34 validation users)
+    base_vals = {round(abl[k]["base"], 12) for k, _ in SRSB_ABLATIONS}
+    if len(base_vals) != 1:
+        raise ValueError(f"{s_abl}: normal-run base differs between ablations: {sorted(base_vals)}")
+    first = abl[SRSB_ABLATIONS[0][0]]
+    lines += [f"RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of the ablated run "
+              f"minus the normal run ({_f(first['base'])}; {first['users']} validation users; {SRSB_CI_TEXT} "
+              f"paired user bootstrap, see docs/SRSB_FINAL_BRIEF.md section 3.1):", ""]
+    ablation_rows = []
+    for key, label in SRSB_ABLATIONS:
+        a = abl[key]
+        lines.append(f"- {label}: diff {_sg(a['diff'])}, {SRSB_CI_TEXT} [{_sg(a['lo'])}, {_sg(a['hi'])}]; "
+                     f"ablated run has lower log loss for {a['wins_b']} of {a['n_users']} users (source: {s_abl})")
+        ablation_rows.append({"ablation": key, "label": label, "users": a["n_users"],
+                              "normal_LogLoss_weighted": _f(a["base"]),
+                              "ablated_LogLoss_weighted": _f(a["ablated"]),
+                              "diff": _sg(a["diff"]), "lo": _sg(a["lo"]), "hi": _sg(a["hi"]),
+                              "ablated_better_users": a["wins_b"]})
+
+    # §3.2 keyed statistics (GBDT with 63 leaves, validation users)
+    m = fin["top200_m2_ol0.003"]
+    n100 = fin["top200"]["minus_base"]["n_users"]
+    cols = {k: fin[k]["cost"]["columns"] for k in ("base", "top200", "top200_m2")}
+    labels = {None: f"Base (the {cols['base']} features of model A)",
+              "top200": f"+ top-{cols['top200']} keyed statistics",
+              "top200_m2": f"+ sibling and clock statistics ({cols['top200_m2']} columns)",
+              "top200_m2_ol0.003": "+ online layer"}
+    lines += ["", "Keyed recall statistics, GBDT (63 leaves), weighted log loss; the four rows of Table "
+              "srsb_gap (source: results/srsb_fx/kaggle_final_v18/final/final1000/summary.json):", ""]
+    gap_rows = []
+    final_src = f"results/{SRSB_FX_FINAL}"
+    for key in SRSB_GAP_KEYS:
+        label = labels[key]
+        if key is None:
+            ll100 = fin["base"]["LogLoss_w"]
+            lines.append(f"- {label}: weighted log loss {_f(ll100)} ({n100} users) (source: {final_src})")
+            minus = (None, None, None, None)
+        else:
+            d = fin[key]["minus_base"]
+            ll100 = fin[key]["LogLoss_w"]
+            lines.append(f"- {label}: weighted log loss {_f(ll100)}, minus base {_sg(d['diff'])}, {SRSB_CI_TEXT} "
+                         f"[{_sg(d['lo'])}, {_sg(d['hi'])}], better than base for {d['wins_b']} of {d['n_users']} "
+                         f"users (source: {final_src})")
+            minus = (d["diff"], d["lo"], d["hi"], d["wins_b"])
+        gap_rows.append({"model": label, "LogLoss_weighted_100users": _f(ll100),
+                         "minus_base_diff": "" if minus[0] is None else _sg(minus[0]),
+                         "minus_base_lo": "" if minus[1] is None else _sg(minus[1]),
+                         "minus_base_hi": "" if minus[2] is None else _sg(minus[2]),
+                         "users_better_than_base": "" if minus[3] is None else minus[3]})
+    d = fin["top200_m2"]["minus_top200"]
+    lines.append(f"- Sibling and clock statistics over top-200 alone: minus top-200 {_sg(d['diff'])}, "
+                 f"{SRSB_CI_TEXT} [{_sg(d['lo'])}, {_sg(d['hi'])}], better for {d['wins_b']} of {d['n_users']} "
+                 f"users (source: {final_src})")
+
+    # 87 validation users with RWKV-Instant predictions reproduced
+    lines += ["", "The same rows on the 87 validation users with reproduced RWKV-Instant predictions, weighted log "
+              "loss (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json):", ""]
+    rwkv = r87["base"]["rwkv"]
+    lines.append(f"- RWKV-Instant, 87 users: weighted log loss {_f(rwkv)} (source: results/{SRSB_FX_RWKV87})")
+    r87_src = f"results/{SRSB_FX_RWKV87}"
+    for i, key in enumerate(SRSB_GAP_KEYS):
+        label = labels[key]
+        rk = "base" if key is None else key
+        if rk not in r87:
+            raise ValueError(f"results/{SRSB_FX_RWKV87} has no key {rk!r}")
+        e = r87[rk]
+        d = e["rwkv_minus_ours"]
+        gap_rows[i].update({
+            "LogLoss_weighted_87users": _f(e["ours"]),
+            "rwkv_minus_ours_diff": _sg(d["diff"]), "rwkv_minus_ours_lo": _sg(d["lo"]),
+            "rwkv_minus_ours_hi": _sg(d["hi"])})
+        lines.append(f"- {label}, 87 users: weighted log loss {_f(e['ours'])}; RWKV-Instant minus ours "
+                     f"{_sg(d['diff'])}, {SRSB_CI_TEXT} [{_sg(d['lo'])}, {_sg(d['hi'])}], RWKV-Instant better for "
+                     f"{d['wins_b']} of {d['n_users']} users (source: {r87_src})")
+    gap_base = -r87["base"]["rwkv_minus_ours"]["diff"]
+    gap_fin = -r87["top200_m2_ol0.003"]["rwkv_minus_ours"]["diff"]
+    closed = 1.0 - gap_fin / gap_base
+    lines.append(f"- Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: "
+                 f"{closed:.4f} ({closed:.0%}; 1 - {gap_fin:.5f} / {gap_base:.5f}) (source: {r87_src})")
+
+    # smaller facts
+    ma = mega["all"]
+    mega_src = f"results/{SRSB_FX_MEGA3M}"
+    cheap_src = f"results/{SRSB_FX_CHEAP}"
+    lines += ["", "Smaller facts:", ""]
+    lines.append(f"- All {mega['models']['all']:,} columns at once (max train rows {mega['max_train_rows']:,}): "
+                 f"weighted log loss {_f(ma['LogLoss_w'])}; keyed statistics add {_sg(ma['minus_groups']['diff'])}, "
+                 f"{SRSB_CI_TEXT} [{_sg(ma['minus_groups']['lo'])}, {_sg(ma['minus_groups']['hi'])}], better for "
+                 f"{ma['minus_groups']['wins_b']} of {ma['minus_groups']['n_users']} users (source: {mega_src})")
+    ch = cheap["top50"]
+    leaves = json.loads(cheap["lgb"])["num_leaves"]
+    lines.append(f"- Small model ({leaves} leaves, {ch['cost']['trees']} trees, top-50 columns): weighted log loss "
+                 f"{_f(ch['LogLoss_w'])} against its own base {_f(cheap['base']['LogLoss_w'])}, diff "
+                 f"{_sg(ch['minus_base']['diff'])}, {SRSB_CI_TEXT} [{_sg(ch['minus_base']['lo'])}, "
+                 f"{_sg(ch['minus_base']['hi'])}]; with the online layer {_f(cheap['top50_ol0.003']['LogLoss_w'])} "
+                 f"(source: {cheap_src})")
+
+    return lines, gap_rows, ablation_rows, closed
+
+
+def export_srsb_final(results_root="results", out_dir="paper/data"):
+    """Write srsb_test.csv, srsb_gap.csv, srsb_ablation.csv and the srsb_test and srsb_gap FACTS sections."""
+    results_root = Path(results_root)
+    out_dir = Path(out_dir)
+    test_lines, test_rows = srsb_test_data(results_root)
+    gap_lines, gap_rows, abl_rows, _ = srsb_gap_data(results_root)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(test_rows).to_csv(out_dir / "srsb_test.csv", index=False)
+    pd.DataFrame(gap_rows).to_csv(out_dir / "srsb_gap.csv", index=False)
+    pd.DataFrame(abl_rows).to_csv(out_dir / "srsb_ablation.csv", index=False)
+    facts = out_dir.parent / "FACTS.md"
+    update_facts(facts, "srsb_test", test_lines)
+    update_facts(facts, "srsb_gap", gap_lines)
+    return facts
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Export report tables and FACTS.md for the paper.")
+    parser.add_argument("--srsb_final", action="store_true",
+                        help="write the srsb_test and srsb_gap FACTS sections and paper/data/srsb_{test,gap,ablation}.csv")
+    parser.add_argument("--results", default="results", help="results root for --srsb_final")
     parser.add_argument("--run_dir", default=None, help="a folder written by fsrs_benchmark.report")
     parser.add_argument("--robustness", nargs="+", default=None,
                         help="run folders for a seed-robustness table (use with --name, e.g. anki_seeds)")
@@ -363,6 +660,10 @@ def main(argv=None):
     parser.add_argument("--srsb", default=None,
                         help="srs-benchmark comparison folder (e.g. results/srsb_1000); writes srsb.csv, srsb_paired.csv")
     args = parser.parse_args(argv)
+    if args.srsb_final:
+        facts = export_srsb_final(args.results, args.out)
+        print(f"wrote srsb_test/srsb_gap tables to {args.out} and updated {facts}", flush=True)
+        return 0
     if args.srsb:
         facts = export_srsb(args.srsb, args.out)
         print(f"wrote srsb tables to {args.out} and updated {facts}", flush=True)
