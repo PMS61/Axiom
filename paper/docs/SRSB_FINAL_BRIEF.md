@@ -92,7 +92,7 @@ Results, GBDT (63 leaves) trained on 1,000 users (ids 2001-3000, 6M sampled rows
 weighted log loss. Source: `results/srsb_fx/kaggle_final_v18/final/final1000/summary.json`.
 | Model | LogLoss weighted | minus base [99% CI] | users better than base |
 |---|---|---|---|
-| Base (the 78 features of model A) | 0.3119 | -- | -- |
+| Base (the same 78 features as the benchmark-tuned GBDT, refit on these 1,000 users) | 0.3119 | -- | -- |
 | + top-200 keyed statistics | 0.3064 | -0.0056 [-0.0083, -0.0038] | 89/100 |
 | + sibling and clock statistics (410 columns) | 0.3045 | -0.0074 [-0.0102, -0.0054] | 93/100 |
 | + online layer (lr 0.003, chosen on 8001-8050) | 0.3035 | -0.0084 [-0.0113, -0.0063] | 94/100 |

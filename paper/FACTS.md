@@ -257,6 +257,7 @@ Paired differences, weighted log loss, final model minus the other model, 99% CI
 ## srs-benchmark validation gap (validation users 8001-8100 only, not the test users)
 
 Validation users only: none of this was run on the test users. Keyed statistics are past-only.
+- Validation users 8001-8100, 100 users (source: results/srsb_fx/kaggle_final_v18/final/final1000/base.jsonl)
 
 RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of the ablated run minus the normal run (0.2189; 34 validation users; 99% CI paired user bootstrap, see docs/SRSB_FINAL_BRIEF.md section 3.1):
 

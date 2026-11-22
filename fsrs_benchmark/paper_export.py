@@ -526,9 +526,16 @@ def srsb_gap_data(results_root=Path("results")):
     r87 = _json_in(results_root, SRSB_FX_RWKV87)
     mega = _json_in(results_root, SRSB_FX_MEGA3M)
     cheap = _json_in(results_root, SRSB_FX_CHEAP)
+    # validation user ids: the "user" field of the 100 lines of the final1000 base run
+    base_rel = SRSB_FX_FINAL.rsplit("/", 1)[0] + "/base.jsonl"
+    base_src = f"results/{base_rel}"
+    val_ids = [json.loads(ln)["user"] for ln in _final_path(results_root, base_rel).read_text().splitlines()
+               if ln.strip()]
     s_abl = f"results/{SRSB_RWKV_ABLATIONS}"
     lines = ["## srs-benchmark validation gap (validation users 8001-8100 only, not the test users)", "",
-             "Validation users only: none of this was run on the test users. Keyed statistics are past-only.", ""]
+             "Validation users only: none of this was run on the test users. Keyed statistics are past-only.",
+             f"- Validation users {min(val_ids)}-{max(val_ids)}, {len(val_ids)} users "
+             f"(source: {base_src})", ""]
 
     # §3.1 RWKV-Instant input ablations (34 validation users)
     base_vals = {round(abl[k]["base"], 12) for k, _ in SRSB_ABLATIONS}
@@ -604,6 +611,10 @@ def srsb_gap_data(results_root=Path("results")):
         lines.append(f"- {label}, 87 users: weighted log loss {_f(e['ours'])}; RWKV-Instant minus ours "
                      f"{_sg(d['diff'])}, {SRSB_CI_TEXT} [{_sg(d['lo'])}, {_sg(d['hi'])}], RWKV-Instant better for "
                      f"{d['wins_b']} of {d['n_users']} users (source: {r87_src})")
+    gap_rows.append({"model": "RWKV-Instant", "LogLoss_weighted_100users": "",
+                     "minus_base_diff": "", "minus_base_lo": "", "minus_base_hi": "", "users_better_than_base": "",
+                     "LogLoss_weighted_87users": _f(rwkv), "rwkv_minus_ours_diff": "",
+                     "rwkv_minus_ours_lo": "", "rwkv_minus_ours_hi": ""})
     gap_base = -r87["base"]["rwkv_minus_ours"]["diff"]
     gap_fin = -r87["top200_m2_ol0.003"]["rwkv_minus_ours"]["diff"]
     closed = 1.0 - gap_fin / gap_base

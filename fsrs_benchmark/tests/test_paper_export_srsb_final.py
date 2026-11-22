@@ -91,7 +91,8 @@ def test_srsb_test_facts_counts_and_paired_diffs():
 @needs_results
 def test_srsb_gap_table_matches_brief():
     _, rows, _, closed = pe.srsb_gap_data(RESULTS)
-    assert len(rows) == len(GAP_TABLE)
+    assert len(rows) == len(GAP_TABLE) + 1          # + the RWKV-Instant 87-user row
+    assert rows[-1]["model"] == "RWKV-Instant" and rows[-1]["LogLoss_weighted_87users"] == "0.2334"
     keys = ["model", "LogLoss_weighted_100users", "minus_base_diff", "minus_base_lo", "minus_base_hi",
             "users_better_than_base", "LogLoss_weighted_87users", "rwkv_minus_ours_diff",
             "rwkv_minus_ours_lo", "rwkv_minus_ours_hi"]
@@ -166,7 +167,7 @@ def test_export_writes_csvs_and_markers_idempotently(tmp_path):
     assert (out / "srsb_test.csv").read_text().splitlines()[0] == \
         "model,LogLoss_weighted,LogLoss_unweighted,AUC_weighted,AUC_unweighted"
     assert len((out / "srsb_test.csv").read_text().splitlines()) == 1 + len(TEST_TABLE)
-    assert len((out / "srsb_gap.csv").read_text().splitlines()) == 1 + len(GAP_TABLE)
+    assert len((out / "srsb_gap.csv").read_text().splitlines()) == 1 + len(GAP_TABLE) + 1
     assert len((out / "srsb_ablation.csv").read_text().splitlines()) == 1 + len(ABLATION)
 
 
