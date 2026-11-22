@@ -142,7 +142,7 @@ a proofread, and a de-anonymised arXiv version.
   real author block. Leave the professor's name and the author order as placeholders until the
   user gives them. Add an acknowledgements placeholder. Build both PDFs.
 
-## Phase 5: final srs-benchmark results (started 2026-11-22)
+## Phase 5: final srs-benchmark results (started 2026-11-22) — DONE (report: docs/reports/phase-5.md)
 
 Goal: add the pre-registered benchmark-test result and the validation-only gap analysis to the paper, keep it
 publishable (EDM full paper: 10 pages excluding references and acknowledgements; double-blind). The only source of

@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{needspace}
+\newlength{\discroom}\setlength{\discroom}{14\baselineskip} % room reserved before the Discussion heading
 
 % Camera-ready switch. Off here (anonymous submission); main_camera.tex turns it on.
 \newif\ifcamera
@@ -44,10 +45,10 @@ FSRS-6 (opt.) keeps default weights for 115,110 of 115,222 Duolingo users.
 % FACTS: Duolingo, FSRS-6 (optimised) fallback to default weights: 115110 of 115222 users
 On Duolingo, only gradient-boosted decision trees (GBDT) and Bayesian model v1 (Markov chain Monte Carlo, MCMC) beat the floor, v1 narrowly.
 GBDT uses FSRS-state features and the learner's own history.
-It beats FSRS-6 (opt.) on both datasets: on Anki the log-loss difference is $-$0.0210, with 95\% CI [$-$0.0284, $-$0.0144], and on Duolingo it is $-$0.0415.
+It beats FSRS-6 (opt.) on both datasets: on Anki the difference is $-$0.0210, with 95\% CI [$-$0.0284, $-$0.0144], and on Duolingo it is $-$0.0415.
 % FACTS: Anki, GBDT minus FSRS-6 (optimised), log loss: diff -0.0210, 95% CI [-0.0284, -0.0144]. Duolingo, GBDT minus FSRS-6 (optimised), log loss: diff -0.0415
-On srs-benchmark's public Anki protocol, GBDT beats FSRS-6 but trails RWKV-Instant.
-A pre-registered tree model with a per-user online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users, second among the published models; on validation users, keyed recall statistics and the online layer together close 55\% of the remaining gap to RWKV-Instant, but not all of it.
+On srs-benchmark public Anki protocol, the paper GBDT beats FSRS-6 but trails RWKV-Instant.
+A pre-registered tree model with an online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users, second among published models; on validation users, keyed statistics and the online layer together close 55\% of the gap to RWKV-Instant, but not all of it.
 % FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999; srs-benchmark validation gap: Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: 0.5549 (55%)
 Its Anki calibration gain over FSRS-6 is not significant.
 Duolingo records each session at one timestamp, so a feature built from earlier rows can see same-session outcomes.

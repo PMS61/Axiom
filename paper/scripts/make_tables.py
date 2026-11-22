@@ -284,7 +284,7 @@ def srsb_tex(data_dir):
         "\\begin{table*}[t]",
         "\\centering",
         "\\caption{srs-benchmark comparison on 1,000 evaluation users (ids 1--1,000), with the benchmark's own "
-        "split and metrics. Published results are from the benchmark repository. GBDT is pooled: it is trained "
+        "split and metrics. Published results are from the benchmark repository. The paper GBDT is pooled: it is trained "
         "on other users, not per user. Unweighted values are per-user means, as in the benchmark README; "
         "weighted values weight each user by its number of test rows. The last column is the size-weighted "
         "log-loss difference GBDT minus the model (negative favours GBDT) with a 99\\% user-clustered bootstrap "
@@ -294,7 +294,7 @@ def srsb_tex(data_dir):
         "\\setlength{\\tabcolsep}{4pt}",
         "\\begin{tabular}{l rrr r}",
         "\\toprule",
-        " & \\multicolumn{2}{c}{LogLoss} & AUC & GBDT $-$ model \\\\",
+        " & \\multicolumn{2}{c}{LogLoss} & AUC & Paper GBDT $-$ model \\\\",
         "\\cmidrule(lr){2-3}",
         "Model & unweighted & weighted & unweighted & size-weighted [99\\% CI] \\\\",
         "\\midrule",
@@ -306,7 +306,7 @@ def srsb_tex(data_dir):
     lines.append("\\midrule")
     for model in SRSB_ORDER:
         row = main.loc[model]
-        label = "GBDT (ours, pooled)" if model == "GBDT (ours)" else model
+        label = "Paper GBDT (ours, pooled)" if model == "GBDT (ours)" else model
         if model == "GBDT (ours)":
             diff = "--"
         else:

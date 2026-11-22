@@ -42,3 +42,4 @@
 - (Phase 5, LOW) discussion.tex: PROTOCOL tag on the \needspace line is unnecessary.
 - (Phase 5, LOW) page 8: some white space at the foot of the left column before Discussion (\needspace).
 - (Phase 5, LOW) '13 largest users' is supported by results/srsb_rwkv/RESULTS.md (Coverage), not by a JSON file.
+- (Phase 5, LOW) tab:srsb caption is long; 'The paper GBDT is pooled' could be shortened.

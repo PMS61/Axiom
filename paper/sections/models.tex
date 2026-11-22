@@ -1,4 +1,4 @@
-\section{Models}
+\section{Models}\label{sec:models}
 We compare five groups of recall predictors on the same scored events.
 Every model is fitted on TRAIN rows and frozen before the test period.
 Settings are chosen on validation data only, as described at the end of this section.
@@ -23,7 +23,7 @@ Here $n_{\mathrm{right}}$ and $n_{\mathrm{wrong}}$ count the card's earlier corr
 Training minimises a squared error on $p$ plus a weighted squared error on $h$, with an L2 penalty on the weights.
 We port the training procedure of the official code, which uses stochastic gradient descent.
 Our port repeats shuffled passes until the weights settle, rather than making one pass.
-On both datasets we drop the per-lexeme features of the official code: on Anki because the data has no lexemes, and on Duolingo because our port does not implement them (Section 7).
+On both datasets we drop the per-lexeme features of the official code: on Anki because the data has no lexemes, and on Duolingo because our port does not implement them (Section~\ref{sec:limitations}).
 
 LagLogit is a lagged-outcome logistic baseline, which we implement ourselves and do not attribute to a paper.
 It has no latent state.
@@ -51,7 +51,7 @@ On Anki, the predictions of the v1 variant with a kappa term correlate at 0.9923
 % FACTS: Protocol, data and disclosures: v1 stability on Anki: correlation of ours and ours_kappa predictions 0.9923 over 95400 events
 On Duolingo, an 8,000-sweep run gives test log loss 0.2679, against 0.2682 at 2,000 sweeps.
 % FACTS: Protocol, data and disclosures: v1 stability on Duolingo: 8000-sweep test log loss 0.2679 against 0.2682 at 2000 sweeps
-So the v1 scores on both datasets are provisional (Section 7).
+So the v1 scores on both datasets are provisional (Section~\ref{sec:limitations}).
 
 \subsection{v2 and v3: hierarchical MAP models}
 v2 uses the functional forms of FSRS-6 for forgetting and for stability updates.
@@ -107,9 +107,9 @@ Duolingo validation uses a development sample of 5,000 users, with 26,084 scored
 % FACTS: Protocol, data and disclosures: Duolingo development sample for validation: 5000 users; validation scored events: Duolingo 26084
 The rule for choosing a variant was fixed before its test run: the lowest mean validation log loss over the two datasets, among variants whose validation interval does not show a loss against FSRS-6 (opt.) on either dataset.
 No test event is read while a candidate is chosen.
-The test set was looked at more than once, which we disclose in Section 7.
+The test set was looked at more than once, which we disclose in Section~\ref{sec:limitations}.
 We tried 9 v2 variants, 23 v3 variants, and 38 GBDT variants per dataset in a first sweep, then 16 per dataset on the fixed code.
 % FACTS: Protocol, data and disclosures: variant counts: v2 9; v3 23 (rounds 12, 8 and 3); GBDT 38 per dataset in the first sweep, then 16 per dataset; stacking 6
-The first sweep contained a leak that we fixed (Section 3), so its GBDT results are not reported.
-The rule for v2 was revised after its validation intervals were read, and we disclose that change in Section 7.
+The first sweep contained a leak that we fixed (Section~\ref{sec:protocol}), so its GBDT results are not reported.
+The rule for v2 was revised after its validation intervals were read, and we disclose that change in Section~\ref{sec:limitations}.
 Stacking candidates were tried and none beat GBDT alone, so the final model is GBDT without a blend.

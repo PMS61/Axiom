@@ -1,7 +1,7 @@
 \section{Results}\label{sec:results}
 Table~\ref{tab:overall} gives the overall metrics, and Table~\ref{tab:paired} gives the paired differences.
 % PROTOCOL: 95% user-clustered paired bootstrap intervals (EVALUATION.md 6). Not a result.
-Every interval is a 95\% user-clustered paired bootstrap interval (Section 3).
+Every interval is a 95\% user-clustered paired bootstrap interval (Section~\ref{sec:protocol}).
 We call a difference significant only when its interval excludes zero.
 
 \input{tables/overall}
@@ -21,7 +21,7 @@ The MAP models v2 and v3 have log loss 0.3791 and 0.3780, which is level with FS
 % FACTS: Anki, Ours v2 log loss 0.3791; Ours v3 log loss 0.3780; Ours v2 minus FSRS-6 (optimised) diff -0.0003, CI includes 0; Ours v3 minus FSRS-6 (optimised) diff -0.0014, CI includes 0
 v1 (MCMC) is worse than FSRS-6 (opt.) on Anki, with log loss 0.4221.
 % FACTS: Anki, Ours (dynamic, learned lambda) log loss 0.4221
-The v1 numbers in this section are provisional, because its decay parameter has not converged (Section 7, item g).
+The v1 numbers in this section are provisional, because its decay parameter has not converged (Section~\ref{sec:limitations}, item g).
 
 On Duolingo, GBDT again has the best value on every metric.
 Its log loss is 0.2588, against 0.3003 for FSRS-6 (opt.), a significant difference of $-$0.0415 with 95\% CI [$-$0.0423, $-$0.0406].
@@ -154,7 +154,7 @@ On Anki, a refit on the training period gives log loss 0.3467 on 341,739 trainin
 The test period is also later in time, and early stopping chose 975 rounds on a holdout of the training data.
 % FACTS: GBDT train vs test on Anki: train log loss 0.3467 on 341739 rows; test 0.3584 on 95400 rows; early stopping chose 975 rounds
 On the 2,004 Duolingo users with no training rows and at least one scored event, GBDT has log loss 0.2329, against 0.2748 for FSRS-6 (opt.) and 0.2604 for v3.
-These 2,004 users are a subset of the 64,254 users with zero TRAIN rows (Section 7).
+These 2,004 users are a subset of the 64,254 users with zero TRAIN rows (Section~\ref{sec:limitations}).
 % FACTS: GBDT on Duolingo users with NO train rows (2004 users, 15918 scored reviews): GBDT 0.2329, v3 0.2604, v1 0.2647, FSRS-6 (optimised) 0.2748. Zero-train Duolingo users with scored test events: 2004 of the 64254 zero-train users
 On users with training rows the gap is about the same: GBDT 0.2592 and FSRS-6 (opt.) 0.3006.
 So GBDT's lead does not come only from users it saw in training.
@@ -167,31 +167,31 @@ The validation and test results agree closely, which suggests that the optimism 
 
 \subsection{Comparison on the srs-benchmark}\label{sec:srsb}
 The srs-benchmark \cite{srsbenchmark} scores each user on five time-ordered test folds and publishes per-user results for its models.
-We run the same split and metrics on the first 1,000 users (ids 1--1,000), so that our GBDT can be set beside those results.
+We run the same split and metrics on the first 1,000 users (ids 1--1,000), so that the paper GBDT can be set beside those results.
 % FACTS: srs-benchmark (results/srsb_1000): Eval users 1000 (ids 1-1000)
-The pooled GBDT is trained on 450 other users, with 50 more held out for early stopping, so no evaluation user is in its training data.
+The paper GBDT is pooled and trained on 450 other users, with 50 more held out for early stopping, so no evaluation user is in its training data.
 % FACTS: srs-benchmark (results/srsb_1000): Train users 450 fit + 50 holdout
-It uses the feature groups and frozen settings of our GBDT (15 leaves, learning rate 0.02), and its history features come only from each user's earlier rows.
+It uses the feature groups and frozen settings of the paper GBDT (15 leaves, learning rate 0.02), and its history features come only from each user's earlier rows.
 % FACTS: GBDT frozen settings: 15 leaves; learning rate 0.02
 The training set has 17,060,060 rows.
 % FACTS: srs-benchmark (results/srsb_1000): Fit rows: 17,060,060
 All 1,000 users have the benchmark's test-row count, so each user is scored on the same rows as in the published results.
 % FACTS: srs-benchmark (results/srsb_1000): Size match vs FSRS-6-short: 1000 of 1000 users have the published test-row count
-Boosting reached the 2,000-round cap before early stopping could trigger, so this GBDT is a lower bound on what the pooled model can reach.
+Boosting reached the 2,000-round cap before early stopping could trigger, so the paper GBDT result is a lower bound on what the pooled model can reach.
 % FACTS: srs-benchmark (results/srsb_1000): best_iter 2000, equal to the 2000-round cap, so early stopping did not trigger
 
 \input{tables/srsb}
 
-On this protocol, GBDT has an unweighted log loss of 0.3211 and a weighted log loss of 0.3148, with an unweighted AUC of 0.7780.
+On this protocol, the paper GBDT has an unweighted log loss of 0.3211 and a weighted log loss of 0.3148, with an unweighted AUC of 0.7780.
 % FACTS: GBDT (ours): LogLoss unweighted 0.3211, weighted 0.3148; AUC unweighted 0.7780
 Its size-weighted log-loss difference is $-$0.0235 against FSRS-6, with 99\% CI [$-$0.0286, $-$0.0183].
 % FACTS: srs-benchmark (results/srsb_1000): GBDT - FSRS-6: diff -0.0235, 99% CI [-0.0286, -0.0183]
 Against GRU it is $-$0.0123 [$-$0.0174, $-$0.0067], against MOVING-AVG $-$0.0224 [$-$0.0255, $-$0.0196], and against AVG $-$0.0654 [$-$0.0730, $-$0.0587].
 % FACTS: srs-benchmark (results/srsb_1000): GBDT - GRU: diff -0.0123, 99% CI [-0.0174, -0.0067]; GBDT - MOVING-AVG: diff -0.0224, 99% CI [-0.0255, -0.0196]; GBDT - AVG: diff -0.0654, 99% CI [-0.0730, -0.0587]
-All four intervals exclude zero, so GBDT is better than these four models.
+All four intervals exclude zero, so the paper GBDT is better than these four models.
 It ties RWKV-Curve: the size-weighted difference is +0.0006 with 99\% CI [$-$0.0044, +0.0055], which includes zero.
 % FACTS: srs-benchmark (results/srsb_1000): GBDT - RWKV-Curve: diff +0.0006, 99% CI [-0.0044, +0.0055], CI includes 0
-Unweighted, GBDT's log loss of 0.3211 is also below RWKV-Curve's 0.3302, although the size-weighted difference is not significant.
+Unweighted, the paper GBDT's log loss of 0.3211 is also below RWKV-Curve's 0.3302, although the size-weighted difference is not significant.
 % FACTS: srs-benchmark (results/srsb_1000): GBDT (ours) LogLoss unweighted 0.3211; RWKV-Curve LogLoss unweighted 0.3302
 It trails RWKV-Instant: the size-weighted difference is +0.0320 with 99\% CI [+0.0287, +0.0358].
 % FACTS: srs-benchmark (results/srsb_1000): GBDT - RWKV-Instant: diff +0.0320, 99% CI [+0.0287, +0.0358]
@@ -205,7 +205,7 @@ We then froze a benchmark-tuned GBDT and scored the test users once. It is Light
 % FACTS: srs-benchmark pre-registered test: GBDT: LightGBM, 63 leaves, learning rate 0.0500, 78 past-only features
 Its per-user online layer takes one SGD step after each review, with learning rate 0.0030 chosen on validation users 8001--8050.
 % FACTS: srs-benchmark pre-registered test: Online layer: per-user logistic layer, variant B, learning rate 0.0030, chosen on validation users 8001-8050
-It was trained on 300 other users (ids 2001--2300), and the 1,000 test users (ids 1--1,000) were scored once.
+It was trained on 270 other users, with 30 more for early stopping (ids 2001--2300), and the 1,000 test users (ids 1--1,000) were scored once.
 % FACTS: srs-benchmark pre-registered test: Train users: 300 ids (2001-2300), of which 270 fit and 30 holdout; Test users: 1000 ids (1-1000)
 On the test users, the model has a weighted log loss of 0.2999 and an unweighted log loss of 0.3049, with weighted AUC 0.7946.
 % FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999, unweighted 0.3049; AUC weighted 0.7946, unweighted 0.8013
@@ -221,8 +221,8 @@ These results use validation users 8001--8100 only. No test user was used in thi
 \paragraph{RWKV-Instant ablations.}
 We removed one input group at a time from RWKV-Instant, a published checkpoint that was not trained on these users, and scored 34 validation users.
 % FACTS: RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of the ablated run minus the normal run (0.2189; 34 validation users; 99% CI paired user bootstrap)
-The largest effects come from sibling structure (note, deck and preset ids replaced by the card id, +0.0150 [99\% CI +0.0088, +0.0248]), elapsed seconds (+0.0084 [+0.0044, +0.0133]), review state (+0.0056 [+0.0024, +0.0100]) and elapsed days (+0.0040 [+0.0018, +0.0070]).
-Hard/Easy shown as Good (+0.0038) and answer duration (+0.0038) matter less, workload adds +0.0008, and day of week has no effect (+0.0000).
+Brackets give 99\% user-bootstrap intervals. The largest effects come from sibling structure: using the card id for the note, deck and preset ids adds +0.0150 [+0.0088, +0.0248].
+Elapsed seconds (+0.0084 [+0.0044, +0.0133]), review state (+0.0056 [+0.0024, +0.0100]) and elapsed days (+0.0040 [+0.0018, +0.0070]) follow. Hard/Easy shown as Good (+0.0038) and answer duration (+0.0038) matter less. Workload (+0.0008) and day of week (+0.0000) have almost no effect.
 % FACTS: srs-benchmark (results/srsb_rwkv/ablations.json): note/deck/preset ids replaced by the card id: diff +0.0150, 99% CI [+0.0088, +0.0248]; elapsed-seconds encodings: diff +0.0084, 99% CI [+0.0044, +0.0133]; review state: diff +0.0056, 99% CI [+0.0024, +0.0100]; elapsed-days encodings: diff +0.0040, 99% CI [+0.0018, +0.0070]; Hard/Easy shown as Good: diff +0.0038; answer duration: diff +0.0038; workload: diff +0.0008; day of week: diff +0.0000
 The network never saw note equal to card in training, so the sibling effect is an upper bound on the value of sibling structure; part of it may be distribution shift.
 
@@ -234,7 +234,7 @@ We ranked the 1,036 by their gain in a screening fit and kept the top 200 (Table
 
 \input{tables/srsb_gap}
 
-On the 100 validation users, the base GBDT (78 features) has a weighted log loss of 0.3119. The top-200 statistics change it by $-$0.0056 [99\% CI $-$0.0083, $-$0.0038]. The sibling and clock set adds $-$0.0019 [$-$0.0028, $-$0.0009] over the top-200 alone, and is better for 80 of 100 users.
+On the 100 validation users, the base model (the 78 features of the benchmark-tuned GBDT, refit on 1,000 users) has a weighted log loss of 0.3119. The top-200 statistics change it by $-$0.0056 [99\% CI $-$0.0083, $-$0.0038]. The sibling and clock set adds $-$0.0019 [$-$0.0028, $-$0.0009] over the top-200 alone, and is better for 80 of 100 users.
 % FACTS: srs-benchmark validation gap: + top-200 keyed statistics: weighted log loss 0.3064, minus base -0.0056, 99% CI [-0.0083, -0.0038], better than base for 89 of 100 users; Sibling and clock statistics over top-200 alone: minus top-200 -0.0019, 99% CI [-0.0028, -0.0009], better for 80 of 100 users
 With the online layer, the full model reaches 0.3035, which is $-$0.0084 [$-$0.0113, $-$0.0063] below the base, and better than the base for 94 of 100 users.
 % FACTS: srs-benchmark validation gap: + online layer: weighted log loss 0.3035, minus base -0.0084, 99% CI [-0.0113, -0.0063], better than base for 94 of 100 users

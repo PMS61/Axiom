@@ -92,7 +92,7 @@ def test_srsb_prereg_rows_match_test_csv(tables):
     srsb = tables["srsb.tex"]
     assert "\\midrule" in srsb[srsb.index("Benchmark-tuned GBDT (ours, pre-registered)"):srsb.index("GBDT (ours, pooled)")]
     # the published rows are still there
-    assert _cells(tables["srsb.tex"], "GBDT (ours, pooled)")[1] == "0.3211"
+    assert _cells(tables["srsb.tex"], "Paper GBDT (ours, pooled)")[1] == "0.3211"
 
 
 def test_srsb_gap_table_cells_match_csv(tables):
