@@ -30,8 +30,15 @@ We list every disclosure about how the results were produced.
 \item \textbf{Smoothing constant.} The constant (per user, smoothed) uses $m = 10$, chosen before the runs. We did not test other values.
 % FACTS: Constant floor smoothing pseudo-count: m = 10
 \item \textbf{srs-benchmark outlier rule.} The srs-benchmark applies a per-user outlier filter inside its feature code. Our protocol has no such filter, so the scored rows are not identical.
+\item \textbf{Keyed statistics are validated only.} They were chosen by comparing variants on validation users 8001--8100, and they were never run on the test users.
+% FACTS: srs-benchmark validation gap (validation users 8001-8100 only, not the test users): Validation users 8001-8100, 100 users
+\item \textbf{Small comparison sets.} The RWKV-Instant comparison covers 87 of the 100 validation users, and the ablations cover 34 users. The sibling effect is an upper bound, as noted in Section~\ref{sec:srsb-gap}.
+% FACTS: srs-benchmark validation gap: RWKV-Instant, 87 users: weighted log loss 0.2334; RWKV-Instant input ablations, frozen published checkpoint (0.2189; 34 validation users)
+\item \textbf{One test look.} The benchmark-tuned model and its settings were pre-registered, and the test users were scored once.
 \item \textbf{srs-benchmark training budget.} The pooled GBDT reached the 2,000-round cap, so early stopping never triggered. Its srs-benchmark numbers are therefore a lower bound.
 % FACTS: srs-benchmark (results/srsb_1000): best_iter 2000, equal to the 2000-round cap, so early stopping did not trigger
+\item \textbf{Benchmark-tuned training pool.} The benchmark-tuned model was fitted on 270 users and early-stopped on 30 holdout users, all from ids 2001--2300.
+% FACTS: srs-benchmark pre-registered test: Train users: 300 ids (2001-2300), of which 270 fit and 30 holdout
 \item \textbf{One training pool.} The srs-benchmark GBDT uses one training pool, 450 fit users and 50 holdout users, and it is evaluated on 1,000 of the 9,999 users in the collection.
 % FACTS: srs-benchmark (results/srsb_1000): train users 450 fit + 50 holdout; eval users 1000; Anki collection users 9,999 (docs/SRS_BENCHMARK.md)
 \end{itemize}

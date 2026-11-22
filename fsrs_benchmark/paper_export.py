@@ -564,7 +564,15 @@ def srsb_gap_data(results_root=Path("results")):
               "top200": f"+ top-{cols['top200']} keyed statistics",
               "top200_m2": f"+ sibling and clock statistics ({cols['top200_m2']} columns)",
               "top200_m2_ol0.003": "+ online layer"}
-    lines += ["", "Keyed recall statistics, GBDT (63 leaves), weighted log loss; the four rows of Table "
+    n_gen = mega["n_mega"]    # candidates from card and session attributes (singles, pairs, triples)
+    n_all = fin["n_mega"]     # all candidates, including the set built from the ablation signals
+    lines += ["",
+              f"- Candidate keyed statistics from card and session attributes (singles, pairs, triples): {n_gen:,} "
+              f"(source: results/{SRSB_FX_MEGA3M})",
+              f"- Candidate keyed statistics from the ablation signals (sibling, preset, exact seconds, previous "
+              f"duration, sibling reviewed today, clock): {n_all - n_gen:,} "
+              f"(source: results/{SRSB_FX_FINAL} and results/{SRSB_FX_MEGA3M})",
+              "", "Keyed recall statistics, GBDT (63 leaves), weighted log loss; the four rows of Table "
               "srsb_gap (source: results/srsb_fx/kaggle_final_v18/final/final1000/summary.json):", ""]
     gap_rows = []
     final_src = f"results/{SRSB_FX_FINAL}"
@@ -596,6 +604,9 @@ def srsb_gap_data(results_root=Path("results")):
               "loss (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json):", ""]
     rwkv = r87["base"]["rwkv"]
     lines.append(f"- RWKV-Instant, 87 users: weighted log loss {_f(rwkv)} (source: results/{SRSB_FX_RWKV87})")
+    n_in = int(r87["base"]["n"])
+    lines.append(f"- Validation users outside the RWKV-Instant comparison: {len(val_ids) - n_in} of {len(val_ids)} "
+                 f"(source: {base_src} and results/{SRSB_FX_RWKV87})")
     r87_src = f"results/{SRSB_FX_RWKV87}"
     for i, key in enumerate(SRSB_GAP_KEYS):
         label = labels[key]

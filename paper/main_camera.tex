@@ -12,6 +12,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{url}
+\usepackage{needspace}
 
 % Camera-ready switch. On here (camera-ready); main.tex sets it off (anonymous submission).
 \newif\ifcamera
@@ -57,7 +58,7 @@ Vaishvi Khandelwal\\
 \begin{abstract}
 Recall predictors for spaced repetition are usually compared with each other, rarely with a floor.
 % PROTOCOL: 100 Anki users and all Duolingo users (EVALUATION.md 2). Not a result.
-We compare them with constant-recall floors on two datasets: 100 Anki users and all Duolingo users.
+We compare them with constant-recall floors on 100 Anki users and all Duolingo users.
 We use one-step-ahead prediction, user-clustered bootstrap intervals and a same-session leakage audit.
 On Duolingo, a constant (per user, smoothed) reaches a log loss of 0.2723.
 % FACTS: Duolingo, Constant (per user, smoothed) log loss 0.2723
@@ -70,11 +71,13 @@ GBDT uses FSRS-state features and the learner's own history.
 It beats FSRS-6 (opt.) on both datasets: on Anki the log-loss difference is $-$0.0210, with 95\% CI [$-$0.0284, $-$0.0144], and on Duolingo it is $-$0.0415.
 % FACTS: Anki, GBDT minus FSRS-6 (optimised), log loss: diff -0.0210, 95% CI [-0.0284, -0.0144]. Duolingo, GBDT minus FSRS-6 (optimised), log loss: diff -0.0415
 On srs-benchmark's public Anki protocol, GBDT beats FSRS-6 but trails RWKV-Instant.
+A pre-registered tree model with a per-user online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users, second among the published models; on validation users, keyed recall statistics and the online layer together close 55\% of the remaining gap to RWKV-Instant, but not all of it.
+% FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999; srs-benchmark validation gap: Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: 0.5549 (55%)
 Its Anki calibration gain over FSRS-6 is not significant.
-Duolingo records each practice session at one timestamp, and a feature built from earlier rows can see outcomes from the same session.
-Removing it changes the development-sample validation log loss of our first GBDT from 0.2473 to 0.2578.
+Duolingo records each session at one timestamp, so a feature built from earlier rows can see same-session outcomes.
+Removing it changes the development-sample log loss of our first GBDT from 0.2473 to 0.2578.
 % FACTS: Duolingo validation, frozen GBDT, log loss with the same-session leak: 0.2473; after the fix: 0.2578
-Limits include an unconverged Bayesian decay parameter.
+Limits include an unconverged decay parameter.
 \end{abstract}
 
 \keywords{spaced repetition, recall prediction, benchmark design, data leakage, gradient-boosted trees}

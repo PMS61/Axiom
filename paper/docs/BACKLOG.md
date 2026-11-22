@@ -39,3 +39,6 @@
 - seq model A speed (1 thread, M + all switches): predict ~0.55 ms/review, train ~2.5 ms/review on CPU.
 - seq Phase 3 RISK: model B's synthetic check needed full-stream backprop (chunk 300 = whole stream); truncated chunks (75/150) failed. On real data a card's reviews are spread over thousands of events, so chunked training cuts the gradient through card memory for both A and B. Use the largest chunk that fits GPU memory and compare chunk lengths on validation.
 - (Phase 5, LOW) FACTS srsb_test / srsb_gap prose intro lines have no (source:), same convention as other sections.
+- (Phase 5, LOW) discussion.tex: PROTOCOL tag on the \needspace line is unnecessary.
+- (Phase 5, LOW) page 8: some white space at the foot of the left column before Discussion (\needspace).
+- (Phase 5, LOW) '13 largest users' is supported by results/srsb_rwkv/RESULTS.md (Coverage), not by a JSON file.

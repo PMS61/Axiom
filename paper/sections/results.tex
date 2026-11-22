@@ -1,4 +1,4 @@
-\section{Results}
+\section{Results}\label{sec:results}
 Table~\ref{tab:overall} gives the overall metrics, and Table~\ref{tab:paired} gives the paired differences.
 % PROTOCOL: 95% user-clustered paired bootstrap intervals (EVALUATION.md 6). Not a result.
 Every interval is a 95\% user-clustered paired bootstrap interval (Section 3).
@@ -165,7 +165,7 @@ These checks do not rule out some selection optimism, because about 54 GBDT vari
 The validation and test results agree closely, which suggests that the optimism is small.
 % FACTS: Protocol, data and disclosures: variant counts: GBDT 38 per dataset in the first sweep, then 16 per dataset
 
-\subsection{Comparison on the srs-benchmark}
+\subsection{Comparison on the srs-benchmark}\label{sec:srsb}
 The srs-benchmark \cite{srsbenchmark} scores each user on five time-ordered test folds and publishes per-user results for its models.
 We run the same split and metrics on the first 1,000 users (ids 1--1,000), so that our GBDT can be set beside those results.
 % FACTS: srs-benchmark (results/srsb_1000): Eval users 1000 (ids 1-1000)
@@ -197,6 +197,53 @@ It trails RWKV-Instant: the size-weighted difference is +0.0320 with 99\% CI [+0
 % FACTS: srs-benchmark (results/srsb_1000): GBDT - RWKV-Instant: diff +0.0320, 99% CI [+0.0287, +0.0358]
 RWKV-Instant has an unweighted log loss of 0.2860.
 % FACTS: srs-benchmark (results/srsb_1000): RWKV-Instant LogLoss unweighted 0.2860
-It uses extra features that our GBDT does not have: review duration, sibling cards, deck structure and day of week.
-So this is not a like-for-like comparison of model structure, and the gap should not be read as a gap between the two models' designs.
+The paper GBDT lacks the review-duration, sibling-card and deck features that RWKV-Instant uses, so the gap is not a pure gap between the two designs.
 The differences in the last column are size-weighted, while the LogLoss columns of Table~\ref{tab:srsb} are per-user and weighted means, so the two should be read separately.
+
+\paragraph{Pre-registered model.}
+We then froze a benchmark-tuned GBDT and scored the test users once. It is LightGBM with 63 leaves and 78 past-only features: the feature groups above, plus review durations, same-day activity, sibling-card, deck and preset statistics, and per-user recall memories.
+% FACTS: srs-benchmark pre-registered test: GBDT: LightGBM, 63 leaves, learning rate 0.0500, 78 past-only features
+Its per-user online layer takes one SGD step after each review, with learning rate 0.0030 chosen on validation users 8001--8050.
+% FACTS: srs-benchmark pre-registered test: Online layer: per-user logistic layer, variant B, learning rate 0.0030, chosen on validation users 8001-8050
+It was trained on 300 other users (ids 2001--2300), and the 1,000 test users (ids 1--1,000) were scored once.
+% FACTS: srs-benchmark pre-registered test: Train users: 300 ids (2001-2300), of which 270 fit and 30 holdout; Test users: 1000 ids (1-1000)
+On the test users, the model has a weighted log loss of 0.2999 and an unweighted log loss of 0.3049, with weighted AUC 0.7946.
+% FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999, unweighted 0.3049; AUC weighted 0.7946, unweighted 0.8013
+Paired weighted log-loss differences, with 99\% user-bootstrap intervals, are $-$0.0052 against the same model without the online layer [$-$0.0067, $-$0.0042], $-$0.0143 against RWKV-Curve [$-$0.0195, $-$0.0101], $-$0.0384 against FSRS-6 [$-$0.0442, $-$0.0333], and +0.0171 against RWKV-Instant [+0.0154, +0.0191].
+% FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer minus Benchmark-tuned GBDT alone (ours): diff -0.0052, 99% CI [-0.0067, -0.0042], CI excludes 0; minus RWKV-Curve: diff -0.0143, 99% CI [-0.0195, -0.0101]; minus FSRS-6: diff -0.0384, 99% CI [-0.0442, -0.0333]; minus RWKV-Instant: diff +0.0171, 99% CI [+0.0154, +0.0191]
+Among the published models in Table~\ref{tab:srsb}, only RWKV-Instant has a lower weighted log loss (0.2828). Our benchmark-tuned model is second among the published models, ahead of RWKV-Curve (0.3143), GRU (0.3271), LSTM (0.3271) and FSRS-6 (0.3383).
+% FACTS: srs-benchmark (results/srsb_1000): RWKV-Instant LogLoss unweighted 0.2860, weighted 0.2828; RWKV-Curve LogLoss unweighted 0.3302, weighted 0.3143; GRU LogLoss unweighted 0.3441, weighted 0.3271; LSTM LogLoss unweighted 0.3445, weighted 0.3271; FSRS-6 LogLoss unweighted 0.3580, weighted 0.3383
+
+\subsection{Where the remaining gap lies}\label{sec:srsb-gap}
+These results use validation users 8001--8100 only. No test user was used in this subsection.
+% FACTS: srs-benchmark validation gap (validation users 8001-8100 only, not the test users): Validation users 8001-8100, 100 users
+
+\paragraph{RWKV-Instant ablations.}
+We removed one input group at a time from RWKV-Instant, a published checkpoint that was not trained on these users, and scored 34 validation users.
+% FACTS: RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of the ablated run minus the normal run (0.2189; 34 validation users; 99% CI paired user bootstrap)
+The largest effects come from sibling structure (note, deck and preset ids replaced by the card id, +0.0150 [99\% CI +0.0088, +0.0248]), elapsed seconds (+0.0084 [+0.0044, +0.0133]), review state (+0.0056 [+0.0024, +0.0100]) and elapsed days (+0.0040 [+0.0018, +0.0070]).
+Hard/Easy shown as Good (+0.0038) and answer duration (+0.0038) matter less, workload adds +0.0008, and day of week has no effect (+0.0000).
+% FACTS: srs-benchmark (results/srsb_rwkv/ablations.json): note/deck/preset ids replaced by the card id: diff +0.0150, 99% CI [+0.0088, +0.0248]; elapsed-seconds encodings: diff +0.0084, 99% CI [+0.0044, +0.0133]; review state: diff +0.0056, 99% CI [+0.0024, +0.0100]; elapsed-days encodings: diff +0.0040, 99% CI [+0.0018, +0.0070]; Hard/Easy shown as Good: diff +0.0038; answer duration: diff +0.0038; workload: diff +0.0008; day of week: diff +0.0000
+The network never saw note equal to card in training, so the sibling effect is an upper bound on the value of sibling structure; part of it may be distribution shift.
+
+\paragraph{Keyed recall statistics.}
+A keyed recall statistic for a review is an exponentially weighted mean of the same user's earlier outcomes that share a key, a tuple of attributes known before the answer. It stores one number per key and costs O(1) work per review, as FSRS's state update does, and it uses only past reviews.
+The candidates were 1,036 statistics built from card and session attributes (singles, pairs and triples), plus 210 built from what the ablations point to: note (sibling), preset, exact-seconds bucket, previous-duration bucket, whether a sibling was reviewed today, and a within-day clock reconstructed from elapsed seconds.
+We ranked the 1,036 by their gain in a screening fit and kept the top 200 (Table~\ref{tab:srsb_gap}). The 210 statistics, which we call the sibling and clock set, were all kept, giving 410 columns.
+% FACTS: srs-benchmark validation gap: Candidate keyed statistics from card and session attributes (singles, pairs, triples): 1,036; Candidate keyed statistics from the ablation signals (sibling, preset, exact seconds, previous duration, sibling reviewed today, clock): 210; + top-200 keyed statistics; + sibling and clock statistics (410 columns)
+
+\input{tables/srsb_gap}
+
+On the 100 validation users, the base GBDT (78 features) has a weighted log loss of 0.3119. The top-200 statistics change it by $-$0.0056 [99\% CI $-$0.0083, $-$0.0038]. The sibling and clock set adds $-$0.0019 [$-$0.0028, $-$0.0009] over the top-200 alone, and is better for 80 of 100 users.
+% FACTS: srs-benchmark validation gap: + top-200 keyed statistics: weighted log loss 0.3064, minus base -0.0056, 99% CI [-0.0083, -0.0038], better than base for 89 of 100 users; Sibling and clock statistics over top-200 alone: minus top-200 -0.0019, 99% CI [-0.0028, -0.0009], better for 80 of 100 users
+With the online layer, the full model reaches 0.3035, which is $-$0.0084 [$-$0.0113, $-$0.0063] below the base, and better than the base for 94 of 100 users.
+% FACTS: srs-benchmark validation gap: + online layer: weighted log loss 0.3035, minus base -0.0084, 99% CI [-0.0113, -0.0063], better than base for 94 of 100 users
+On the 87 validation users for which we reproduced RWKV-Instant's predictions (the same reviews and labels; the 13 largest users did not fit in memory), RWKV-Instant has a weighted log loss of 0.2334.
+% FACTS: srs-benchmark validation gap: RWKV-Instant, 87 users: weighted log loss 0.2334; Validation users outside the RWKV-Instant comparison: 13 of 100
+RWKV-Instant minus ours is $-$0.0169 [99\% CI $-$0.0219, $-$0.0125] against the base, and $-$0.0075 [$-$0.0091, $-$0.0061] against the full model. RWKV-Instant is better on 86 of the 87 users.
+% FACTS: srs-benchmark validation gap: Base (the 78 features of model A), 87 users: weighted log loss 0.2504; RWKV-Instant minus ours -0.0169, 99% CI [-0.0219, -0.0125], RWKV-Instant better for 86 of 87 users; + online layer, 87 users: weighted log loss 0.2410; RWKV-Instant minus ours -0.0075, 99% CI [-0.0091, -0.0061]
+Keyed statistics and the per-user online layer together therefore close 55\% of the gap, from 0.0169 to 0.0075.
+% FACTS: srs-benchmark validation gap: Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: 0.5549 (55%; 1 - 0.00754 / 0.01694)
+A smaller model (15 leaves, 300 trees, top 50 columns) reaches 0.3102 against its own base of 0.3145, and 0.3086 with the online layer.
+% FACTS: srs-benchmark validation gap: Small model (15 leaves, 300 trees, top-50 columns): weighted log loss 0.3102 against its own base 0.3145, diff -0.0043, 99% CI [-0.0073, -0.0018]; with the online layer 0.3086
+The keyed statistics narrow the gap but do not close it.

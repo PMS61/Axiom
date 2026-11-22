@@ -90,6 +90,11 @@ The other frozen settings are a minimum of 100 rows per leaf, a feature fraction
 % FACTS: Protocol, data and disclosures: GBDT other frozen settings (Duolingo run): min_data_in_leaf 100; feature_fraction 0.8; lambda_l2 1.0; holdout fraction 0.15; max rounds 2000; patience 50
 GBDT does not use the counts of exposures before the log window, or the Anki state column, because no other model sees them.
 
+The benchmark-tuned GBDT (Section~\ref{sec:srsb}) is a variant of this model with 63 leaves and 78 past-only features.
+% FACTS: srs-benchmark pre-registered test: GBDT: LightGBM, 63 leaves, learning rate 0.0500, 78 past-only features
+Its per-user online layer is a small logistic model with the GBDT logit and four features as inputs, updated by one SGD step after each review at learning rate 0.0030, chosen on validation users only.
+% FACTS: srs-benchmark pre-registered test: Online layer: per-user logistic layer, variant B, learning rate 0.0030, chosen on validation users 8001-8050
+
 \subsection{Selection on validation data only}
 Selection uses a validation split inside each user's TRAIN period.
 The last 20\% of TRAIN days are validation, and candidates are fitted on the first 80\%.

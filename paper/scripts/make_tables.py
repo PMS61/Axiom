@@ -337,7 +337,7 @@ def srsb_gap_tex(data_dir):
         "\\setlength{\\tabcolsep}{1pt}",
         "\\begin{tabular}{l c c c c}",
         "\\toprule",
-        "Model & LL (100) & $-$ base & LL (87) & RWKV gap \\\\",
+        "Model & LL (100) & $-$ base & LL (87) & RWKV $-$ ours (87) \\\\",
         "\\midrule",
     ]
     for k, (_, r) in enumerate(gap.iterrows()):

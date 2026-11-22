@@ -1,3 +1,4 @@
+\needspace{14\baselineskip} % PROTOCOL: layout only, keeps the heading with its text (needspace). Not a result.
 \section{Discussion}
 \paragraph{Why constants are strong on Duolingo.}
 Most Duolingo scored events are recalled: the recall share is 0.9198, against 0.8310 on Anki.
@@ -36,3 +37,8 @@ Much of its gain comes from the learner's own results on other cards: on Anki va
 FSRS does not use that signal, so part of the gap is a difference in information, not in model form.
 A hybrid is a natural next step: feed FSRS or v1 memory-state features into the GBDT, and test whichever predictor is used inside a scheduling loop.
 We did not run a scheduling simulation, so this paper makes no claim about review load or retention under a scheduler.
+
+\paragraph{What the remaining gap consists of.}
+A tree model with a per-user online layer is second among the published models on the srs-benchmark test, but RWKV-Instant stays ahead.
+The ablations suggest that its lead comes mostly from sibling structure, exact timing and review state; keyed statistics recover part of that signal at O(1) cost per review.
+This is a negative result for cheap models matching a large sequence model, and it does not show what the sequence model learns beyond these signals.

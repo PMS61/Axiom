@@ -202,6 +202,19 @@ def test_marker_block_is_replaced_not_duplicated(tmp_path):
     assert re.search(r"Untouched line \(source: somewhere\)", text)
 
 
+@needs_results
+def test_candidate_counts_come_from_the_summaries():
+    lines, _, _, _ = pe.srsb_gap_data(RESULTS)
+    text = "\n".join(lines)
+    gen = json.loads((RESULTS / pe.SRSB_FX_MEGA3M).read_text())["n_mega"]
+    allc = json.loads((RESULTS / pe.SRSB_FX_FINAL).read_text())["n_mega"]
+    assert (gen, allc - gen) == (1036, 210)
+    assert f"singles, pairs, triples): {gen:,} (source: results/{pe.SRSB_FX_MEGA3M})" in text
+    assert f"clock): {allc - gen:,} (source:" in text
+    # 13 = 100 validation users minus the 87 in the RWKV-Instant comparison
+    assert "Validation users outside the RWKV-Instant comparison: 13 of 100 " in text
+
+
 def test_malformed_ablation_json_raises(tmp_path):
     (tmp_path / "srsb_rwkv").mkdir()
     (tmp_path / "srsb_rwkv" / "ablations.json").write_text('{"ids": {')

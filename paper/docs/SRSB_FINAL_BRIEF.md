@@ -109,7 +109,7 @@ loss on those 87 users:
 - + top-200 0.2437 (-0.0102 [-0.0129, -0.0081])
 - + sibling and clock 0.2420 (-0.0086 [-0.0108, -0.0067])
 - + online layer 0.2410 (-0.0075 [-0.0091, -0.0061]; RWKV-Instant better on 86 of 87 users)
-So the keyed statistics close 55% of the gap (0.0169 -> 0.0075) but do not close it.
+So the keyed statistics plus the online layer close 55% of the gap (0.0169 -> 0.0075) but do not close it (keyed statistics alone: 0.0169 -> 0.0086).
 
 Smaller facts (one sentence each, optional):
 - All 1,238 columns at once (3M rows, 300 users; `results/srsb_fx/kaggle_mega3m_v14/mega3m/summary.json`):
@@ -134,5 +134,5 @@ Under the srs-benchmark protocol, a pre-registered tree model with a per-user on
 log loss 0.2999 on 1,000 held-out users, second among the published models and ahead of RWKV-Curve, GRU and
 FSRS-6, but 0.0171 [0.0154, 0.0191] behind RWKV-Instant. Ablating RWKV-Instant's inputs shows that sibling
 structure and exact timing carry most of its advantage. Past-only keyed recall statistics built from those
-signals, each O(1) per review, close 55% of the remaining gap on validation users but not all of it: a
+signals, each O(1) per review, together with the online layer close 55% of the remaining gap on validation users but not all of it: a
 negative result for cheap models matching a large sequence model.

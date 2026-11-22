@@ -270,6 +270,9 @@ RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of 
 - workload: diff +0.0008, 99% CI [+0.0004, +0.0013]; ablated run has lower log loss for 4 of 34 users (source: results/srsb_rwkv/ablations.json)
 - day of week: diff +0.0000, 99% CI [+0.0000, +0.0000]; ablated run has lower log loss for 18 of 34 users (source: results/srsb_rwkv/ablations.json)
 
+- Candidate keyed statistics from card and session attributes (singles, pairs, triples): 1,036 (source: results/srsb_fx/kaggle_mega3m_v14/mega3m/summary.json)
+- Candidate keyed statistics from the ablation signals (sibling, preset, exact seconds, previous duration, sibling reviewed today, clock): 210 (source: results/srsb_fx/kaggle_final_v18/final/final1000/summary.json and results/srsb_fx/kaggle_mega3m_v14/mega3m/summary.json)
+
 Keyed recall statistics, GBDT (63 leaves), weighted log loss; the four rows of Table srsb_gap (source: results/srsb_fx/kaggle_final_v18/final/final1000/summary.json):
 
 - Base (the 78 features of model A): weighted log loss 0.3119 (100 users) (source: results/srsb_fx/kaggle_final_v18/final/final1000/summary.json)
@@ -281,6 +284,7 @@ Keyed recall statistics, GBDT (63 leaves), weighted log loss; the four rows of T
 The same rows on the 87 validation users with reproduced RWKV-Instant predictions, weighted log loss (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json):
 
 - RWKV-Instant, 87 users: weighted log loss 0.2334 (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json)
+- Validation users outside the RWKV-Instant comparison: 13 of 100 (source: results/srsb_fx/kaggle_final_v18/final/final1000/base.jsonl and results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json)
 - Base (the 78 features of model A), 87 users: weighted log loss 0.2504; RWKV-Instant minus ours -0.0169, 99% CI [-0.0219, -0.0125], RWKV-Instant better for 86 of 87 users (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json)
 - + top-200 keyed statistics, 87 users: weighted log loss 0.2437; RWKV-Instant minus ours -0.0102, 99% CI [-0.0129, -0.0081], RWKV-Instant better for 87 of 87 users (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json)
 - + sibling and clock statistics (410 columns), 87 users: weighted log loss 0.2420; RWKV-Instant minus ours -0.0086, 99% CI [-0.0108, -0.0067], RWKV-Instant better for 87 of 87 users (source: results/srsb_fx/kaggle_final_v18/final/vs_rwkv87.json)
