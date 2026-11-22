@@ -200,7 +200,7 @@ RWKV-Instant has an unweighted log loss of 0.2860.
 The paper GBDT lacks the review-duration, sibling-card and deck features that RWKV-Instant uses, so the gap is not a pure gap between the two designs.
 The differences in the last column are size-weighted, while the LogLoss columns of Table~\ref{tab:srsb} are per-user and weighted means, so the two should be read separately.
 
-\paragraph{Pre-registered model.}
+\paragraph{Pre-registered model}
 We then froze a benchmark-tuned GBDT and scored the test users once. It is LightGBM with 63 leaves and 78 past-only features: the feature groups above, plus review durations, same-day activity, sibling-card, deck and preset statistics, and per-user recall memories.
 % FACTS: srs-benchmark pre-registered test: GBDT: LightGBM, 63 leaves, learning rate 0.0500, 78 past-only features
 Its per-user online layer takes one SGD step after each review, with learning rate 0.0030 chosen on validation users 8001--8050.
@@ -218,7 +218,7 @@ Among the published models in Table~\ref{tab:srsb}, only RWKV-Instant has a lowe
 These results use validation users 8001--8100 only. No test user was used in this subsection.
 % FACTS: srs-benchmark validation gap (validation users 8001-8100 only, not the test users): Validation users 8001-8100, 100 users
 
-\paragraph{RWKV-Instant ablations.}
+\paragraph{RWKV-Instant ablations}
 We removed one input group at a time from RWKV-Instant, a published checkpoint that was not trained on these users, and scored 34 validation users.
 % FACTS: RWKV-Instant input ablations, frozen published checkpoint, weighted log loss of the ablated run minus the normal run (0.2189; 34 validation users; 99% CI paired user bootstrap)
 Brackets give 99\% user-bootstrap intervals. The largest effects come from sibling structure: using the card id for the note, deck and preset ids adds +0.0150 [+0.0088, +0.0248].
@@ -226,7 +226,7 @@ Elapsed seconds (+0.0084 [+0.0044, +0.0133]), review state (+0.0056 [+0.0024, +0
 % FACTS: srs-benchmark (results/srsb_rwkv/ablations.json): note/deck/preset ids replaced by the card id: diff +0.0150, 99% CI [+0.0088, +0.0248]; elapsed-seconds encodings: diff +0.0084, 99% CI [+0.0044, +0.0133]; review state: diff +0.0056, 99% CI [+0.0024, +0.0100]; elapsed-days encodings: diff +0.0040, 99% CI [+0.0018, +0.0070]; Hard/Easy shown as Good: diff +0.0038; answer duration: diff +0.0038; workload: diff +0.0008; day of week: diff +0.0000
 The network never saw note equal to card in training, so the sibling effect is an upper bound on the value of sibling structure; part of it may be distribution shift.
 
-\paragraph{Keyed recall statistics.}
+\paragraph{Keyed recall statistics}
 A keyed recall statistic for a review is an exponentially weighted mean of the same user's earlier outcomes that share a key, a tuple of attributes known before the answer. It stores one number per key and costs O(1) work per review, as FSRS's state update does, and it uses only past reviews.
 The candidates were 1,036 statistics built from card and session attributes (singles, pairs and triples), plus 210 built from what the ablations point to: note (sibling), preset, exact-seconds bucket, previous-duration bucket, whether a sibling was reviewed today, and a within-day clock reconstructed from elapsed seconds.
 We ranked the 1,036 by their gain in a screening fit and kept the top 200 (Table~\ref{tab:srsb_gap}). The 210 statistics, which we call the sibling and clock set, were all kept, giving 410 columns.

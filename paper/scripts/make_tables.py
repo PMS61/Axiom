@@ -334,7 +334,7 @@ def srsb_gap_tex(data_dir):
         "\\caption{" + GAP_CAPTION + "}",
         "\\label{tab:srsb_gap}",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{1pt}",
+        "\\setlength{\\tabcolsep}{5pt}",
         "\\begin{tabular}{l c c c c}",
         "\\toprule",
         "Model & LL (100) & $-$ base & LL (87) & RWKV $-$ ours (87) \\\\",
