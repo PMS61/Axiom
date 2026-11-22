@@ -23,3 +23,19 @@ Base: LogLoss_w 0.3138, AUC_w 0.7605 (RWKV-Instant 0.2966).
 | **everything + condrates** | 118 | **0.3088** | **0.7700** | **-0.0050 [-0.0075, -0.0034]** | **86/100** | - |
 | condrates2 | 10 | 0.3092 | 0.7686 | -0.0046 [-0.0067, -0.0031] | 87/100 | - |
 | **everything + condrates + condrates2** | 128 | **0.3083** | **0.7706** | **-0.0055 [-0.0081, -0.0038]** | **89/100** | - |
+
+## Mega keyed EWMs, mega2 (sibling/clock), cheap sweep, final 1000 (Kaggle, 2026-11-21/22)
+Validation 8001-8100 (100 users), LogLoss_w; online layer lr chosen on 8001-8050. Outputs in `kaggle_mega3m_v14/`,
+`kaggle_final_v17/` (m2test, cheap; final1000 OOM after base/top200), `kaggle_final_v18/` (final1000 resumed).
+
+| run | model | LogLoss_w | vs base [99% CI] |
+|---|---|---|---|
+| 300 users, 3M rows | base / groups / all 1,238 | 0.3138 / 0.3084 / 0.3074 | all: -0.0064 [-0.0093, -0.0045]; all - groups -0.0010 |
+| 300 users, 4M rows | top200 / top200_m2 / top200_m2_ol0.003 | 0.3074 / 0.3055 / 0.3044 | -0.0094 [-0.0126, -0.0070], 97/100 |
+| cheap (15 leaves, <=300 trees), base 0.3145 | top50 / top50_ol0.003 | 0.3102 / 0.3086 | -0.0059 [-0.0089, -0.0040] |
+| 1000 users, 6M rows | base / top200 / top200_m2 | 0.3119 / 0.3064 / 0.3045 | m2 - top200 -0.0019 [-0.0028, -0.0009] |
+| 1000 users, 6M rows | **top200_m2_ol0.003** | **0.3035** | -0.0084 [-0.0113, -0.0063], 94/100 |
+
+RWKV-Instant on the same 87 aligned users (`kaggle_final_v18/final/vs_rwkv87.json`, identical test rows):
+RWKV 0.2334; ours base 0.2504, top200 0.2437, top200_m2 0.2420, top200_m2_ol0.003 0.2410.
+RWKV - best = -0.0075 [-0.0091, -0.0061], RWKV better on 86/87. Gap closed from 0.0169 to 0.0075 (55%); not beaten.

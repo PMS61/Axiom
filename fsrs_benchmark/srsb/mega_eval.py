@@ -45,27 +45,41 @@ class LRCombiner:
         self.names = list(names)
         self.best_iteration = 1
 
-    def _t(self, X, fit=False):
-        X = np.asarray(X, np.float64)
-        if fit:
-            fin = np.where(np.isfinite(X), X, np.nan)
-            lo, hi = np.nanmin(fin, axis=0), np.nanmax(fin, axis=0)
-            self.rate = (lo >= 0) & (hi <= 1)
+    def _t1(self, X):
+        """Transform one chunk (float32) with the fitted statistics."""
+        X = np.asarray(X, np.float32)
         nan = ~np.isfinite(X)
-        Z = np.where(nan, np.nan, X)
-        Zr = np.log(np.clip(Z, 1e-3, 1 - 1e-3) / (1 - np.clip(Z, 1e-3, 1 - 1e-3)))
-        Z = np.where(self.rate[None, :], Zr, Z)
-        if fit:
-            self.med = np.nan_to_num(np.nanmedian(Z, axis=0))
-        Z = np.where(np.isnan(Z), self.med[None, :], Z)
-        if fit:
-            self.mu, self.sd = Z.mean(0), Z.std(0) + 1e-9
-        Z = (Z - self.mu) / self.sd
-        return np.hstack([Z, nan.astype(np.float64)])
+        Z = np.where(nan, np.float32(0.5), X)
+        r = self.rate
+        if r.any():
+            c = np.clip(Z[:, r], 1e-3, 1 - 1e-3)
+            Z[:, r] = np.log(c / (1 - c))
+        Z = np.where(nan, self.med[None, :], Z)
+        Z -= self.mu[None, :]
+        Z /= self.sd[None, :]
+        return np.hstack([Z, nan.astype(np.float32)])
 
-    def fit(self, X, y):
+    def _t(self, X):
+        return np.vstack([self._t1(X[i:i + 500_000]) for i in range(0, len(X), 500_000)]) if len(X) else \
+            np.zeros((0, 2 * len(self.names)), np.float32)
+
+    def fit(self, X, y, max_rows=1_500_000, seed=0):
         from sklearn.linear_model import LogisticRegression
-        self.m = LogisticRegression(C=1.0, max_iter=300).fit(self._t(X, fit=True), y)
+        rng = np.random.default_rng(seed)
+        idx = np.sort(rng.choice(len(y), max_rows, replace=False)) if len(y) > max_rows else np.arange(len(y))
+        S = np.asarray(X[idx], np.float32)
+        fin = np.where(np.isfinite(S), S, np.nan)
+        lo, hi = np.nanmin(fin, axis=0), np.nanmax(fin, axis=0)
+        self.rate = np.nan_to_num(lo, nan=-1) >= 0
+        self.rate &= np.nan_to_num(hi, nan=2) <= 1
+        c = np.clip(fin, 1e-3, 1 - 1e-3)
+        Zs = np.where(self.rate[None, :], np.log(c / (1 - c)), fin)
+        self.med = np.nan_to_num(np.nanmedian(Zs, axis=0)).astype(np.float32)
+        Zs = np.where(np.isnan(Zs), self.med[None, :], Zs)
+        self.mu = Zs.mean(0).astype(np.float32)
+        self.sd = (Zs.std(0) + 1e-6).astype(np.float32)
+        del fin, c, Zs
+        self.m = LogisticRegression(C=1.0, max_iter=300).fit(self._t(S), y[idx])
         return self
 
     def predict(self, X, raw_score=False, num_iteration=None):
@@ -134,41 +148,58 @@ def run(a) -> dict:
     print(f"models {[(m, len(c)) for m, c in models.items()]}; columns loaded {len(col_of)} "
           f"({len(need_mega)} mega)", flush=True)
 
-    counts = {}
-    for u in train_ids:
-        with np.load(feat_cache / f"u{u}.npz") as z:
-            counts[u] = len(z["y"])
-    q = GT.quotas(counts, a.max_train_rows)
-    keeps = {}
-    for u in train_ids:
-        rng = np.random.default_rng(u)
-        n = counts[u]
-        keeps[u] = np.sort(rng.choice(n, q[u], replace=False)) if q[u] < n else np.arange(n)
-    hold = set(R.holdout_users(train_ids))
-    parts = {"fit": [], "hold": []}
     ctx = mp.get_context("spawn")
-    with ctx.Pool(a.workers) as pool:
-        tasks = [(u, str(data_dir), need_mega, keeps[u], False) for u in train_ids]
-        for u, Xm in pool.imap(_mega_task, tasks, chunksize=1):
-            t = FE._user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
-            Xbg = t["Xn"][keeps[u]][:, need_bg]
-            parts["hold" if u in hold else "fit"].append((np.hstack([Xbg, Xm]).astype(np.float32),
-                                                          t["y"][keeps[u]]))
-            del t
-    Xf, yf = (np.concatenate(z) for z in zip(*parts["fit"]))
-    Xh, yh = (np.concatenate(z) for z in zip(*parts["hold"]))
-    del parts
-    print(f"fit rows {len(yf)}, holdout rows {len(yh)}, matrix {Xf.shape} "
-          f"({Xf.nbytes / 2**30:.1f} GB), {(time.time() - t0) / 60:.1f} min", flush=True)
+    all_reuse = a.reuse and a.combiner != "lr" and all((out / f"{m}.model.txt").is_file() for m in models)
+    if all_reuse:                                   # every model is on disk: no training matrix needed
+        Xf = Xh = yf = yh = np.zeros((0, len(col_of)), np.float32)
+        print("all models reused; training matrix skipped", flush=True)
+    else:
+        counts = {}
+        for u in train_ids:
+            with np.load(feat_cache / f"u{u}.npz") as z:
+                counts[u] = len(z["y"])
+        q = GT.quotas(counts, a.max_train_rows)
+        keeps = {}
+        for u in train_ids:
+            rng = np.random.default_rng(u)
+            n = counts[u]
+            keeps[u] = np.sort(rng.choice(n, q[u], replace=False)) if q[u] < n else np.arange(n)
+        hold = set(R.holdout_users(train_ids))
+        parts = {"fit": [], "hold": []}
+
+        with ctx.Pool(a.workers) as pool:
+            tasks = [(u, str(data_dir), need_mega, keeps[u], False) for u in train_ids]
+            for u, Xm in pool.imap(_mega_task, tasks, chunksize=1):
+                t = FE._user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
+                Xbg = t["Xn"][keeps[u]][:, need_bg]
+                parts["hold" if u in hold else "fit"].append((np.hstack([Xbg, Xm]).astype(np.float32),
+                                                              t["y"][keeps[u]]))
+                del t
+        Xf, yf = (np.concatenate(z) for z in zip(*parts["fit"]))
+        Xh, yh = (np.concatenate(z) for z in zip(*parts["hold"]))
+        del parts
+        print(f"fit rows {len(yf)}, holdout rows {len(yh)}, matrix {Xf.shape} "
+              f"({Xf.nbytes / 2**30:.1f} GB), {(time.time() - t0) / 60:.1f} min", flush=True)
+
+    col_eval = dict(col_of)                         # eval matrices keep the original column order
+    if len(models) == 1 and not all_reuse:          # one model: reorder the matrix to its column order in place
+        (mc0,) = models.values()
+        perm = np.array([col_of[c] for c in mc0])
+        if len(perm) == Xf.shape[1] and (perm != np.arange(len(perm))).any():
+            for X_ in (Xf, Xh):
+                for i in range(0, len(X_), 200_000):
+                    X_[i:i + 200_000] = X_[i:i + 200_000][:, perm]
+            col_of = {c: k for k, c in enumerate(mc0)}
 
     boosters = {}
     for m, mc in models.items():
         idx = [col_of[c] for c in mc]
         ts = time.time()
         whole = idx == list(range(Xf.shape[1]))
-        Xa = Xf if whole else np.ascontiguousarray(Xf[:, idx])      # no copy of the full matrix
-        Xb = Xh if whole else np.ascontiguousarray(Xh[:, idx])
         mpath = out / f"{m}.model.txt"
+        reuse_m = a.reuse and mpath.is_file() and a.combiner != "lr"
+        Xa = Xf if (whole or reuse_m) else np.ascontiguousarray(Xf[:, idx])      # no copy of the full matrix
+        Xb = Xh if (whole or reuse_m) else np.ascontiguousarray(Xh[:, idx])
         if a.reuse and mpath.is_file() and a.combiner != "lr":
             import lightgbm as lgb
             b = lgb.Booster(model_file=str(mpath))
@@ -180,7 +211,7 @@ def run(a) -> dict:
             b.save_model(str(mpath), num_iteration=b.best_iteration)
             b.free_dataset()                        # the booster would otherwise keep the training matrix alive
         del Xa, Xb
-        boosters[m] = (b, idx)
+        boosters[m] = (b, [col_eval[c] for c in mc])
         print(f"fit {m}: {len(mc)} columns, best_iter {b.best_iteration}, {(time.time() - ts) / 60:.1f} min",
               flush=True)
     del Xf, yf, Xh, yh
@@ -242,7 +273,7 @@ def run(a) -> dict:
         summary[m] = dict(cost=cost, best_iter=int(boosters[m][0].best_iteration),
                           LogLoss_w=row[0].get("LogLoss_w") if row else None,
                           AUC_w=row[0].get("AUC_w") if row else None)
-        if m != "base":
+        if m != "base" and "base" in lines:
             summary[m]["minus_base"] = GT.paired_boot(lines["base"], lines[m])
         if m.endswith("_m2") and m[:-3] in lines:
             summary[m]["minus_" + m[:-3]] = GT.paired_boot(lines[m[:-3]], lines[m])
