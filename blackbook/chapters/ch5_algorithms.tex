@@ -760,6 +760,43 @@ $\lambda = 0.001$. The prediction for a review is made before its own update, so
 form of an Elo update \cite{pelanek2016elo}: it moves the learner's parameters in proportion to the prediction error. There is
 no rating shared between learners; each learner's six weights see only that learner's reviews.
 
+\subsection{Keyed Recall Statistics}
+\label{sec:method-keyed}
+
+A keyed recall statistic is a running average of a learner's earlier outcomes over the reviews that share a key. The key is a
+tuple of attributes that are known before the review is answered, for example the card's previous rating, or the previous
+rating together with a bucket of elapsed days. Let $k(t)$ be the key of review $t$, let $s_k$ be the number stored for key $k$,
+and let $y_t \in \{0, 1\}$ be the outcome of review $t$, where 1 means that the card was recalled. After the outcome is known,
+the number for the review's key is updated as an exponentially weighted mean,
+\begin{equation}
+  s_{k(t)} \leftarrow (1-\alpha)\, s_{k(t)} + \alpha\, y_t,
+  \label{eq:keyed-ewm}
+\end{equation}
+where the first outcome for a key sets $s_k = y_t$. The feature for review $t$ is the value $s_{k(t)}$ read \emph{before} that update.
+It therefore uses only earlier reviews, and it is missing when the key has not been seen before. Each statistic stores one
+number per key and costs $O(1)$ work per review, as the state update of FSRS does. Every keyed statistic passed the same leak
+test as the other feature groups: changing the outcomes of later reviews must not change any feature of an earlier review.
+
+Two candidate sets were built. The first has 1,036 statistics, one for each single attribute, pair and triple of the following
+card and session attributes: the card's previous rating; the rating before that; a bucket of the elapsed days; a bucket of the
+card's earlier review count; a bucket of its earlier failures; the state of the review; the card's first rating; the position
+of the review in today's session; the day of the week; the deck; a bucket of the ratio between the current and the previous
+elapsed time; the days since the user's previous study day; the card's success streak; and a bucket of its earlier Hard grades.
+
+The second set has 210 statistics, built from the signals that the input ablations of Section~\ref{sec:results-exp6-gap}
+point to: the note (sibling) and the preset, a bucket of the exact elapsed seconds, a bucket of the previous answer duration,
+whether a sibling card was reviewed earlier today, and a within-day clock reconstructed from the elapsed seconds.
+
+The smoothing rate $\alpha$ is fixed for each statistic. For the 1,036 set it is 0.02, 0.1 or 0.3 for single attributes and for
+pairs with the success outcome as target, and 0.05 for pairs with Hard or Easy as target and for triples. Single attributes
+are also scored with Hard and Easy as targets at the same three rates. For the sibling and
+clock set it is 0.02, 0.1 or 0.3 for single attributes, 0.05 or 0.2 for pairs of one of the seven core card attributes (previous
+rating, elapsed-days bucket, review count, failures, state, success streak and first rating) with a sibling or clock attribute,
+and 0.05 for the other pairs and for the triples.
+
+The 1,036 statistics were ranked by their gain in a screening fit, and the top 200 were kept. The 210 sibling and clock
+statistics were all kept, which gives 410 columns in all. These columns are added to the 78 features of the extended GBDT.
+
 \subsection{Elo ratings for analysis}
 \label{sec:method-elo}
 

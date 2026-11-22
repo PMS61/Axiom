@@ -1,5 +1,29 @@
 # Black book change log
 
+## 2026-11-22: Experiment 6 gap analysis
+
+Validation users only (8001 to 8100); the final model and the test results are unchanged.
+
+### Added
+- Chapter 5: "Keyed Recall Statistics" (EWM equation, the 1,036 and 210 candidate sets and their smoothing rates, condensation to 410 columns).
+- Chapter 6: "After the Freeze: Where the Remaining Gap Lies (Validation Only)": RWKV-Instant input ablations (34 users), the
+  gap table on 100 and 87 users, the figure `fig_exp6_gap`, the small-model result, and a negative-result paragraph. One item in the Summary of Findings.
+- Figure: `fig_exp6_gap` (weighted log loss on the 87 validation users; axis starts at 0.22).
+- Chapter 7: the four srs-benchmark modules of the gap analysis (`mega.py`, `mega_eval.py`, `rwkv_re/align.py`, `rwkv_re/ablate_score.py`).
+- Chapter 8: validation-only limitations, the 87-of-100 and 34-user caveats, and the EDM 2027 paper as future scope.
+- Abstract: one sentence on the validation gap analysis; Chapter 1 summary: one sentence pointing to it.
+- Appendix: reproduction commands for the gap analysis and `paper_export --srsb_final`.
+- FACTS sections 15 (Experiment 6 gap analysis, copied from the paper FACTS) and 16 (sources of the Experiment 6 numbers used in the book).
+
+### Changed
+- Experiment 6 gap table: the RWKV-Instant column is folded into `tab:exp6-gap`.
+- Two numbers rewritten to match their sources: "0.37" is now 0.369; the RWKV-Instant parameter count is "2.76 million".
+  The "0.0022" low-retention gain was removed because no result file gives it.
+
+### Fixed
+- Overflowing tables in Chapter 6 (Experiment 6) reduced in size or wrapped.
+- `references.bib`: removed an uncited entry with a malformed key (`inproceedings`).
+
 ## 2026-11-19: Experiment 6 (extended GBDT on srs-benchmark)
 
 Base: teammate's version `bb6ee05` (new title, IT degree, Sem VII, HOD and Director names, certificate table removed).

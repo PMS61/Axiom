@@ -1003,11 +1003,11 @@ came from the new feature groups and from the online layer. Training on five tim
 only about 0.002, at six hours of compute, and was not kept.
 
 \begin{table}[htbp]
-  \centering
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
   \caption[Experiment 6: development steps]{Experiment 6: weighted log-loss gap to RWKV-Instant on the validation users
     (positive means RWKV-Instant is better), with 99\% paired intervals where computed.}
   \label{tab:exp6-dev}
-  \begin{tabular}{@{}lc@{}}
+  \begin{tabular}{@{}p{10.6cm}c@{}}
     \toprule
     Step & Gap to RWKV-Instant \\
     \midrule
@@ -1031,7 +1031,7 @@ Table~\ref{tab:exp6-test} adds the final model and its GBDT component, scored on
 models of Table~\ref{tab:exp5-srsb}. The GBDT was scored first and the frozen online layer was then applied to its predictions. Table~\ref{tab:exp6-paired} gives the paired differences.
 
 \begin{table}[htbp]
-  \centering
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
   \caption[Experiment 6: srs-benchmark test]{Experiment 6: log loss and AUC on the srs-benchmark's 1000 test users. The
     Experiment~5 GBDT and the published models are repeated from Table~\ref{tab:exp5-srsb}. Bold marks the best value in each column.}
   \label{tab:exp6-test}
@@ -1056,7 +1056,7 @@ models of Table~\ref{tab:exp5-srsb}. The GBDT was scored first and the frozen on
 \end{table}
 
 \begin{table}[htbp]
-  \centering
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
   \caption[Experiment 6: paired differences]{Experiment 6: final model (GBDT + online layer) minus each model, size-weighted log loss, 99\% user-clustered
     bootstrap intervals on the same 1000 users. Negative favours the GBDT. An asterisk marks an interval that excludes zero.}
   \label{tab:exp6-paired}
@@ -1073,7 +1073,7 @@ models of Table~\ref{tab:exp5-srsb}. The GBDT was scored first and the frozen on
 \end{table}
 
 The final model is second of all models in Table~\ref{tab:exp6-test} on both log-loss measures and both AUC measures. Its
-weighted log loss, 0.2999, is 0.015 lower than that of the Experiment~5 GBDT, and the online layer alone lowers it by 0.0052
+weighted log loss, 0.2999, is 0.0149 lower than that of the Experiment~5 GBDT, and the online layer alone lowers it by 0.0052
 on the test users, a little more than on validation. The final model is better than RWKV-Curve, the LSTM, the GRU and every
 FSRS version, with intervals that exclude zero, and its lead over FSRS-6 is 0.038. It remains behind RWKV-Instant, by 0.017 in
 weighted log loss and 0.032 in weighted AUC. The gap is mainly in ranking (AUC): the GBDT's predictions are well calibrated, within $\pm 0.006$ of the
@@ -1089,7 +1089,7 @@ layer was selected on the validation users, where it lowered log loss by 0.0042;
 
 \paragraph{FSRS features.} Removing every FSRS-derived feature (stability, difficulty, recall and the error-against-FSRS
 features) and retraining raised the weighted validation log loss by $0.0016$ $[+0.0008, +0.0025]$ for the GBDT and by
-$0.0009$ $[+0.0003, +0.0014]$ with the online layer. The gain is largest for low-retention learners ($0.0022$), and the FSRS
+$0.0009$ $[+0.0003, +0.0014]$ with the online layer. The gain is largest for low-retention learners, and the FSRS
 features take under 0.3\% of the compute. By the model's own gain measure, the learner's recent success rate is the most
 important feature (24\%), followed by the gap relative to FSRS stability (14\%).
 
@@ -1111,11 +1111,11 @@ layer by a useful amount, which suggests that the hand-made features are close t
   \centering
   \caption[Experiment 6: ideas that did not help]{Experiment 6: ideas tried on the validation users that did not improve the final model.}
   \label{tab:exp6-negative}
-  \begin{tabular}{@{}p{5.6cm}p{4.4cm}p{4.2cm}@{}}
+  \begin{tabular}{@{}p{5.0cm}p{4.2cm}p{3.9cm}@{}}
     \toprule
     Idea & Result & Likely reason \\
     \midrule
-    Per-user boosting (a small GBDT per learner) & much worse (0.314 to 0.37) & too little data per learner \\
+    Per-user boosting (a small GBDT per learner) & much worse (0.314 to 0.369) & too little data per learner \\
     Kalman filter for learner drift & worse; some settings diverged & over-reacts after study breaks \\
     Attention model over the last 256 reviews (0.63M parameters) & gap $+0.0218$ & needs far more data and GPU time \\
     Residual GRU over the review stream & $-0.0014$ vs GBDT, below the online layer & small and under-trained \\
@@ -1140,15 +1140,15 @@ machine for both models, on the same ten validation users and the first 2000 rev
 faster of two passes.
 
 \begin{table}[htbp]
-  \centering
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
   \caption[Experiment 6: size and speed]{Experiment 6: size, training data and prediction time of the final model and RWKV-Instant.}
   \label{tab:exp6-cost}
   \begin{tabular}{@{}lcc@{}}
     \toprule
     & GBDT + online layer & RWKV-Instant \\
     \midrule
-    Stored numbers & about 196,000 + 6 per learner & 2,762,884 \\
-    Training users & 270 (10.4M reviews) & 5,000 \\
+    Stored numbers & about 196,000 + 6 per learner & 2.76 million \\
+    Training users & 270 (10.4M reviews) & users 101 to 4,999 \\
     Training hardware & 4 CPU cores, about 47 minutes & GPU \\
     Prediction time per review & about 0.09 ms (CPU) & about 96 ms (CPU), about 106 ms (T4 GPU) \\
     \bottomrule
@@ -1159,6 +1159,96 @@ The GBDT's time splits into about 45\,$\mu$s for the features, 44\,$\mu$s for th
 layer. RWKV-Instant was run as the benchmark ships it for live use, one review at a time, and in that mode a GPU does not help.
 The GBDT's features were computed in one pass per learner, and RWKV could also be run faster over a whole history at once, so
 the comparison supports a claim of roughly a thousand times faster live prediction and not an exact ratio.
+
+\subsection{After the Freeze: Where the Remaining Gap Lies (Validation Only)}
+\label{sec:results-exp6-gap}
+
+This analysis was run on validation users 8001 to 8100 only, after the final test reported above. It does not change the
+final model, which stays as it was frozen and tested. Its purpose is to locate the remaining gap to RWKV-Instant, and it reports
+no new result on the benchmark's users.
+
+\paragraph{RWKV-Instant ablations.} We removed one input group at a time from RWKV-Instant, a published checkpoint that was not
+trained on these users, and scored 34 validation users. The normal run has weighted log loss 0.2189. Table~\ref{tab:exp6-ablation}
+gives the increase in weighted log loss of each ablated run, with 99\% user-bootstrap intervals, and the number of users for which
+the ablated run has the lower log loss.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption[Experiment 6: RWKV-Instant input ablations]{Experiment 6: RWKV-Instant with one input group ablated, 34 validation users.
+    The difference is the ablated run minus the normal run (0.2189), in weighted log loss; positive means that the input helps.
+    The last column counts the users for which the ablated run is better.}
+  \label{tab:exp6-ablation}
+  \begin{tabular}{@{}p{5.6cm}ccc@{}}
+    \toprule
+    Input group ablated & Difference & 99\% interval & Users better \\
+    \midrule
+    Note, deck and preset ids replaced by the card id & $+0.0150$ & $[+0.0088, +0.0248]$ & 0 of 34 \\
+    Elapsed-seconds encodings & $+0.0084$ & $[+0.0044, +0.0133]$ & 1 of 34 \\
+    Review state & $+0.0056$ & $[+0.0024, +0.0100]$ & 5 of 34 \\
+    Elapsed-days encodings & $+0.0040$ & $[+0.0018, +0.0070]$ & 3 of 34 \\
+    Hard and Easy shown as Good & $+0.0038$ & $[+0.0013, +0.0073]$ & 6 of 34 \\
+    Answer duration & $+0.0038$ & $[+0.0018, +0.0064]$ & 2 of 34 \\
+    Workload & $+0.0008$ & $[+0.0004, +0.0013]$ & 4 of 34 \\
+    Day of week & $+0.0000$ & $[+0.0000, +0.0000]$ & 18 of 34 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The largest effect comes from sibling structure. The network never saw a note equal to a card in training, so the effect of the
+ids is an upper bound on the value of sibling structure, and part of it may be distribution shift. Elapsed seconds, review state
+and elapsed days follow. Day of week has no effect.
+
+\paragraph{Keyed recall statistics.} Section~\ref{sec:method-keyed} defines the keyed statistics and the two candidate sets. The
+gap table gives the weighted log loss on the 100 validation users and, for the 87 users on which RWKV-Instant's predictions could be
+reproduced, the gap to RWKV-Instant. The 13 largest users did not fit in memory for that comparison. Each row adds a group to the
+one above it, with 99\% user-clustered paired intervals.
+
+\begin{table}[htbp]
+  \centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+  \caption[Experiment 6: validation gap table]{Experiment 6: weighted log loss on the validation users. The 100-user columns give
+    the model minus the base; the 87-user columns give RWKV-Instant minus the model, so negative values favour RWKV-Instant.
+    Intervals in brackets are 99\% user-clustered.}
+  \label{tab:exp6-gap}
+  \begin{tabular}{@{}l r l r l@{}}
+    \toprule
+    Model & LL (100) & Minus base [CI] & LL (87) & RWKV minus model [CI] \\
+    \midrule
+    Base (78 features) & 0.3119 & --- & 0.2504 & $-0.0169\,[-0.0219,\,-0.0125]$ \\
+    $+$ top-200 keyed stats & 0.3064 & $-0.0056\,[-0.0083,\,-0.0038]$ & 0.2437 & $-0.0102\,[-0.0129,\,-0.0081]$ \\
+    $+$ sibling/clock (410) & 0.3045 & $-0.0074\,[-0.0102,\,-0.0054]$ & 0.2420 & $-0.0086\,[-0.0108,\,-0.0067]$ \\
+    $+$ online layer & 0.3035 & $-0.0084\,[-0.0113,\,-0.0063]$ & 0.2410 & $-0.0075\,[-0.0091,\,-0.0061]$ \\
+    \midrule
+    RWKV-Instant & --- & --- & 0.2334 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On the 100 validation users, the top-200 keyed statistics lower the base's weighted log loss by 0.0056. The sibling and clock
+set adds $-0.0019$ $[-0.0028, -0.0009]$ over the top-200 alone, and it is better for 80 of 100 users. With the online layer, the full
+model reaches 0.3035, which is better than the base for 94 of 100 users.
+
+Figure~\ref{fig:fig_exp6_gap} shows the same comparison on the 87 users, with RWKV-Instant as a dashed line. Its axis does not start at
+zero, so that the differences can be seen.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/data/fig_exp6_gap.pdf}
+  \caption[Experiment 6: validation gap]{Experiment 6: weighted log loss on the 87 aligned validation users for the base model, the
+    keyed statistics and the online layer. The dashed line is RWKV-Instant (0.2334). The axis does not start at zero.}
+  \label{fig:fig_exp6_gap}
+\end{figure}
+
+On the 87 users, keyed statistics and the online layer together close 55\% of the gap to RWKV-Instant, from 0.0169 to 0.0075.
+The keyed statistics alone close it to 0.0086 (the sibling and clock row), so the online layer accounts for the difference between
+0.0086 and 0.0075. The 55\% figure therefore refers to both parts together.
+
+A smaller model (15 leaves, at most 300 trees, top 50 columns) reaches 0.3102 against its own base of 0.3145, and 0.3086 with the
+online layer. The keyed statistics narrow the gap, but they do not close it.
+
+This is a negative result for the hope that cheap statistics could match a large sequence model. The keyed statistics cost $O(1)$
+work per review, and the online layer costs one gradient step per review, yet together they close a little over half of the gap to RWKV-Instant
+on these 87 users, and the rest remains. The ablations show that RWKV-Instant relies on sibling structure, but they do not show
+which part of that information the sibling and clock statistics recover. The gap is narrowed, not closed.
 
 \section{Cross-Dataset Comparison}
 \label{sec:results-cross}
@@ -1463,6 +1553,7 @@ The main findings of this chapter are as follows.
   \item On the srs-benchmark protocol, with the pooled GBDT trained on other users and evaluated on 1000 users with the benchmark's own folds, the GBDT has unweighted log loss 0.3211, against 0.3580 for FSRS-6 and 0.2860 for RWKV-Instant. Weighted, it is level with RWKV-Curve (0.3143) and behind RWKV-Instant (0.2828). Its boosting reached the 2000-round cap, so this is a lower bound (Section~\ref{sec:results-exp5-srsb}).
   \item In Experiment~6 the final model (extended GBDT + online layer), frozen before the test and scored once on the srs-benchmark's 1000 test users, has weighted log loss 0.2999 and AUC 0.795. It is second of all published models, better than RWKV-Curve ($-0.0143$), the LSTM, the GRU and FSRS-6 ($-0.0384$), with intervals that exclude zero, and behind RWKV-Instant ($+0.0171$, AUC $-0.032$). It is an Instant model, so its like-for-like rival is RWKV-Instant (Section~\ref{sec:results-exp6}).
   \item The per-learner online layer lowered log loss by 0.0042 on validation and 0.0052 on the test users, and the remaining gap to RWKV-Instant is in ranking, not calibration. It is concentrated on low-retention learners and learners with many same-day reviews.
+  \item On the 87 validation users, keyed recall statistics and the online layer together close 55\% of the gap to RWKV-Instant, from 0.0169 to 0.0075; the keyed statistics alone close it to 0.0086. The gap is narrowed, not closed. This analysis uses validation users only (Section~\ref{sec:results-exp6-gap}).
   \item Learner-type experts, mixture-of-experts gates, Elo-band experts, per-user boosting, a Kalman filter, an attention model and a residual GRU did not improve the final model.
   \item The final model stores about 196,000 numbers plus six per learner, against 2.76 million parameters for RWKV-Instant, trains in about 47 minutes on four CPU cores, and predicts a review in about 0.09 ms against about 96 ms for RWKV-Instant run one review at a time.
 \end{enumerate}

@@ -19,7 +19,8 @@ did not fully converge, so those results are provisional. The tree model is the 
 datasets. After we extended it with a richer description of each learner's history and a small per-learner adjustment
 that updates after every review, it ranks second of all published models on the public srs-benchmark, ahead of FSRS and
 the other neural networks, and behind only the largest neural network (RWKV-Instant). It reaches that position with a
-model much smaller than that network, with no GPU, and with predictions roughly a thousand times faster. The tree model
+model much smaller than that network, with no GPU, and with predictions roughly a thousand times faster. On validation users, a later analysis found that keyed
+statistics and the online layer together close about 55\% of the remaining gap to RWKV-Instant, without closing it. The tree model
 predicts recall but has no memory state of its own, so it complements rather than replaces a scheduler such as FSRS.
 
 \vspace{1em}

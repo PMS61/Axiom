@@ -151,6 +151,24 @@ The first command scores the frozen GBDT, and the second applies the frozen onli
 \end{verbatim}
 \endgroup
 
+The validation gap analysis of Section~\ref{sec:results-exp6-gap} and the paper's FACTS sections are produced by the
+following commands from the Axiom repository. The reported numbers come from the Kaggle output folders named in FACTS
+Section~15 (for example \texttt{results/srsb\_fx/kaggle\_final\_v18}); the commands below are the local form of the same
+scripts.
+
+\begingroup\footnotesize\begin{verbatim}
+.venv/bin/python -m fsrs_benchmark.srsb.mega_eval --out results/srsb_fx/mega \
+    --max_train_rows 1000000
+.venv/bin/python -m fsrs_benchmark.srsb.mega_eval \
+    --out results/srsb_fx/mega_top --keep results/srsb_fx/mega/ranking.json \
+    --top 50 100 200 --max_train_rows 4000000
+.venv/bin/python -m fsrs_benchmark.srsb.rwkv_re.ablate_score \
+    --root results/srsb_rwkv
+.venv/bin/python -m fsrs_benchmark.paper_export --srsb_final \
+    --results results --out paper/data
+\end{verbatim}
+\endgroup
+
 \section{Figures and tables}
 
 Every data figure is generated from the result files by one script:
@@ -161,7 +179,7 @@ Every data figure is generated from the result files by one script:
 \endgroup
 
 The script writes the PDFs and \texttt{figures/data/SOURCES.md}, and it checks the key values against the FACTS
-document. The book is built with \texttt{blackbook/build.sh}, which runs \texttt{latexmk}, and the test suite of the
+document. From a git worktree, where the result files are absent, set \texttt{AXIOM\_ROOT} to the Axiom checkout that holds them. The book is built with \texttt{blackbook/build.sh}, which runs \texttt{latexmk}, and the test suite of the
 book is run with \texttt{cd blackbook \&\& ../.venv/bin/python -m pytest tests -q}.
 
 \chapter{Full Metric Table per Gap}

@@ -78,7 +78,7 @@ srs-benchmark. With richer past-only features and a per-learner online layer, th
 1000 test users, is second of all published models. It is ahead of FSRS-6 by 0.038 in weighted log loss and ahead of RWKV-Curve,
 the LSTM and the GRU, and it is behind RWKV-Instant by 0.017 in log loss and 0.032 in AUC. Its lead over FSRS, the scheduler
 Anki ships, is larger than its gap to the best neural network. It reaches that position with about 196,000 stored numbers
-against 2.76 million, trained on 270 users rather than 5,000 and on CPU only, and it predicts a review roughly a thousand
+against 2.76 million, trained on 270 users, where RWKV-Instant's checkpoint was trained on users 101 to 4,999, and on CPU only, and it predicts a review roughly a thousand
 times faster than RWKV-Instant run one review at a time. A per-learner online layer, an Elo-style update of six weights,
 lowered log loss by a further 0.005 on the test users. Many other ideas, from learner-type experts and gates to a Kalman filter and an
 attention model, did not help, and the remaining gap is in ranking rather than calibration, concentrated on learners with low
@@ -145,13 +145,21 @@ The srs-benchmark comparison uses 1,000 of the 9,999 users of the collection. It
 
 \paragraph{Limits of Experiment 6.}
 The extended GBDT is an Instant model, so its wins over RWKV-Curve, the GRU, the LSTM and FSRS compare two categories of
-model, and its like-for-like rival, RWKV-Instant, remains better. The online layer's settings were selected on 100 validation users. The Elo ratings used in the analysis start at zero and need about 100 to 200 reviews to settle. All
+model, and its like-for-like rival, RWKV-Instant, remains better. The online layer's settings were selected on validation users 8001 to 8050. The Elo ratings used in the analysis start at zero and need about 100 to 200 reviews to settle. All
 srs-benchmark results are on Anki data only. The speed comparison uses ten users and RWKV's one-review-at-a-time mode.
 
 \paragraph{The Duolingo fallback.}
 Because FSRS-6 (optimised) fell back to default weights for almost all users, the Duolingo comparison with FSRS-6
 does not test per-user optimisation. The evaluation on Duolingo also has no scored reviews beyond 14 days, so the
 long-gap behaviour that is weak on Anki is not measured there.
+
+\paragraph{Validation-only gap analysis.}
+The analysis of where the remaining gap lies (Section~\ref{sec:results-exp6-gap}) uses validation users 8001 to 8100 only. It was
+run after the one-time test, it does not change the final model, and it reports no result on the benchmark's users. Only 87 of the
+100 validation users could be scored against RWKV-Instant, because the 13 largest users did not fit in memory, so that comparison
+covers the smaller users and is not a random sample. The input ablations of RWKV-Instant use 34 validation users. The
+sibling-structure effect of $+0.0150$ is an upper bound on the value of sibling structure, because the network never saw a note
+equal to a card in training.
 
 \section{Conclusion}
 \label{sec:concl-conclusion}
@@ -202,3 +210,7 @@ The long-term items go further. A two-dimensional state could represent stabilit
 would test whether the one-dimensional state is the limit on Anki. Scheduling by optimal control would use the predictive
 probabilities to choose review times, which this report does not address. Such a scheduler would need an evaluation of
 retention and workload, which the present benchmark does not provide. Application integration would need a live study with learners, which is outside the present scope.
+
+The validation gap analysis points to the next step. Cheap, past-only keyed statistics and a per-learner online layer narrow the gap
+to RWKV-Instant but do not close it, so the natural continuation is a sequence model that reads the raw review history, tested on
+the same protocol with the same leak tests. The paper that reports the srs-benchmark work is prepared for submission to EDM 2027.

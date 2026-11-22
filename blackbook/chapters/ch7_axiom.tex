@@ -403,8 +403,20 @@ applies the frozen setting to the test users. \texttt{compare.py} reads the publ
 bootstrap intervals. \texttt{ablate\_fsrs.py}, \texttt{type\_experts.py}, \texttt{moe.py}, \texttt{moe\_grid.py},
 \texttt{elo\_experts.py}, \texttt{kalman\_layer.py}, \texttt{tam.py}, \texttt{resid\_gru.py} and \texttt{user\_boost.py}
 implement the ablation and the ideas of Table~\ref{tab:exp6-negative}, and \texttt{speed\_bench.py} measures the prediction
-times of Table~\ref{tab:exp6-cost}. Each module has leak tests that change future reviews and check that no feature or
-prediction changes.
+times of Table~\ref{tab:exp6-cost}. The modules \texttt{features\_plus.py}, \texttt{mega.py}, \texttt{online\_adapt.py},
+\texttt{kalman\_layer.py}, \texttt{tam.py}, \texttt{resid\_gru.py} and \texttt{user\_boost.py} have leak tests that change
+future reviews and check that no feature or prediction changes. The analysis and reporting scripts have no leak tests of their
+own: \texttt{mega\_eval.py}, \texttt{rwkv\_re/align.py}, \texttt{rwkv\_re/ablate\_score.py}, \texttt{compare.py},
+\texttt{ablate\_fsrs.py}, \texttt{type\_experts.py}, \texttt{moe\_grid.py}, \texttt{elo\_experts.py}, \texttt{moe.py} and
+\texttt{speed\_bench.py}.
+
+\texttt{mega.py} builds the keyed recall statistics of Section~\ref{sec:method-keyed} on the fly, because there are too many to
+cache: 1,036 statistics from card and session attributes and 210 from sibling and clock attributes, each an exponentially weighted mean that reads its key's
+state before the update. Its second part (MEGA2) holds the sibling and clock set. \texttt{mega\_eval.py} fits the GBDT on the
+78 base features and all these columns, writes the LightGBM gain of every column as a ranking, and refits on the top-$K$ columns
+for each $K$ that is given. \texttt{rwkv\_re/align.py} matches the per-review predictions exported from the RWKV checkpoint to
+our validation rows, and keeps only the users whose review sets and labels are identical. \texttt{rwkv\_re/ablate\_score.py}
+scores each RWKV input ablation against the normal run, with a paired user bootstrap.
 
 \section{Metrics Module}
 \label{sec:impl-metrics}
