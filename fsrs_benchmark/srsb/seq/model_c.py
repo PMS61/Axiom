@@ -73,11 +73,13 @@ def n_params(model: nn.Module) -> int:
 
 
 class Tables:
-    """Event tables of many users in preallocated arrays (numpy on the host, torch copies after to(device)).
+    """Event tables of many users in preallocated arrays, kept on the CPU (torch tensors share memory with the numpy
+    arrays). Event fields (pre, post, qlog, clk, day, card, y, loss, test) exist for every event (window tokens point
+    into them); window indices (idx) only for the rows passed as `need` to add_user. pos maps a global row to its slot
+    in idx (-1 = not stored). Global row = starts[uid] + local row, users in the order they were added.
 
-    Event fields (pre, post, qlog, clk, day, card, y, loss, test) exist for every event. Window indices (idx) exist
-    only for the rows passed as `need` to add_user; pos maps a global row to its slot in idx (-1 = not stored).
-    Global row = starts[uid] + local row, users in the order they were added."""
+    The tables never move to the model's device: batch_inputs gathers and computes on the CPU and sends only the
+    finished batch (tok, mask, qf, y) to the device."""
 
     def __init__(self, n_events: int, n_need: int):
         N = int(n_events)
@@ -95,8 +97,9 @@ class Tables:
         self.pos = np.full(N, -1, np.int32)
         self.idx = np.full((int(n_need), W.N_WIN), -1, np.int32)
         self._k = 0
-        self.t = None
-        self.device = None
+        arrays = dict(pre=self.pre, post=self.post, qlog=self.qlog, clk=self.clk, day=self.day, card=self.card,
+                      y=self.y, pos=self.pos, idx=self.idx)
+        self.t = {k: torch.from_numpy(v) for k, v in arrays.items()}      # CPU views, no copies
 
     def add_user(self, uid: int, w: dict, start: int, need=None) -> None:
         """Copy one user's windows dict (seq/windows.user_windows) into rows [start, start + n)."""
@@ -125,24 +128,16 @@ class Tables:
         self.pos[start + need] = np.arange(self._k, self._k + k, dtype=np.int32)
         self._k += k
 
-    def to(self, device) -> "Tables":
-        """Torch copies of the arrays on device (shares memory with the numpy arrays on the CPU)."""
-        device = torch.device(device)
-        if self.t is None or self.device != device:
-            arrays = dict(pre=self.pre, post=self.post, qlog=self.qlog, clk=self.clk, day=self.day, card=self.card,
-                          y=self.y, pos=self.pos, idx=self.idx)
-            self.t = {k: torch.from_numpy(v).to(device) for k, v in arrays.items()}
-            self.device = device
-        return self
-
     def check_stored(self, rows: np.ndarray) -> None:
         rows = np.asarray(rows, np.int64)
         if len(rows) and (self.pos[rows] < 0).any():
             raise ValueError("some rows have no stored window indices (not in need)")
 
 
-def batch_inputs(T: Tables, q: torch.Tensor):
-    """Window tokens [B, 72, 19], padding mask [B, 72] and query features [B, 10] for global rows q (on T.device)."""
+def batch_inputs(T: Tables, q: torch.Tensor, device=None):
+    """Window tokens [B, 72, 19], padding mask [B, 72], query features [B, 10] and targets [B] for global rows q (a CPU
+    long tensor). Gathering and arithmetic run on the CPU in float32 (float64 only for the clock and day differences);
+    with a device given, only these four finished tensors are copied there."""
     d = T.t
     w = d["idx"][d["pos"][q].long()].long()          # [B, 72] global rows, -1 = padding
     mask = w < 0
@@ -154,7 +149,10 @@ def batch_inputs(T: Tables, q: torch.Tensor):
                      torch.log1p(dday).float()[..., None], same[..., None]], dim=-1)
     tok = tok.masked_fill(mask[..., None], 0.0)
     qf = torch.cat([d["pre"][q], d["qlog"][q][:, None]], dim=1)
-    return tok, mask, qf
+    y = d["y"][q].float()
+    if device is not None:
+        tok, mask, qf, y = (x.to(device, non_blocking=True) for x in (tok, mask, qf, y))
+    return tok, mask, qf, y
 
 
 def predict_rows(model: ModelC, T: Tables, rows: np.ndarray, batch: int = 4096, amp: bool = False) -> np.ndarray:
@@ -162,13 +160,13 @@ def predict_rows(model: ModelC, T: Tables, rows: np.ndarray, batch: int = 4096, 
     rows = np.asarray(rows, np.int64)
     T.check_stored(rows)
     device = next(model.parameters()).device
-    T.to(device)
     model.eval()
     out = np.empty(len(rows), np.float64)
     with torch.no_grad(), autocast(device, amp):
         for s in range(0, len(rows), batch):
-            q = torch.from_numpy(rows[s:s + batch]).to(device)
-            logit = model(*batch_inputs(T, q)).float()
+            q = torch.from_numpy(rows[s:s + batch])
+            tok, mask, qf, _ = batch_inputs(T, q, device)
+            logit = model(tok, mask, qf).float()
             out[s:s + batch] = torch.sigmoid(logit).double().cpu().numpy()
     return np.clip(out, P_CLIP, 1 - P_CLIP)
 
@@ -178,14 +176,13 @@ def mean_bce(model: ModelC, T: Tables, rows: np.ndarray, batch: int = 4096, amp:
     rows = np.asarray(rows, np.int64)
     T.check_stored(rows)
     device = next(model.parameters()).device
-    T.to(device)
     model.eval()
     tot = torch.zeros((), device=device, dtype=torch.float64)
     with torch.no_grad(), autocast(device, amp):
         for s in range(0, len(rows), batch):
-            q = torch.from_numpy(rows[s:s + batch]).to(device)
-            logit = model(*batch_inputs(T, q)).float()
-            y = T.t["y"][q].float()
+            q = torch.from_numpy(rows[s:s + batch])
+            tok, mask, qf, y = batch_inputs(T, q, device)
+            logit = model(tok, mask, qf).float()
             tot += nn.functional.binary_cross_entropy_with_logits(logit, y, reduction="sum").double()
     return float(tot) / max(len(rows), 1)
 

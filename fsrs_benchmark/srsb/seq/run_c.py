@@ -72,7 +72,6 @@ def _pick(uids: list[int], loss_local: dict, cap: int | None, rng) -> dict[int, 
 
 def train(model, T: MC.Tables, fit_rows: np.ndarray, hold_rows: np.ndarray, args, device, rng, amp: bool):
     """Returns (best state dict on the CPU, per-epoch records, train rows per second)."""
-    T.to(device)
     model.to(device)
     T.check_stored(fit_rows)
     T.check_stored(hold_rows)
@@ -91,9 +90,8 @@ def train(model, T: MC.Tables, fit_rows: np.ndarray, hold_rows: np.ndarray, args
         ep_n = 0
         t0 = time.time()
         for s in range(0, len(perm), args.batch):
-            rows = torch.from_numpy(perm[s:s + args.batch]).to(device)
-            tok, mask, qf = MC.batch_inputs(T, rows)
-            y = T.t["y"][rows].float()
+            rows = torch.from_numpy(perm[s:s + args.batch])
+            tok, mask, qf, y = MC.batch_inputs(T, rows, device)
             with MC.autocast(device, amp):
                 logit = model(tok, mask, qf)
             loss = bce(logit.float(), y)

@@ -1,0 +1,27 @@
+tables: 51947865 events, 9998208 stored window rows, 700 users, 126s, peak RSS 10137.7 MB
+model C: 107073 params; fit 5999732 rows from 540 users; holdout 199971 rows from 60 users; device cuda, amp True
+step 200 loss 0.2884 rows/s 13392
+step 400 loss 0.2994 rows/s 13479
+step 600 loss 0.2880 rows/s 13407
+step 800 loss 0.3060 rows/s 13364
+step 1000 loss 0.2917 rows/s 13333
+step 1200 loss 0.3005 rows/s 13294
+step 1400 loss 0.2954 rows/s 13268
+epoch 1: train 0.3039 holdout 0.2451 (452s)
+step 1600 loss 0.2953 rows/s 13102
+step 1800 loss 0.3044 rows/s 13093
+step 2000 loss 0.2841 rows/s 13092
+step 2200 loss 0.2910 rows/s 13093
+step 2400 loss 0.2880 rows/s 13095
+step 2600 loss 0.3038 rows/s 13098
+step 2800 loss 0.2829 rows/s 13101
+epoch 2: train 0.2940 holdout 0.2416 (458s)
+step 3000 loss 0.3056 rows/s 13128
+step 3200 loss 0.2914 rows/s 13117
+step 3400 loss 0.2952 rows/s 13118
+step 3600 loss 0.2796 rows/s 13113
+step 3800 loss 0.2806 rows/s 13111
+step 4000 loss 0.3076 rows/s 13110
+step 4200 loss 0.2948 rows/s 13110
+epoch 3: train 0.2917 holdout 0.2416 (458s)
+wrote /kaggle/working/c/c_main.jsonl: 100 users scored, 0 skipped, 13157 train rows/s, 27.32 min, peak RSS 10206.5 MB

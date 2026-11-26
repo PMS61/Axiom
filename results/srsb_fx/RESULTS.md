@@ -60,3 +60,24 @@ note/clock columns, which overlap. Best new columns are the clock gaps (dw_ago1 
 sibling ratings rank 175-221, so the grades of sibling reviews carry almost nothing beyond the existing features.
 The RWKV "ids" ablation (+0.015) is not recoverable as sibling-sequence information for the GBDT; the encoder plan
 is dropped. The 0.0075 gap to RWKV-Instant stands.
+
+
+## Small-Transformer kill test (model C, 2026-11-26/27, Kaggle T4)
+Plan: docs/superpowers/plans/2026-11-26-transformer-kill-test.md. Model C: 107,073 params, 3-layer Transformer
+(d 64) over windows of earlier reviews (card 16, note's other cards 8, deck's other cards 16, user 32; grade,
+duration, state, interval, minutes/days ago, same-card flag) + query token. Train 2001-2600 (6M rows, 3 epochs,
+holdout 0.2416), Kaggle notebook52e4915672 v17, 27 min. Outputs: results/srsb_seq/c_kaggle_v17/, blend: results/srsb_seq/blend_c/.
+Pre-set rule: GO only if C alone <= 0.310 AND blend beats the GBDT partner by >= 0.002 on 8051-8100.
+
+| validation 8001-8100 | LogLoss_w | AUC_w |
+|---|---|---|
+| model C alone | 0.3136 | 0.758 |
+| GBDT partner (78 + 12 groups + sibwin) | 0.3077 | 0.773 |
+| blend 0.7 GBDT + 0.3 C (weights on 8001-8050) | 0.3068 | 0.775 |
+| RWKV-Instant | 0.2966 | 0.796 |
+
+Blend - GBDT: report users 8051-8100 -0.0009 [-0.0023, +0.0004] (36/50); all 100 -0.0009 [-0.0018, -0.0001].
+Blend - RWKV-Instant: +0.0102 [+0.0086, +0.0124].
+Verdict: STOP on both criteria. C alone is GBDT-level (0.3136 vs 0.3138 for the 78-feature GBDT), not RWKV-level,
+and it carries < 0.001 of extra information over the GBDT. Reading the same windows RWKV reads, a small model does
+not find RWKV's signal; that signal needs RWKV's scale (2.76M params, 5,000 users, full streams). Beating RWKV is closed.

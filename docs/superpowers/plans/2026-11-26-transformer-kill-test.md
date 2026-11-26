@@ -79,4 +79,4 @@ GBDT partner: fx_eval model "78 + 12 groups + sibwin" (0.3077), predictions save
    results/srsb_fx/RESULTS.md.
 
 ## Status
-- Phase 1: in progress
+- Phase 1: DONE 2026-11-27. Result: STOP (C alone 0.3136; blend gain -0.0009 on 8051-8100). See results/srsb_fx/RESULTS.md, last section.

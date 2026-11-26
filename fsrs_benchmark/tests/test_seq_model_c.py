@@ -28,7 +28,7 @@ def _tables(parts, need=None):
     for uid, w in parts:
         T.add_user(uid, w, s, None if need is None else need[uid])
         s += len(w["y"])
-    return T.to("cpu")
+    return T
 
 
 def test_forward_shape_and_params():
@@ -65,7 +65,7 @@ def test_toy_tables_and_batch_inputs():
     w9 = _mk(2, [pad, [0] + [-1] * (W.N_WIN - 1)], [1, 1])
     T = _tables([(7, w7), (9, w9)])
     assert T.starts == {7: 0, 9: 3} and T.N == 5
-    tok, mask, qf = MC.batch_inputs(T, torch.tensor([2, 4]))
+    tok, mask, qf, _ = MC.batch_inputs(T, torch.tensor([2, 4]))
     assert tok.shape == (2, W.N_WIN, MC.N_TOK) and qf.shape == (2, MC.N_Q)
     assert not bool(mask[0, 0]) and bool(mask[0, 1])
     assert tok[0, 0, -1].item() == 1.0                          # same card
@@ -81,6 +81,20 @@ def test_only_needed_rows_store_windows():
     assert (T.pos[[0, 2]] == -1).all() and (T.pos[[1, 3]] >= 0).all()
     with pytest.raises(ValueError):
         MC.predict_rows(MC.new_model(0), T, np.array([0]))
+
+
+def test_tables_stay_on_cpu_and_only_batches_move():
+    # The model may sit on another device; the tables must not move. A "meta" device stands in for it: batches sent
+    # there are meta tensors, while every stored table tensor is still on the CPU afterwards.
+    pad = [-1] * W.N_WIN
+    w = _mk(4, [pad, [0] + [-1] * (W.N_WIN - 1), pad, pad], [1, 1, 1, 1])
+    T = _tables([(5, w)])
+    tok, mask, qf, y = MC.batch_inputs(T, torch.tensor([0, 1, 2]), torch.device("meta"))
+    assert tok.device.type == "meta" and mask.device.type == "meta"
+    assert qf.device.type == "meta" and y.device.type == "meta"
+    for k, v in T.t.items():
+        assert v.device.type == "cpu", k
+    assert all(isinstance(v, torch.Tensor) and v.device.type == "cpu" for v in T.t.values())
 
 
 def test_mean_bce_matches_numpy_on_cpu():
