@@ -12,7 +12,7 @@ Group tables come from features_x.user_group_table, computed first in a spawn po
 Usage (from the repo root):
   .venv/bin/python -m fsrs_benchmark.srsb.fx_eval --groups ratios --out results/srsb_fx/ratios \
       [--train_users 2001-2300] [--eval_users 8001-8100] [--max_train_rows 4000000] [--workers 4] \
-      [--base_cache results/srsb_fx/base]
+      [--base_cache results/srsb_fx/base] [--save_preds]
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def _user(uid: int, cols, groups, data_dir: Path, feat_cache: Path, seq_cache: P
 
 def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path, fx_cache: Path,
         max_train_rows: int, max_rounds: int, patience: int, workers: int, base_cache: Path | None,
-        base_groups=()) -> dict:
+        base_groups=(), save_preds: bool = False) -> dict:
     train_ids, eval_ids = sorted(train_ids), sorted(eval_ids)
     _guard_users(train_ids, eval_ids)                 # before anything is read or written
     t0 = time.time()
@@ -136,7 +136,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     b_new, new_best = _fit(Xf, yf, Xh, yh, cols + new_names, params, max_rounds, patience)
     del Xf, yf, Xh, yh
 
-    base_lines, new_lines = {}, {}
+    base_lines, new_lines, new_preds = {}, {}, {}
     for u in eval_ids:
         t = _user(u, cols78, all_groups, data_dir, feat_cache, seq_cache, fx_cache)
         m = t["test"]
@@ -148,6 +148,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
             p = GT.p_recall("binary", b_base, t["Xn"][m][:, :NB])
             base_lines[u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(m.sum())}
         p = GT.p_recall("binary", b_new, t["Xn"][m])
+        new_preds[u] = p
         new_lines[u] = {"metrics": R.user_metrics(yt, p, meta), "user": int(u), "size": int(m.sum())}
         del t
     if base_reused:
@@ -156,6 +157,8 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     else:
         _write_lines(out / f"{NAME_BASE}.jsonl", base_lines)
     _write_lines(out / f"{NAME_NEW}.jsonl", new_lines)
+    if save_preds:                          # p of the NEW model on each eval user's test rows (GT.load_user order)
+        np.savez(out / f"{NAME_NEW}.preds.npz", **{str(u): new_preds[u] for u in sorted(new_preds)})
 
     summary["base"] = dict(reused=base_reused, best_iter=int(base_best), compare=_cmp(out / f"{NAME_BASE}.jsonl"))
     summary["new"] = dict(best_iter=int(new_best), compare=_cmp(out / f"{NAME_NEW}.jsonl"))
@@ -231,6 +234,8 @@ def main(argv=None) -> int:
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
     ap.add_argument("--fx_cache", default=str(FX.CACHE_DIR))
     ap.add_argument("--base_groups", default="", help="comma list of groups added to the BASE model too")
+    ap.add_argument("--save_preds", action="store_true",
+                    help="also write <out>/new.preds.npz: NEW model p on each eval user's test rows")
     a = ap.parse_args(argv)
     groups = [g for g in a.groups.split(",") if g]
     base_groups = [g for g in a.base_groups.split(",") if g]
@@ -238,7 +243,7 @@ def main(argv=None) -> int:
         FX.group_columns(g)                # raises on an unknown group before any work
     run(groups, parse_ids(a.train_users), parse_ids(a.eval_users), Path(a.out), Path(a.data), Path(a.seq_cache),
         Path(a.fx_cache), a.max_train_rows, a.max_rounds, a.patience, a.workers,
-        None if a.base_cache is None else Path(a.base_cache), base_groups)
+        None if a.base_cache is None else Path(a.base_cache), base_groups, save_preds=a.save_preds)
     return 0
 
 

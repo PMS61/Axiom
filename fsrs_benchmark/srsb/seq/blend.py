@@ -6,6 +6,8 @@ user-bootstrap CIs against the GBDT alone and RWKV-Instant. Alignment of the row
 
 Usage: .venv/bin/python -m fsrs_benchmark.srsb.seq.blend --gbdt results/srsb_grade/binary.model.txt \
          --seq a=results/srsb_seq/v12/a_M.jsonl.preds.npz [--seq b=...] --out results/srsb_seq/blend
+       or with the GBDT predictions saved by fx_eval --save_preds instead of the model file:
+       --gbdt_preds <out>/new.preds.npz (exactly one of --gbdt and --gbdt_preds is required)
 """
 from __future__ import annotations
 
@@ -33,7 +35,9 @@ def logit(p):
 def main(argv=None) -> int:
     import lightgbm as lgb
     ap = argparse.ArgumentParser()
-    ap.add_argument("--gbdt", required=True)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--gbdt", help="LightGBM model file (text)")
+    src.add_argument("--gbdt_preds", help=".preds.npz of the GBDT on the test rows, keyed by user (fx_eval --save_preds)")
     ap.add_argument("--seq", action="append", required=True, help="name=path to a .preds.npz")
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
@@ -42,7 +46,8 @@ def main(argv=None) -> int:
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     data = Path(a.data)
     cols = json.loads(GT.FINAL_RUN_INFO.read_text())["features"]
-    booster = lgb.Booster(model_file=a.gbdt)
+    booster = lgb.Booster(model_file=a.gbdt) if a.gbdt else None
+    gbdt_npz = np.load(a.gbdt_preds) if a.gbdt_preds else None
     seqs = {kv.split("=")[0]: np.load(kv.split("=")[1]) for kv in a.seq}
     names = ["gbdt"] + list(seqs)
     users = {}
@@ -54,7 +59,16 @@ def main(argv=None) -> int:
         ev = E.user_events(u, data, Path(a.seq_cache))
         if not np.array_equal(ev["y"][ev["test"]].astype(int), t["y"][m]):
             raise RuntimeError(f"user {u}: test rows differ between the GBDT and sequence caches")
-        Z = [logit(booster.predict(t["X"][m]))] + [logit(s[str(u)]) for s in seqs.values()]
+        if gbdt_npz is not None:
+            if str(u) not in gbdt_npz.files:
+                raise RuntimeError(f"user {u}: no GBDT predictions in {a.gbdt_preds}")
+            p_g = np.asarray(gbdt_npz[str(u)], float)
+            if len(p_g) != m.sum():
+                raise RuntimeError(f"user {u}: GBDT predictions {len(p_g)} != test rows {m.sum()}")
+            g_col = logit(p_g)
+        else:
+            g_col = logit(booster.predict(t["X"][m]))
+        Z = [g_col] + [logit(s[str(u)]) for s in seqs.values()]
         if any(len(z) != m.sum() for z in Z):
             raise RuntimeError(f"user {u}: prediction lengths differ")
         users[u] = dict(Z=np.stack(Z, 1), y=t["y"][m].astype(float), meta=t["meta"][m].reset_index(drop=True))
