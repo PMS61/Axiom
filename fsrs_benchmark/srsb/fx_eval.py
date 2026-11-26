@@ -70,7 +70,8 @@ def _user(uid: int, cols, groups, data_dir: Path, feat_cache: Path, seq_cache: P
 
 
 def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path, fx_cache: Path,
-        max_train_rows: int, max_rounds: int, patience: int, workers: int, base_cache: Path | None) -> dict:
+        max_train_rows: int, max_rounds: int, patience: int, workers: int, base_cache: Path | None,
+        base_groups=()) -> dict:
     train_ids, eval_ids = sorted(train_ids), sorted(eval_ids)
     _guard_users(train_ids, eval_ids)                 # before anything is read or written
     t0 = time.time()
@@ -78,11 +79,17 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     feat_cache = V.cache_dir_for(data_dir)
     ri = json.loads(FINAL_RUN_INFO.read_text())
     cols, params = list(ri["features"]), dict(ri["params"])
+    cols78 = list(cols)
+    base_groups = list(base_groups)
+    if set(base_groups) & set(groups):
+        raise ValueError(f"a group is in both --base_groups and --groups: {set(base_groups) & set(groups)}")
+    cols = cols + [c for g in base_groups for c in FX.group_columns(g)]   # BASE = 78 (+ base groups)
+    all_groups = base_groups + list(groups)
     NB = len(cols)
     new_names = [c for g in groups for c in FX.group_columns(g)]
-    if len(set(new_names)) != len(new_names) or set(new_names) & set(cols):
+    if len(set(new_names)) != len(new_names) or set(new_names) & set(cols) or len(set(cols)) != len(cols):
         raise ValueError(f"group column names collide: {new_names}")
-    warm_cache(train_ids + eval_ids, groups, data_dir, fx_cache, workers)
+    warm_cache(train_ids + eval_ids, all_groups, data_dir, fx_cache, workers)
 
     # row counts from the base cache only, then the same seeded per-user sample as grade_target
     counts = {}
@@ -93,7 +100,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     hold = set(R.holdout_users(train_ids))
     parts = {"fit": [], "hold": []}
     for u in train_ids:
-        t = _user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
+        t = _user(u, cols78, all_groups, data_dir, feat_cache, seq_cache, fx_cache)
         n = len(t["y"])
         rng = np.random.default_rng(u)
         keep = np.sort(rng.choice(n, q[u], replace=False)) if q[u] < n else np.arange(n)
@@ -105,7 +112,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
     print(f"fit rows {len(yf)}, holdout rows {len(yh)}, base features {NB}, new columns {len(new_names)}",
           flush=True)
 
-    summary = dict(groups=list(groups), new_columns=new_names, train_users=train_ids, eval_users=eval_ids,
+    summary = dict(groups=list(groups), base_groups=base_groups, new_columns=new_names, train_users=train_ids, eval_users=eval_ids,
                    max_train_rows=max_train_rows, max_rounds=max_rounds, patience=patience, features=cols,
                    params=params, feat_cache=feat_cache.name,
                    fit_rows=int(len(yf)), hold_rows=int(len(yh)))
@@ -116,7 +123,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
             and (base_cache / "summary.json").is_file():
         prev = json.loads((base_cache / "summary.json").read_text())
         keys = ("max_train_rows", "train_users", "eval_users", "features", "max_rounds", "patience", "params",
-                "feat_cache")
+                "feat_cache", "base_groups")
         if all(prev.get(k) == summary[k] for k in keys):
             base_reused = True
             if base_cache.resolve() != out.resolve():
@@ -131,7 +138,7 @@ def run(groups, train_ids, eval_ids, out: Path, data_dir: Path, seq_cache: Path,
 
     base_lines, new_lines = {}, {}
     for u in eval_ids:
-        t = _user(u, cols, groups, data_dir, feat_cache, seq_cache, fx_cache)
+        t = _user(u, cols78, all_groups, data_dir, feat_cache, seq_cache, fx_cache)
         m = t["test"]
         if not m.any():
             continue
@@ -223,13 +230,15 @@ def main(argv=None) -> int:
     ap.add_argument("--data", default="data/anki10k")
     ap.add_argument("--seq_cache", default="data/anki10k/seq_cache")
     ap.add_argument("--fx_cache", default=str(FX.CACHE_DIR))
+    ap.add_argument("--base_groups", default="", help="comma list of groups added to the BASE model too")
     a = ap.parse_args(argv)
     groups = [g for g in a.groups.split(",") if g]
-    for g in groups:
+    base_groups = [g for g in a.base_groups.split(",") if g]
+    for g in groups + base_groups:
         FX.group_columns(g)                # raises on an unknown group before any work
     run(groups, parse_ids(a.train_users), parse_ids(a.eval_users), Path(a.out), Path(a.data), Path(a.seq_cache),
         Path(a.fx_cache), a.max_train_rows, a.max_rounds, a.patience, a.workers,
-        None if a.base_cache is None else Path(a.base_cache))
+        None if a.base_cache is None else Path(a.base_cache), base_groups)
     return 0
 
 

@@ -39,3 +39,24 @@ Validation 8001-8100 (100 users), LogLoss_w; online layer lr chosen on 8001-8050
 RWKV-Instant on the same 87 aligned users (`kaggle_final_v18/final/vs_rwkv87.json`, identical test rows):
 RWKV 0.2334; ours base 0.2504, top200 0.2437, top200_m2 0.2420, top200_m2_ol0.003 0.2410.
 RWKV - best = -0.0075 [-0.0091, -0.0061], RWKV better on 86/87. Gap closed from 0.0169 to 0.0075 (55%); not beaten.
+
+
+## Kill test for a sibling-sequence encoder (2026-11-26, local CPU)
+Question: does the raw sibling sequence carry information our features miss? If yes, build a GBDT + small
+sequence encoder (card/note/deck/user windows); if no, stop. Pre-set rule: gain < 0.001 -> stop, >= 0.002 -> go.
+New group `sibwin` (features_x.py, 45 cols): last 5 earlier reviews of OTHER cards of the same note (rating, clock
+seconds ago, duration, is_first, interval) and of the same deck (rating, seconds ago, duration, is_first).
+Base = 78 + all 12 groups (202 cols); new = base + sibwin. Train 2001-2300 (4M rows), validation 8001-8100.
+fx_eval gained `--base_groups`. Output `sibwin_kill/`, log `sibwin_kill.log`.
+
+| model | LogLoss_w | AUC_w |
+|---|---|---|
+| base (202 cols) | 0.3083 | 0.7706 |
+| base + sibwin (247 cols) | 0.3077 | 0.7734 |
+| diff [99% CI] | **-0.0006 [-0.0013, -0.0001]**, 63/100 users better | |
+
+Verdict: STOP. Real but tiny; even the CI edge (0.0013) is far from 0.002, and this base still lacks mega2's
+note/clock columns, which overlap. Best new columns are the clock gaps (dw_ago1 rank 30, nw_ago1 rank 50); the
+sibling ratings rank 175-221, so the grades of sibling reviews carry almost nothing beyond the existing features.
+The RWKV "ids" ablation (+0.015) is not recoverable as sibling-sequence information for the GBDT; the encoder plan
+is dropped. The 0.0075 gap to RWKV-Instant stands.

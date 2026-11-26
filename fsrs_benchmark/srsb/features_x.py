@@ -970,6 +970,101 @@ def _condrates2(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
     return out[COND2_COLS].astype(np.float64)
 
 
+# ---- group "sibwin": raw windows of the note's and the deck's OTHER cards (kill test, 2026-11-26) -------------
+#
+# RWKV's note / deck layers read the raw sibling sequence; "siblings" and mega2 only summarise it. This group gives
+# the trees the raw window: the K = 5 most recent earlier reviews of OTHER cards (card_id != card of t) of the same
+# note (nw_*) and of the same deck (dw_*), most recent first (k = 1..5). For each such review j:
+#   rating (1-4); ago = log1p(clk(t) - clk(j)) seconds on the review clock; dur = log1p(duration ms of j);
+#   first = is_first of j; el = log1p(elapsed_days of j) (note window only; NaN if j was a first review).
+# The clock (as mega2): clk(t) = max(clk(t-1), day_offset(t) * 86400, clk(card's previous review) + es(t)), which
+# uses only elapsed_seconds / day_offset of t (shown before the answer). NaN where the window has fewer than k
+# reviews or the side table lacks the card's note / deck. Ring buffers hold the last SIBWIN_BUF[g] reviews of each
+# note / deck; if more of those are the card's own, fewer than K others are found (rare, then NaN).
+SIBWIN_K = 5
+SIBWIN_BUF = {"note": 16, "deck": 48}
+_NW_FIELDS = ["r", "ago", "dur", "first", "el"]
+_DW_FIELDS = ["r", "ago", "dur", "first"]
+SIBWIN_COLS = ([f"nw_{f}{k}" for k in range(1, SIBWIN_K + 1) for f in _NW_FIELDS]
+               + [f"dw_{f}{k}" for k in range(1, SIBWIN_K + 1) for f in _DW_FIELDS])
+
+
+def _sibwin_clock_loop(prev, es, day, card_first, out):
+    for i in range(prev.shape[0]):
+        base = out[i - 1] if i > 0 else 0.0
+        t = max(base, day[i] * 86400.0)
+        if not card_first[i] and es[i] >= 0:
+            t = max(t, out[prev[i]] + es[i])
+        out[i] = t
+
+
+def _sibwin_window_loop(code, card, n_codes, buf, k, out):
+    """out[i, m] = stream position of the m-th most recent earlier row with the same code and a different card
+    (-1 if none or code < 0). Per code a ring buffer of the last buf positions."""
+    ring = np.full((max(n_codes, 1), buf), -1, np.int64)
+    head = np.zeros(max(n_codes, 1), np.int64)            # number of pushes so far
+    for i in range(code.shape[0]):
+        for m in range(k):
+            out[i, m] = -1
+        c = code[i]
+        if c < 0:
+            continue
+        found = 0
+        h = head[c]
+        steps = min(h, buf)
+        for s in range(steps):
+            j = ring[c, (h - 1 - s) % buf]
+            if card[j] != card[i]:
+                out[i, found] = j
+                found += 1
+                if found == k:
+                    break
+        ring[c, h % buf] = i
+        head[c] = h + 1
+
+
+_sibwin_clock_kernel = njit(cache=True)(_sibwin_clock_loop)
+_sibwin_window_kernel = njit(cache=True)(_sibwin_window_loop)
+
+
+def _sibwin(stream: pd.DataFrame, cards=None, decks=None) -> pd.DataFrame:
+    """The "sibwin" group (formulas in the block above)."""
+    n = len(stream)
+    out = pd.DataFrame(np.nan, index=stream.index, columns=SIBWIN_COLS, dtype=np.float64)
+    if cards is None or n == 0:
+        return out
+    card = stream["card_id"].to_numpy()
+    first = stream["is_first"].to_numpy(bool)
+    day = stream["day_offset"].to_numpy(np.float64)
+    es = stream["elapsed_seconds"].to_numpy(np.float64)
+    pos = np.arange(n)
+    prev = pd.Series(pos).groupby(card).shift(1).fillna(0).to_numpy().astype(np.int64)
+    clk = np.empty(n, np.float64)
+    _sibwin_clock_kernel(prev, es, day, first, clk)
+    side = cards.drop_duplicates("card_id").set_index("card_id")
+    ccode = pd.factorize(card)[0].astype(np.int64)
+    rating = stream["rating"].to_numpy(np.float64)
+    dur = np.log1p(stream["duration"].to_numpy(np.float64).clip(min=0))
+    fst = first.astype(np.float64)
+    el = np.where(first, np.nan, np.log1p(stream["elapsed_days"].to_numpy(np.float64).clip(min=0)))
+    for g, pre, fields in (("note", "nw", _NW_FIELDS), ("deck", "dw", _DW_FIELDS)):
+        key = side[f"{g}_id"].reindex(card).to_numpy() if f"{g}_id" in side.columns else np.full(n, np.nan)
+        known = pd.notna(key)
+        codes = np.where(known, pd.factorize(key)[0], -1).astype(np.int64)
+        idx = np.empty((n, SIBWIN_K), np.int64)
+        _sibwin_window_kernel(codes, ccode, int(codes.max()) + 1 if codes.max() >= 0 else 0,
+                              SIBWIN_BUF[g], SIBWIN_K, idx)
+        for m in range(SIBWIN_K):
+            j = idx[:, m]
+            ok = j >= 0
+            jj = np.where(ok, j, 0)
+            vals = {"r": rating[jj], "ago": np.log1p(np.maximum(clk - clk[jj], 0.0)), "dur": dur[jj],
+                    "first": fst[jj], "el": el[jj]}
+            for f in fields:
+                out[f"{pre}_{f}{m + 1}"] = np.where(ok, vals[f], np.nan)
+    return out[SIBWIN_COLS].astype(np.float64)
+
+
 # ---- registry -------------------------------------------------------------------------------------
 
 GROUPS = {
@@ -985,6 +1080,7 @@ GROUPS = {
     "lags": _lags,
     "condrates": _condrates,
     "condrates2": _condrates2,
+    "sibwin": _sibwin,
 }
 GROUP_COLUMNS = {
     "ratios": RATIO_COLS,
@@ -999,6 +1095,7 @@ GROUP_COLUMNS = {
     "lags": LAG_COLS,
     "condrates": COND_COLS,
     "condrates2": COND2_COLS,
+    "sibwin": SIBWIN_COLS,
 }
 
 
@@ -1016,7 +1113,7 @@ GROUP_HELPERS = {"ratios": (), "carddepth": (_carddepth_loop,), "tod": (), "inte
                             _load_profile_centroids),
                  "siblings": (_sib_stream_loop, _note_other_loop),
                  "lags": (_cond_ewm_loop,), "condrates": (_cond_ewm_loop,),
-                 "condrates2": (_cond_ewm_loop,)}
+                 "condrates2": (_cond_ewm_loop,), "sibwin": (_sibwin_clock_loop, _sibwin_window_loop)}
 
 
 def _group_extra(group: str) -> list:
