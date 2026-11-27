@@ -1,5 +1,20 @@
 # Black book change log
 
+## 2026-11-27: After the freeze (second test set, final attempts, speed)
+
+The final model and the first test results are unchanged. Backup before editing: /home/amal/fyp/backups/docs-2026-11-27/
+and branch `backup/blackbook-2026-11-27`.
+
+### Added
+- Chapter 6: "Second test set" (users 1001 to 2000, same frozen model, scored once; table `tab:exp6-test2`).
+- Chapter 6, Size and speed: "Compiled trees and FSRS-6" (one CPU thread, same machine; table `tab:exp6-speed`): lleaves gives
+  identical predictions and 13x faster trees (about 19.4 us per review); FSRS-6 0.1 us compiled, 186 us with py-fsrs; tree
+  truncation costs +0.00008 / +0.00017.
+- Chapter 6: "Two Final Attempts on Sequence Information (Validation Only)": sibling windows (-0.0006) and a 107,073-parameter
+  Transformer (alone 0.3136; blend -0.0009). Three new items in the Summary of Findings.
+- Chapter 1 and Chapter 8: one sentence each on the second test set; Chapter 8 lists the two attempts and the speed-test scope.
+- FACTS section 17 (verbatim copy of the paper's `srsb_after` block) and test `tests/test_phase11_after.py`.
+
 ## 2026-11-22: Experiment 6 gap analysis
 
 Validation users only (8001 to 8100); the final model and the test results are unchanged.

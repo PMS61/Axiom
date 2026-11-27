@@ -39,7 +39,7 @@ OLD_FILES = ["ch3_design.tex", "ch4_methodology.tex", "ch5_implementation.tex",
 BASELINE_FIGURES = 52 + 1      # + tk_axiom_architecture (Phase 8.3, Chapter 7)
 BASELINE_TABLES = 34 + 1       # + tab:axiom-tools (Phase 8.3)
 BASELINE_EQUATIONS = 43
-POST_PHASE9_LABELS = 28         # labels added after Phase 9.1: Experiment 6 chapter text (2026-11-19) and Phase 10 (2026-11-22)
+POST_PHASE9_LABELS = 32         # labels added after Phase 9.1: Experiment 6 chapter text (2026-11-19) and Phase 10 (2026-11-22)  # +4 on 2026-11-27: sec:results-exp6-test2, tab:exp6-test2, tab:exp6-speed, sec:results-exp6-final-attempts
 BASELINE_LABELS = 231          # the 231 labels of the old chapters, plus ch:dataset and sec:dataset-used
 BASELINE_CITE_COMMANDS = 94
 # Phase 9.1 additions to Chapter 6 (Experiment 5: constant floors, seeds, srs-benchmark).
@@ -173,7 +173,7 @@ def test_figure_table_equation_counts_unchanged():  # Phase 9.1 counts included
     # + 1: fig_exp6_gap, added in Phase 10 (2026-11-22)
     assert len(re.findall(r"\\begin\{figure\}", text)) == BASELINE_FIGURES + PHASE91_FIGURES + 1
     # + 8: tables added after Phase 9.1 (Experiment 6 chapter text of 2026-11-19 and Phase 10 of 2026-11-22)
-    assert len(re.findall(r"\\begin\{table\}", text)) == BASELINE_TABLES + PHASE91_TABLES + 8
+    assert len(re.findall(r"\\begin\{table\}", text)) == BASELINE_TABLES + PHASE91_TABLES + 10  # +2 on 2026-11-27: tab:exp6-test2, tab:exp6-speed
     # + 4: equations added after Phase 9.1 (Experiment 6 chapter text of 2026-11-19 and Phase 10 of 2026-11-22)
     assert len(re.findall(r"\\begin\{equation\}", text)) == BASELINE_EQUATIONS + PHASE82_EQUATIONS + PHASE83_EQUATIONS + 4
 

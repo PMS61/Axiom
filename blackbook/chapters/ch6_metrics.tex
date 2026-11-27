@@ -1084,6 +1084,35 @@ information from after the card's previous review, such as today's session. Its 
 FSRS are therefore comparisons across the two categories, and the like-for-like rival is RWKV-Instant. Second, the online
 layer was selected on the validation users, where it lowered log loss by 0.0042; on the test users it lowered it by 0.0052.
 
+\subsection{Second test set}
+\label{sec:results-exp6-test2}
+
+After the first test, the same frozen model, with no change to any setting, was scored once on a second set of 1000 users
+(ids 1001 to 2000). No choice was made on these users. Table~\ref{tab:exp6-test2} gives the results and the paired differences.
+
+\begin{table}[htbp]
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  \caption[Experiment 6: second test set]{Experiment 6: the frozen final model on the second test set (users 1001 to 2000), weighted
+    log loss and AUC, and the final model minus each model with 99\% user-clustered bootstrap intervals. An asterisk marks an
+    interval that excludes zero.}
+  \label{tab:exp6-test2}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Model & Log loss (weighted) & AUC (weighted) & Final model minus model \\
+    \midrule
+    RWKV-Instant & \textbf{0.2802} & \textbf{0.8214} & $+0.0160\ [+0.0143, +0.0177]^{*}$ \\
+    \textbf{GBDT + online layer (final)} & 0.2962 & 0.7921 & -- \\
+    GBDT without the online layer & 0.3013 & 0.7876 & $-0.0052\ [-0.0070, -0.0036]^{*}$ \\
+    RWKV-Curve & 0.3083 & 0.7724 & $-0.0121\ [-0.0175, -0.0078]^{*}$ \\
+    FSRS-6 & 0.3324 & -- & $-0.0362\ [-0.0432, -0.0307]^{*}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The order is the same as on the first test set: the final model is second, behind RWKV-Instant by 0.016 (0.017 on the first
+set) and ahead of RWKV-Curve by 0.012 (0.014) and of FSRS-6 by 0.036 (0.038). The online layer lowers log loss by 0.0052 on
+both sets. The first result is therefore not a lucky draw of users.
+
 \subsection{Where the gain comes from}
 \label{sec:results-exp6-where}
 
@@ -1159,6 +1188,35 @@ The GBDT's time splits into about 45\,$\mu$s for the features, 44\,$\mu$s for th
 layer. RWKV-Instant was run as the benchmark ships it for live use, one review at a time, and in that mode a GPU does not help.
 The GBDT's features were computed in one pass per learner, and RWKV could also be run faster over a whole history at once, so
 the comparison supports a claim of roughly a thousand times faster live prediction and not an exact ratio.
+
+\paragraph{Compiled trees and FSRS-6.} After the freeze, the speed of the final model was measured again on one CPU thread of
+a local machine, against FSRS-6 on the same reviews (5 validation users, 478,743 reviews, one pass per learner). Almost all of the
+GBDT's time is spent in the trees. Compiling the 1047 trees to machine code with lleaves gives the same predictions as LightGBM
+(largest difference $1.9\times10^{-15}$, so the log loss is unchanged) and makes the trees 13 times faster
+(Table~\ref{tab:exp6-speed}).
+
+\begin{table}[htbp]
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
+  \caption[Experiment 6: compiled final model and FSRS-6]{Experiment 6: prediction time per review on one CPU thread, same
+    machine, validation users only. The compiled tree time was measured on 200,000 validation reviews.}
+  \label{tab:exp6-speed}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    Model & Time per review \\
+    \midrule
+    Final model, LightGBM trees (features 6.9\,$\mu$s, trees 162.3\,$\mu$s) & 169.3\,$\mu$s \\
+    Final model, compiled trees (trees 12.4\,$\mu$s) & about 19.4\,$\mu$s \\
+    FSRS-6, py-fsrs library (Python) & 186\,$\mu$s \\
+    FSRS-6, compiled kernel & 0.1\,$\mu$s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+FSRS-6 updates two numbers per card, so a compiled FSRS-6 is about 200 times faster than the compiled final model. Both are far
+below what a live app needs, since about 19\,$\mu$s allows about 50,000 predictions per second on one core, and the
+compiled final model is faster than the FSRS library most Python apps would use. Keeping only the first 800 or 600 trees would make it a little faster
+again, but with the online layer it raises the validation log loss by 0.00008 and 0.00017, so the full compiled model is the one
+to use, and it keeps the test results above valid as they stand.
 
 \subsection{After the Freeze: Where the Remaining Gap Lies (Validation Only)}
 \label{sec:results-exp6-gap}
@@ -1249,6 +1307,29 @@ This is a negative result for the hope that cheap statistics could match a large
 work per review, and the online layer costs one gradient step per review, yet together they close a little over half of the gap to RWKV-Instant
 on these 87 users, and the rest remains. The ablations show that RWKV-Instant relies on sibling structure, but they do not show
 which part of that information the sibling and clock statistics recover. The gap is narrowed, not closed.
+
+\subsection{Two Final Attempts on Sequence Information (Validation Only)}
+\label{sec:results-exp6-final-attempts}
+
+Two last attempts tried to give the model what the RWKV-Instant ablations point to, the raw sequence of recent reviews of
+sibling cards, again on validation users 8001 to 8100 only. Each had a stop rule fixed before it ran.
+
+\begin{itemize}
+  \item \textbf{Sibling windows.} For every review, the last five reviews of other cards of the same note and of the same deck
+    (grade, seconds since, answer time, whether it was a first review, interval), 45 columns, were added to a 202-column GBDT.
+    Weighted log loss changed from 0.3083 to 0.3077, a difference of $-0.0006$ $[-0.0013, -0.0001]$, better for 63 of 100 users.
+    The stop line was an improvement of 0.001, so the idea was dropped.
+  \item \textbf{A small Transformer.} A Transformer with 107,073 parameters read windows of earlier reviews of the same card,
+    note, deck and user, and was trained on users 2001 to 2600 (5,999,732 reviews) on a T4 GPU. Alone it reaches weighted log loss
+    0.3136 (AUC 0.7579), against 0.2966 for RWKV-Instant on the same 100 users. Blended with the GBDT, with weights chosen on users
+    8001 to 8050, it changes log loss by $-0.0009$ $[-0.0023, +0.0004]$ on users 8051 to 8100, and the blend is still $+0.0102$
+    $[+0.0086, +0.0124]$ behind RWKV-Instant.
+\end{itemize}
+
+Neither attempt recovers RWKV-Instant's signal. The sibling grades carry almost nothing beyond the existing features, and a
+small sequence model reading the same windows learns about as much as the GBDT, not as much as RWKV-Instant. What RWKV-Instant
+gets from sibling structure seems to need its scale (2.76 million parameters, thousands of training users, whole review
+streams). The gap of 0.0075 on the 87 validation users stands, and the final model is unchanged.
 
 \section{Cross-Dataset Comparison}
 \label{sec:results-cross}
@@ -1556,4 +1637,7 @@ The main findings of this chapter are as follows.
   \item On the 87 validation users, keyed recall statistics and the online layer together close 55\% of the gap to RWKV-Instant, from 0.0169 to 0.0075; the keyed statistics alone close it to 0.0086. The gap is narrowed, not closed. This analysis uses validation users only (Section~\ref{sec:results-exp6-gap}).
   \item Learner-type experts, mixture-of-experts gates, Elo-band experts, per-user boosting, a Kalman filter, an attention model and a residual GRU did not improve the final model.
   \item The final model stores about 196,000 numbers plus six per learner, against 2.76 million parameters for RWKV-Instant, trains in about 47 minutes on four CPU cores, and predicts a review in about 0.09 ms against about 96 ms for RWKV-Instant run one review at a time.
+  \item On a second test set (users 1001 to 2000), the same frozen model has weighted log loss 0.2962 and keeps its place: $+0.0160$ behind RWKV-Instant, $-0.0121$ against RWKV-Curve and $-0.0362$ against FSRS-6, all with intervals that exclude zero (Section~\ref{sec:results-exp6-test2}).
+  \item Compiling the trees gives identical predictions and about 19.4\,$\mu$s per review on one CPU thread; a compiled FSRS-6 takes 0.1\,$\mu$s, the py-fsrs library 186\,$\mu$s (Section~\ref{sec:results-exp6-cost}).
+  \item Sibling-review windows ($-0.0006$) and a 107,073-parameter Transformer ($-0.0009$ in a blend) did not close the remaining gap to RWKV-Instant on validation users (Section~\ref{sec:results-exp6-final-attempts}).
 \end{enumerate}
