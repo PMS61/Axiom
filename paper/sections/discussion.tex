@@ -42,3 +42,5 @@ We did not run a scheduling simulation, so this paper makes no claim about revie
 A tree model with a per-user online layer is second among the published models on the srs-benchmark test, but RWKV-Instant stays ahead.
 The ablations suggest that its lead comes mostly from sibling structure, exact timing and review state; keyed statistics recover part of that signal on validation users at O(1) cost per review.
 This is a negative result for cheap models matching a large sequence model, and it does not show what the sequence model learns beyond these signals.
+With compiled trees it takes about 19.4\,$\mu$s per review on one CPU thread, against 0.1\,$\mu$s for compiled FSRS-6.
+% FACTS: srs-benchmark after the freeze: Final model with compiled trees (lleaves): total about 19.4 us per review; FSRS-6 (default weights): 0.1 us per review as a compiled kernel

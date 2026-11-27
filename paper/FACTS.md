@@ -296,3 +296,32 @@ Smaller facts:
 - All 1,238 columns at once (max train rows 3,000,000): weighted log loss 0.3074; keyed statistics add -0.0010, 99% CI [-0.0015, -0.0006], better for 81 of 100 users (source: results/srsb_fx/kaggle_mega3m_v14/mega3m/summary.json)
 - Small model (15 leaves, 300 trees, top-50 columns): weighted log loss 0.3102 against its own base 0.3145, diff -0.0043, 99% CI [-0.0073, -0.0018]; with the online layer 0.3086 (source: results/srsb_fx/kaggle_final_v17/final/cheap/summary.json)
 <!-- facts:srsb_gap:end -->
+
+<!-- facts:srsb_after:start -->
+## srs-benchmark after the freeze: second test set, final attempts, speed
+
+Second test set: the same frozen final model, scored once on users 1001-2000 (no choice made on them):
+
+- Second test set: 1000 users (ids 1001-2000); GBDT + online layer (ours, final): LogLoss weighted 0.2962, unweighted 0.2990; AUC weighted 0.7921, unweighted 0.8010 (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, GBDT (stage 1): LogLoss weighted 0.3013, AUC weighted 0.7876 (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, RWKV-Instant: LogLoss weighted 0.2802, AUC weighted 0.8214 (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, RWKV-Curve: LogLoss weighted 0.3083, AUC weighted 0.7724 (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, FSRS-6: LogLoss weighted 0.3324 (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, ours minus GBDT (stage 1): diff -0.0052, 99% CI [-0.0070, -0.0036] (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, ours minus RWKV-Instant: diff +0.0160, 99% CI [+0.0143, +0.0177] (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, ours minus RWKV-Curve: diff -0.0121, 99% CI [-0.0175, -0.0078] (source: results/srsb_beat/final2/test2_summary.json)
+- Second test set, ours minus FSRS-6: diff -0.0362, 99% CI [-0.0432, -0.0307] (source: results/srsb_beat/final2/test2_summary.json)
+
+Final attempts on sequence information (validation users 8001-8100 only):
+
+- Sibling windows (last 5 reviews of other cards of the same note and deck, 45 columns) over a 202-column base: weighted log loss 0.3077 against 0.3083, diff -0.0006, 99% CI [-0.0013, -0.0001], better for 63 of 100 users (source: results/srsb_fx/sibwin_kill/summary.json)
+- Small Transformer (model C): 107,073 parameters, trained on users 2001-2600 (5,999,732 rows): weighted log loss 0.3136, AUC 0.7579; RWKV-Instant 0.2966 on the same 100 users (source: results/srsb_seq/c_kaggle_v17/c_main.jsonl.run_info.json)
+- Blend of the sibling-window GBDT and model C (weights 0.7/0.3 chosen on users 8001-8050): weighted log loss 0.3068 (100 users); blend minus GBDT on users 8051-8100 -0.0009, 99% CI [-0.0023, +0.0004]; blend minus RWKV-Instant (100 users) +0.0102, 99% CI [+0.0086, +0.0124] (source: results/srsb_seq/blend_c/summary_gbdt_c.json)
+
+Speed, one CPU thread, same machine, batch per user (validation users only):
+
+- Final model with LightGBM: 169.3 us per review (6.9 features, 162.3 trees, 0.13 online layer), 478,743 reviews of 5 users (source: results/srsb_beat/trunc/speed_summary.json)
+- Final model with compiled trees (lleaves): trees 12.4 us per review against 163.6 with LightGBM (13x), identical predictions (max difference 1.9e-15); total about 19.4 us per review (source: results/srsb_beat/trunc/speed_summary.json)
+- FSRS-6 (default weights) on the same reviews: 0.1 us per review as a compiled kernel, 186 us with the py-fsrs library (source: results/srsb_beat/trunc/speed_summary.json)
+- Keeping only the first 800 or 600 of the 1,047 trees, with the online layer: +0.00008 and +0.00017 weighted log loss (source: results/srsb_beat/trunc/speed_summary.json)
+<!-- facts:srsb_after:end -->

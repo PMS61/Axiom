@@ -668,6 +668,75 @@ def export_srsb_final(results_root="results", out_dir="paper/data"):
     return facts
 
 
+# srsb_after: results obtained after the paper was finalised (second test set, two final validation-only attempts, speed) ----
+
+def srsb_after_data(results_root=Path("results")):
+    """FACTS lines for the second test set (users 1001-2000), the sibling-window and small-Transformer kill tests
+    (validation only) and the single-thread speed of the compiled final model against FSRS-6."""
+    root = Path(results_root)
+    t2_src = "results/srsb_beat/final2/test2_summary.json"
+    t2 = json.loads((root / "srsb_beat/final2/test2_summary.json").read_text())
+    ours = t2["models"]["GBDT + online layer (ours, final)"]
+    lines = ["## srs-benchmark after the freeze: second test set, final attempts, speed", "",
+             "Second test set: the same frozen final model, scored once on users 1001-2000 (no choice made on them):", ""]
+    lines.append(f"- Second test set: {t2['n_users']} users (ids {t2['users']}); GBDT + online layer (ours, final): "
+                 f"LogLoss weighted {ours['LogLoss_w']:.4f}, unweighted {ours['LogLoss_u']:.4f}; AUC weighted "
+                 f"{ours['AUC_w']:.4f}, unweighted {ours['AUC_u']:.4f} (source: {t2_src})")
+    for m in ["GBDT (stage 1)", "RWKV-Instant", "RWKV-Curve", "FSRS-6"]:
+        mm = t2["models"][m]
+        auc = f", AUC weighted {mm['AUC_w']:.4f}" if "AUC_w" in mm else ""
+        lines.append(f"- Second test set, {m}: LogLoss weighted {mm['LogLoss_w']:.4f}{auc} (source: {t2_src})")
+    for m, (d, lo, hi) in t2["paired_ours_minus"].items():
+        lines.append(f"- Second test set, ours minus {m}: diff {_sg(d)}, 99% CI [{_sg(lo)}, {_sg(hi)}] (source: {t2_src})")
+
+    sw_src = "results/srsb_fx/sibwin_kill/summary.json"
+    sw = json.loads((root / "srsb_fx/sibwin_kill/summary.json").read_text())
+    tab = lambda c: {r["model"]: r for r in c["table"]}
+    swb, swn = tab(sw["base"]["compare"]), tab(sw["new"]["compare"])
+    d = sw["new_minus_base"]
+    lines += ["", "Final attempts on sequence information (validation users 8001-8100 only):", ""]
+    lines.append(f"- Sibling windows (last 5 reviews of other cards of the same note and deck, {len(sw['new_columns'])} columns) over a "
+                 f"{sw['n_columns'] - len(sw['new_columns'])}-column base: weighted log loss {swn['GBDT (ours)']['LogLoss_w']:.4f} against "
+                 f"{swb['GBDT (ours)']['LogLoss_w']:.4f}, diff {_sg(d['diff'])}, 99% CI [{_sg(d['lo'])}, {_sg(d['hi'])}], better for "
+                 f"{d['wins_b']} of {d['n_users']} users (source: {sw_src})")
+    c_src = "results/srsb_seq/c_kaggle_v17/c_main.jsonl.run_info.json"
+    ci = json.loads((root / "srsb_seq/c_kaggle_v17/c_main.jsonl.run_info.json").read_text())
+    ct = tab(ci["compare"])
+    lines.append(f"- Small Transformer (model C): {ci['n_params']:,} parameters, trained on users {ci['args']['train_users']} "
+                 f"({ci['fit_rows']:,} rows): weighted log loss {ct['GBDT (ours)']['LogLoss_w']:.4f}, AUC "
+                 f"{ct['GBDT (ours)']['AUC_w']:.4f}; RWKV-Instant {ct['RWKV-Instant']['LogLoss_w']:.4f} on the same 100 users (source: {c_src})")
+    b_src = "results/srsb_seq/blend_c/summary_gbdt_c.json"
+    bl = json.loads((root / "srsb_seq/blend_c/summary_gbdt_c.json").read_text())
+    r, a = bl["report_8051_8100"], bl["all_100"]
+    lines.append(f"- Blend of the sibling-window GBDT and model C (weights {bl['weights'][0]:.1f}/{bl['weights'][1]:.1f} chosen on users 8001-8050): "
+                 f"weighted log loss {a['table']['GBDT (ours)'][0]:.4f} (100 users); blend minus GBDT on users 8051-8100 "
+                 f"{_sg(r['blend_minus_gbdt']['diff'])}, 99% CI [{_sg(r['blend_minus_gbdt']['lo'])}, {_sg(r['blend_minus_gbdt']['hi'])}]; "
+                 f"blend minus RWKV-Instant (100 users) {_sg(a['blend_minus_rwkv']['mean'])}, 99% CI "
+                 f"[{_sg(a['blend_minus_rwkv']['lo'])}, {_sg(a['blend_minus_rwkv']['hi'])}] (source: {b_src})")
+
+    sp_src = "results/srsb_beat/trunc/speed_summary.json"
+    sp = json.loads((root / "srsb_beat/trunc/speed_summary.json").read_text())
+    o = sp["ours_lightgbm"]
+    lines += ["", "Speed, one CPU thread, same machine, batch per user (validation users only):", ""]
+    lines.append(f"- Final model with LightGBM: {o['total_us']:.1f} us per review ({o['featurize_us']:.1f} features, "
+                 f"{o['trees_us']:.1f} trees, {o['online_us']:.2f} online layer), {sp['reviews']:,} reviews of {len(sp['users'])} users (source: {sp_src})")
+    lines.append(f"- Final model with compiled trees (lleaves): trees {sp['trees_compiled_us']:.1f} us per review against "
+                 f"{sp['trees_lightgbm_us_200k']:.1f} with LightGBM (13x), identical predictions (max difference {sp['compiled_max_abs_dp']:.1e}); "
+                 f"total about {sp['ours_compiled_total_us']:.1f} us per review (source: {sp_src})")
+    lines.append(f"- FSRS-6 (default weights) on the same reviews: {sp['fsrs6_numba_us']:.1f} us per review as a compiled kernel, "
+                 f"{sp['pyfsrs_us']:.0f} us with the py-fsrs library (source: {sp_src})")
+    t8, t6 = sp["trunc"]["800"], sp["trunc"]["600"]
+    lines.append(f"- Keeping only the first 800 or 600 of the 1,047 trees, with the online layer: {t8['diff'][0]:+.5f} and "
+                 f"{t6['diff'][0]:+.5f} weighted log loss (source: {sp_src})")
+    return lines
+
+
+def export_srsb_after(results_root="results", out_dir="paper/data"):
+    facts = Path(out_dir).parent / "FACTS.md"
+    update_facts(facts, "srsb_after", srsb_after_data(results_root))
+    return facts
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Export report tables and FACTS.md for the paper.")
     parser.add_argument("--srsb_final", action="store_true",
@@ -681,7 +750,13 @@ def main(argv=None):
     parser.add_argument("--out", default="paper/data", help="output folder; FACTS.md goes in its parent")
     parser.add_argument("--srsb", default=None,
                         help="srs-benchmark comparison folder (e.g. results/srsb_1000); writes srsb.csv, srsb_paired.csv")
+    parser.add_argument("--srsb_after", action="store_true",
+                        help="write the srsb_after FACTS section (second test set, final attempts, speed)")
     args = parser.parse_args(argv)
+    if args.srsb_after:
+        facts = export_srsb_after(args.results, args.out)
+        print(f"updated {facts} (srsb_after)", flush=True)
+        return 0
     if args.srsb_final:
         facts = export_srsb_final(args.results, args.out)
         print(f"wrote srsb_test/srsb_gap tables to {args.out} and updated {facts}", flush=True)

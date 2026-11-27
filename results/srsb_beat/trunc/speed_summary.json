@@ -1,0 +1,47 @@
+{
+ "note": "One CPU thread, same machine, batch per user. Users 8002,8005,8011,8019,8023 (validation). Trees compiled with lleaves timed on 200,000 validation rows (results/srsb_beat/trunc/RESULTS.md).",
+ "users": [
+  8002,
+  8019,
+  8005,
+  8011,
+  8023
+ ],
+ "reviews": 478743,
+ "ours_lightgbm": {
+  "featurize_us": 6.92,
+  "trees_us": 162.29,
+  "online_us": 0.13,
+  "total_us": 169.3,
+  "source": "results/srsb_beat/trunc/speed_ours_1t.json"
+ },
+ "trees_compiled_us": 12.4,
+ "trees_lightgbm_us_200k": 163.6,
+ "compiled_max_abs_dp": 1.9e-15,
+ "fsrs6_numba_us": 0.1,
+ "pyfsrs_us": 186,
+ "fsrs_source": "results/srsb_beat/trunc/fsrs_time.txt (scripts/fsrs_time.py: FSRS-6 default weights, numba kernel; py-fsrs Scheduler, first 20,000 reviews per user)",
+ "trunc": {
+  "600": {
+   "online_LL_w": 0.31002,
+   "diff": [
+    0.00017,
+    -0.00002,
+    0.00032
+   ]
+  },
+  "800": {
+   "online_LL_w": 0.30993,
+   "diff": [
+    0.00008,
+    -0.00001,
+    0.00015
+   ]
+  },
+  "1047": {
+   "gbdt_LL_w": 0.31404,
+   "online_LL_w": 0.30985
+  }
+ },
+ "ours_compiled_total_us": 19.4
+}

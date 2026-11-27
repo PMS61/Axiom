@@ -213,6 +213,8 @@ Paired weighted log-loss differences, with 99\% user-bootstrap intervals, are $-
 % FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer minus Benchmark-tuned GBDT alone (ours): diff -0.0052, 99% CI [-0.0067, -0.0042], CI excludes 0; minus RWKV-Curve: diff -0.0143, 99% CI [-0.0195, -0.0101]; minus FSRS-6: diff -0.0384, 99% CI [-0.0442, -0.0333]; minus RWKV-Instant: diff +0.0171, 99% CI [+0.0154, +0.0191]
 Among the published models in Table~\ref{tab:srsb}, only RWKV-Instant has a lower weighted log loss (0.2828). Our benchmark-tuned model is second among the published models, ahead of RWKV-Curve (0.3143), GRU (0.3271), LSTM (0.3271) and FSRS-6 (0.3383).
 % FACTS: srs-benchmark (results/srsb_1000): RWKV-Instant LogLoss unweighted 0.2860, weighted 0.2828; RWKV-Curve LogLoss unweighted 0.3302, weighted 0.3143; GRU LogLoss unweighted 0.3441, weighted 0.3271; LSTM LogLoss unweighted 0.3445, weighted 0.3271; FSRS-6 LogLoss unweighted 0.3580, weighted 0.3383
+On a second test set (ids 1001--2000, scored once), the same frozen model has weighted log loss 0.2962, and the order holds: +0.0160 [+0.0143, +0.0177] against RWKV-Instant, $-$0.0121 [$-$0.0175, $-$0.0078] against RWKV-Curve.
+% FACTS: srs-benchmark after the freeze: Second test set (ids 1001-2000): LogLoss weighted 0.2962; ours minus RWKV-Instant: diff +0.0160, 99% CI [+0.0143, +0.0177]; ours minus RWKV-Curve: diff -0.0121, 99% CI [-0.0175, -0.0078]
 
 \subsection{Where the remaining gap lies}\label{sec:srsb-gap}
 These results use validation users 8001--8100 only. No test user was used in this subsection.
@@ -247,3 +249,6 @@ Keyed statistics and the per-user online layer together therefore close 55\% of 
 A smaller model (15 leaves, 300 trees, top 50 columns) reaches 0.3102 against its own base of 0.3145, and 0.3086 with the online layer.
 % FACTS: srs-benchmark validation gap: Small model (15 leaves, 300 trees, top-50 columns): weighted log loss 0.3102 against its own base 0.3145, diff -0.0043, 99% CI [-0.0073, -0.0018]; with the online layer 0.3086
 The keyed statistics narrow the gap but do not close it.
+
+Raw sibling sequences do not help either: windows of the last reviews of same-note and same-deck cards change weighted log loss by $-$0.0006 [$-$0.0013, $-$0.0001], and a 107,073-parameter Transformer over such windows reaches 0.3136 alone (RWKV-Instant 0.2966) and $-$0.0009 [$-$0.0023, +0.0004] in a blend.
+% FACTS: srs-benchmark after the freeze: Sibling windows: diff -0.0006, 99% CI [-0.0013, -0.0001]; Small Transformer (model C): 107,073 parameters: weighted log loss 0.3136; RWKV-Instant 0.2966; blend minus GBDT -0.0009, 99% CI [-0.0023, +0.0004]

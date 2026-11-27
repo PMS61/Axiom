@@ -48,8 +48,8 @@ GBDT uses FSRS-state features and the learner's own history.
 It beats FSRS-6 (opt.) on both datasets: on Anki the difference is $-$0.0210, with 95\% CI [$-$0.0284, $-$0.0144], and on Duolingo it is $-$0.0415.
 % FACTS: Anki, GBDT minus FSRS-6 (optimised), log loss: diff -0.0210, 95% CI [-0.0284, -0.0144]. Duolingo, GBDT minus FSRS-6 (optimised), log loss: diff -0.0415
 On srs-benchmark public Anki protocol, the paper GBDT beats FSRS-6 but trails RWKV-Instant.
-A pre-registered tree model with an online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users, second among published models; on validation users, keyed statistics and the online layer together close 55\% of the gap to RWKV-Instant, but not all of it.
-% FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999; srs-benchmark validation gap: Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: 0.5549 (55%)
+A pre-registered tree model with an online layer reaches weighted log loss 0.2999 and 0.2962 on two sets of 1,000 srs-benchmark test users, second among published models; on validation users, keyed statistics and the online layer together close 55\% of the gap to RWKV-Instant, but not all of it.
+% FACTS: srs-benchmark pre-registered test: Benchmark-tuned GBDT + online layer (ours): LogLoss weighted 0.2999; second test set LogLoss weighted 0.2962; srs-benchmark validation gap: Share of the RWKV-Instant gap closed by the keyed statistics and the online layer, 87 users: 0.5549 (55%)
 Its Anki calibration gain over FSRS-6 is not significant.
 Duolingo records each session at one timestamp, so a feature built from earlier rows can see same-session outcomes.
 Removing it changes the development-sample log loss of our first GBDT from 0.2473 to 0.2578.

@@ -34,7 +34,8 @@ We list every disclosure about how the results were produced.
 % FACTS: srs-benchmark validation gap (validation users 8001-8100 only, not the test users): Validation users 8001-8100, 100 users
 \item \textbf{Small comparison sets.} The RWKV-Instant comparison covers 87 of the 100 validation users, and the ablations cover 34 users. The sibling effect is an upper bound, as noted in Section~\ref{sec:srsb-gap}.
 % FACTS: srs-benchmark validation gap: RWKV-Instant, 87 users: weighted log loss 0.2334; RWKV-Instant input ablations, frozen published checkpoint (0.2189; 34 validation users)
-\item \textbf{One test look.} The benchmark-tuned model and its settings were pre-registered, and the test users were scored once.
+\item \textbf{One look per test set.} The benchmark-tuned model and its settings were pre-registered, and the test users were scored once. A second test set (ids 1001--2000) was scored once later.
+% FACTS: srs-benchmark after the freeze: Second test set: 1000 users (ids 1001-2000)
 \item \textbf{Benchmark training budget.} The paper GBDT reached the 2,000-round cap, so early stopping never triggered. Its srs-benchmark numbers are therefore a lower bound.
 % FACTS: srs-benchmark (results/srsb_1000): best_iter 2000, equal to the 2000-round cap, so early stopping did not trigger
 \item \textbf{Benchmark-tuned training pool.} The benchmark-tuned model was fitted on 270 users and early-stopped on 30 holdout users, all from ids 2001--2300.
