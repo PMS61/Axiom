@@ -189,7 +189,7 @@ Not generated. These lines are added by hand and sit outside the generated marke
 - ECE: ten equal-width bins of predicted recall (source: docs/EVALUATION.md section 6, ECE row).
 - Test set looked at twice: v2 was tested in one round (Phase 6); v3 and GBDT were tested together in a second round (Phase 7), after GBDT was frozen on validation (source: docs/EVALUATION.md section 11.4(a)).
 - Learned FSRS in GBDT (validation only, test not used), Anki 100 users, 74092 scored rows: frozen GBDT log loss 0.3614; two-stage (per-user optimised FSRS-6 state replaces the default state) 0.3629, minus GBDT +0.0016, 95% CI [-0.0014, +0.0053]; joint (shared FSRS weights refit with the GBDT, round 2) 0.3625, minus GBDT +0.0011, 95% CI [+0.0001, +0.0024] (source: results/exp_learned_fsrs/summary_fsrsopt_anki.json and summary_joint_anki.json).
-- Learned FSRS in GBDT (validation only), Duolingo dev sample, 26084 scored rows: frozen GBDT log loss 0.2578; two-stage 0.2578, minus GBDT +0.0001, 95% CI [-0.0002, +0.0003]; joint 0.2601, minus GBDT +0.0023, 95% CI [+0.0010, +0.0037] (source: Kaggle notebook be7b428099 version 2; paper/docs/reports/EXP-learned-fsrs-RESULTS.md).
+- Learned FSRS in GBDT (validation only), Duolingo dev sample, 26084 scored rows: frozen GBDT log loss 0.2578; two-stage 0.2578, minus GBDT +0.0001, 95% CI [-0.0002, +0.0003]; joint 0.2601, minus GBDT +0.0023, 95% CI [+0.0010, +0.0037] (source: results/exp_learned_fsrs/summary_fsrsopt_duolingo.json and summary_joint_duolingo.json, downloaded from Kaggle notebook amalverma27/notebookbe7b428099 on 2026-11-29).
 
 <!-- facts:srsb:start -->
 ## srs-benchmark comparison (results/srsb_1000)
