@@ -31,3 +31,21 @@ results/**/*.parquet
 !paper/data/
 external/
 .secrets/
+
+# symlinks to the main checkout (worktrees)
+/data
+/external
+
+# LaTeX build output
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+blackbook/main.log
+blackbook/figures/tikz/*.log
