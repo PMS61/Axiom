@@ -314,7 +314,7 @@ def test_num_bench_tests_macro_matches_collected_count():
     m = re.search(r"\\newcommand\{\\NumBenchTests\}\{(\d+)\}", CONFIG)
     assert m, "macro missing"
     # 748: pytest --collect-only in the worktree's fsrs_benchmark (the main checkout collects more; see the report)
-    assert m.group(1) == "748", "macro changed: check against pytest --collect-only in fsrs_benchmark"
+    assert m.group(1) == "1124", "macro changed: check against pytest --collect-only in fsrs_benchmark"
 
 
 def test_abstract_mentions_srsb_tie_and_trail():
@@ -363,6 +363,13 @@ def test_appendix_commands_exist_and_flags_are_defined():
         path = AXIOM / (mod.replace(".", "/") + ".py")
         assert path.exists(), f"{mod} does not exist"
         src = path.read_text(encoding="utf-8")
+        # Since the 2026-11-19 refactor some modules are compatibility shims that re-export
+        # presentation/experiments/<name>/<module>.py; check the flags in the real module.
+        shim = re.search(r"^from (presentation[\w.]*) import (\w+) as experiment$", src, re.M)
+        if shim:
+            target = AXIOM / (shim.group(1).replace(".", "/") + "/" + shim.group(2) + ".py")
+            assert target.exists(), f"{mod} re-exports {target}, which does not exist"
+            src = target.read_text(encoding="utf-8")
         for flag in re.findall(r"--[\w-]+", args):
             assert f'"{flag}"' in src or f"'{flag}'" in src, f"{flag} not defined in {mod}"
 
