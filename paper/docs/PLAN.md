@@ -121,6 +121,28 @@ anonymous, double-blind.
 - 3.3 Introduction, related work and methods.
 - 3.4 Results, discussion, limitations and abstract.
 
+### Phase 5: GBDT + learned FSRS experiments (user request 2026-11-17) — IN PROGRESS
+These are two variants of GBDT whose FSRS state is learned instead of fixed at the defaults.
+- Selection uses VALIDATION only (the EVALUATION 11.3 split: each model fits on the first 80% of train days
+  and is validated on the last 20%). The test set is not touched, because it has already been looked at twice.
+  Results are exploratory; any test run needs the user's approval.
+- **Baseline for both:** the frozen GBDT (default-weight FSRS features), scored on the same validation rows.
+- **5.A Two-stage.** Fit FSRSModel(optimize=True) per user on validation-FIT rows only. Replay each card with
+  its user's weights to get the FSRS features, then train the frozen GBDT on them.
+  - Code: a `fsrs_params` option in gbdt.py and `experiments/run_val_gbdt_fsrsopt.py`.
+- **5.B Joint, by alternating optimisation.**
+  - The FSRS-6 forgetting curve and state updates are written in torch; reuse ours_v2's FSRS-form code.
+  - Shared 21 weights w. The model output is p = sigmoid(logit R_w + F(x)), where F is the GBDT margin.
+  - Round 0: w = defaults. Each round, (1) train the GBDT with init_score = logit R_w and features from
+    the w-replay, then (2) refit w by gradient descent on the FIT-row log loss with F fixed.
+  - Run 3 rounds, with early stopping on a fit-row holdout of users, not on validation.
+  - Code: `experiments/run_val_gbdt_joint.py`.
+- Both scripts are self-contained on Kaggle: they download Anki users with the HF_TOKEN secret and build the
+  Duolingo dev sample (5,000 users) from the csv.gz. Both need tests (no validation row reaches any fit; the
+  learned weights feed the replay) and a local smoke test on 5 users.
+- Kaggle: one notebook per variant, run in parallel. Report the validation log loss vs baseline with a paired
+  user-bootstrap CI, on Anki (100 users) and the Duolingo dev sample.
+
 ### Phase 4: Polish — DONE (2026-11-17, report: reports/FINAL.md, proofread: reports/proofread.md)
 Page limit, an anonymity check, a check that every number traces back to FACTS.md,
 a proofread, and a de-anonymised arXiv version.

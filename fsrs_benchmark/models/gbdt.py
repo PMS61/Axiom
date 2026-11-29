@@ -217,7 +217,7 @@ def _fold_of(values, n_folds=N_FOLDS):
     return (pd.util.hash_array(np.asarray(values, dtype=np.int64)) % np.uint64(n_folds)).astype(np.int64)
 
 
-def base_features(events, span=20, user_group="auto"):
+def base_features(events, span=20, user_group="auto", fsrs_params=None):
     """Past-only features for EVERY row of `events`, a DataFrame aligned with events.index.
 
     Row t's features depend only on reviews of its card / its user strictly before t (in event_id
@@ -252,7 +252,17 @@ def base_features(events, span=20, user_group="auto"):
     # lexeme in the full Duolingo file); without ts every row is its own group (Anki: per-row).
     ckey = ev["ts"].to_numpy(np.int64) if "ts" in ev.columns else np.arange(n, dtype=np.int64)
     card_out = np.empty((n, 16))
-    card_out[order] = _card_kernel(key[order], ckey[order], el[order], rating[order], yv[order], day[order], W)
+    if fsrs_params is None:
+        card_out[order] = _card_kernel(key[order], ckey[order], el[order], rating[order], yv[order], day[order], W)
+    else:
+        # Experiment (branch exp/gbdt-learned-fsrs): replay each user's cards with that user's FSRS weights.
+        # `order` sorts by (user, card, time), so each user's rows form one contiguous block of `order`.
+        uo = uid[order]
+        bounds = np.flatnonzero(np.diff(uo)) + 1
+        for blk in np.split(np.arange(n), bounds):
+            o = order[blk]
+            w_u = np.asarray(fsrs_params.get(int(uo[blk[0]]), W), dtype=np.float64)
+            card_out[o] = _card_kernel(key[o], ckey[o], el[o], rating[o], yv[o], day[o], w_u)
 
     inform = (~first) & (el >= 1)
     user_out = _user_kernel(uid, gkey, day, yv.astype(np.float64), inform, float(span))
