@@ -31,8 +31,16 @@ d29dd07 … through the Phase 4 commit. See `git log --oneline` from d29dd07 onw
 - **Pages.** Both PDFs: body on pages 1-10, references on pages 10-11. This supersedes the 2026-11-17 page count above. The abstract is 236 words (pdftotext of main.pdf, the words between ABSTRACT and Keywords).
 - **Pre-registered result.** A benchmark-tuned LightGBM (63 leaves, 78 past-only features) with a per-user online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users (scored once). It is second among the published models, behind RWKV-Instant (0.2828). Paired differences with 99% user-bootstrap intervals: minus the GBDT alone -0.0052 [-0.0067, -0.0042]; minus RWKV-Curve -0.0143 [-0.0195, -0.0101]; minus FSRS-6 -0.0384 [-0.0442, -0.0333]; minus RWKV-Instant +0.0171 [+0.0154, +0.0191].
 - **Validation gap (validation users 8001-8100 only, no test user).** RWKV-Instant's inputs matter most for sibling structure (+0.0150 when the ids are replaced), then exact timing and review state. On 87 users with reproduced predictions, keyed recall statistics and the per-user online layer together close 55% of the gap (weighted log loss difference against RWKV-Instant 0.0169 to 0.0075). Keyed statistics alone close less (0.0169 to 0.0086). They narrow the gap but do not close it. The RWKV-Instant ablations use 34 users; the sibling effect is an upper bound.
-- **Claims not made.** No claim of beating or tying RWKV-Instant; no speed numbers; no test-set claim for keyed statistics.
+- **Claims not made.** No claim of beating or tying RWKV-Instant; no test-set claim for keyed statistics. (Speed numbers were added on 2026-11-27, see below.)
 - **Detail.** `paper/docs/reports/phase-5.md`.
+
+## 2026-11-27 / 2026-11-29 update (after the freeze)
+- **Second test set.** The frozen final model scored once on srs-benchmark users 1001-2000: weighted log loss 0.2962, same order (RWKV-Instant ahead by +0.0160 [+0.0143, +0.0177]; ahead of RWKV-Curve by -0.0121 [-0.0175, -0.0078]). In Results and the Conclusion.
+- **Speed.** The final model compiled with lleaves gives identical predictions and runs about 19.4 µs per review on one CPU thread, against 0.1 µs for compiled FSRS-6. In the Discussion.
+- **Two last validation attempts (negative).** Sibling windows -0.0006 [-0.0013, -0.0001]; a 107,073-parameter Transformer 0.3136 alone, -0.0009 [-0.0023, +0.0004] in a blend. In Results.
+- **Learned FSRS in GBDT (validation only, added 2026-11-29).** Per-user optimised FSRS-6 state (two-stage) ties the frozen GBDT; joint FSRS+GBDT fitting is slightly worse (Anki +0.0011, Duolingo +0.0023). It replaces the old "hybrid is a natural next step" sentence in the Discussion. Facts in the hand-written section of FACTS.md; the Duolingo numbers come from the Kaggle run recorded in EXP-learned-fsrs-RESULTS.md.
+- **Pages.** Body still on pages 1-10, references 10-11. `check_paper.py`: 0 problems.
+- **Branch.** Everything is on BayesianScheduler (merged 2026-11-29); the exp/* branches are superseded.
 
 ### Only the user can do
 - Author order, emails, the supervisor's name and the acknowledgements in `paper/main_camera.tex` (all TBD).
