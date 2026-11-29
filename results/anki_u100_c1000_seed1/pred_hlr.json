@@ -1,0 +1,11 @@
+{
+  "n_users": 100,
+  "max_cards": 1000,
+  "seed": 1,
+  "scored_event_sha256": "2ed075ca532c0b1171e85a99df239f7d15d87a5b73025106470514ae53ad3a39",
+  "details": {
+    "fit_seconds": 100.446,
+    "predict_seconds": 0.325,
+    "epochs": 1000
+  }
+}

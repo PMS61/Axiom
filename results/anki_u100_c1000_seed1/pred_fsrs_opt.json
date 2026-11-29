@@ -1,0 +1,17 @@
+{
+  "n_users": 100,
+  "max_cards": 1000,
+  "seed": 1,
+  "scored_event_sha256": "2ed075ca532c0b1171e85a99df239f7d15d87a5b73025106470514ae53ad3a39",
+  "details": {
+    "fit_seconds": 1461.649,
+    "predict_seconds": 50.804,
+    "fallback_count": 4,
+    "fallback_users": [
+      198,
+      5341,
+      5811,
+      7168
+    ]
+  }
+}

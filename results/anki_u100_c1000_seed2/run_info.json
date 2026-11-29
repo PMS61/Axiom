@@ -1,0 +1,143 @@
+{
+  "run_name": "anki_u100_c1000_seed2",
+  "dataset": "anki",
+  "args": {
+    "n_users": 100,
+    "max_cards": 1000,
+    "seed": 2,
+    "iters": 2000,
+    "burn": 1000,
+    "models": [
+      "fsrs_default",
+      "fsrs_opt",
+      "hlr",
+      "ours_v3",
+      "gbdt"
+    ],
+    "run_name": "anki_u100_c1000_seed2",
+    "data_dir": "data/anki10k",
+    "out_dir": "results",
+    "workers": 4,
+    "resume": true,
+    "dataset": "anki",
+    "duolingo_path": "data/duolingo/settles.acl16.learning_traces.13m.csv.gz",
+    "min_user_rows": 100,
+    "device": "auto",
+    "thin": 4
+  },
+  "git": {
+    "commit": null,
+    "dirty": null
+  },
+  "packages": {
+    "fsrs": "6.3.2",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "torch": "2.11.0+cpu",
+    "numba": "0.61.2",
+    "python": "3.13.18"
+  },
+  "counts": {
+    "users": 100,
+    "cards": 99396,
+    "events": 813877,
+    "train": 647828,
+    "test": 166049,
+    "scored": 108276
+  },
+  "users_zero_train": [],
+  "models": {
+    "fsrs_default": {
+      "fit_seconds": 0.042,
+      "predict_seconds": 51.289,
+      "resumed": false
+    },
+    "fsrs_opt": {
+      "fit_seconds": 1447.604,
+      "predict_seconds": 51.273,
+      "fallback_count": 6,
+      "fallback_users": [
+        547,
+        6887,
+        6908,
+        7436,
+        8293,
+        9287
+      ],
+      "resumed": false
+    },
+    "hlr": {
+      "fit_seconds": 101.589,
+      "predict_seconds": 0.329,
+      "epochs": 1000,
+      "resumed": false
+    },
+    "ours_v3": {
+      "fit_seconds": 31.82,
+      "predict_seconds": 0.927,
+      "hyperparams": {
+        "effects": [
+          "s0",
+          "growth",
+          "decay",
+          "fail",
+          "bias",
+          "d0"
+        ],
+        "epochs": 20,
+        "lr": 0.03,
+        "z_lr": null,
+        "fit_steps": 64,
+        "chunk_cards": 15000,
+        "seed": 2,
+        "process_noise": false,
+        "calibrate": false,
+        "card_effect": false,
+        "prior_w": 0.0,
+        "tau_init": 0.3,
+        "z_prior": 1.0,
+        "lex_effects": [],
+        "lag": true,
+        "card_bias": true,
+        "use_dt": false,
+        "lex_lr": null,
+        "lex_tau": null,
+        "tau_pen": 300.0,
+        "card_tau": 0.2,
+        "lex_pen": 0.0
+      },
+      "resumed": false
+    },
+    "gbdt": {
+      "fit_seconds": 29.088,
+      "predict_seconds": 3.984,
+      "hyperparams": {
+        "groups": [
+          "gap",
+          "dt",
+          "card",
+          "fsrs",
+          "user",
+          "lexeme"
+        ],
+        "num_leaves": 15,
+        "learning_rate": 0.02,
+        "min_data_in_leaf": 100,
+        "feature_fraction": 0.8,
+        "lambda_l2": 1.0,
+        "train_rows": "nonfirst",
+        "holdout_frac": 0.15,
+        "max_rounds": 2000,
+        "patience": 50,
+        "m_user": 3.0,
+        "m_lex": 3.0,
+        "span": 20,
+        "user_group": "row",
+        "seed": 2
+      },
+      "resumed": false
+    }
+  },
+  "total_seconds": 1785.614,
+  "finished_at": "2026-11-15T15:15:31+00:00"
+}

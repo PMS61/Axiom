@@ -1,0 +1,58 @@
+{
+  "n_users": 100,
+  "max_cards": 1000,
+  "seed": 1,
+  "scored_event_sha256": "2ed075ca532c0b1171e85a99df239f7d15d87a5b73025106470514ae53ad3a39",
+  "hyperparams": {
+    "groups": [
+      "gap",
+      "dt",
+      "card",
+      "fsrs",
+      "user",
+      "lexeme"
+    ],
+    "num_leaves": 15,
+    "learning_rate": 0.02,
+    "min_data_in_leaf": 100,
+    "feature_fraction": 0.8,
+    "lambda_l2": 1.0,
+    "train_rows": "nonfirst",
+    "holdout_frac": 0.15,
+    "max_rounds": 2000,
+    "patience": 50,
+    "m_user": 3.0,
+    "m_lex": 3.0,
+    "span": 20,
+    "user_group": "row",
+    "seed": 1
+  },
+  "details": {
+    "fit_seconds": 35.205,
+    "predict_seconds": 4.856,
+    "hyperparams": {
+      "groups": [
+        "gap",
+        "dt",
+        "card",
+        "fsrs",
+        "user",
+        "lexeme"
+      ],
+      "num_leaves": 15,
+      "learning_rate": 0.02,
+      "min_data_in_leaf": 100,
+      "feature_fraction": 0.8,
+      "lambda_l2": 1.0,
+      "train_rows": "nonfirst",
+      "holdout_frac": 0.15,
+      "max_rounds": 2000,
+      "patience": 50,
+      "m_user": 3.0,
+      "m_lex": 3.0,
+      "span": 20,
+      "user_group": "row",
+      "seed": 1
+    }
+  }
+}

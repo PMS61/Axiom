@@ -1,0 +1,15 @@
+reference,model,users,users_lower_log_loss,share
+fsrs_opt,const_global,100,14,0.14
+fsrs_opt,const_user,100,26,0.26
+fsrs_opt,const_user_smooth,100,26,0.26
+fsrs_opt,fsrs_default,100,20,0.2
+fsrs_opt,hlr,100,8,0.08
+fsrs_opt,ours_v3,100,70,0.7
+fsrs_opt,gbdt,100,75,0.75
+const_user_smooth,const_global,100,27,0.27
+const_user_smooth,const_user,100,43,0.43
+const_user_smooth,fsrs_default,100,66,0.66
+const_user_smooth,fsrs_opt,100,74,0.74
+const_user_smooth,hlr,100,9,0.09
+const_user_smooth,ours_v3,100,82,0.82
+const_user_smooth,gbdt,100,90,0.9

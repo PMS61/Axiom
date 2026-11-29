@@ -1,0 +1,72 @@
+{
+  "n_users": 100,
+  "max_cards": 1000,
+  "seed": 1,
+  "scored_event_sha256": "2ed075ca532c0b1171e85a99df239f7d15d87a5b73025106470514ae53ad3a39",
+  "hyperparams": {
+    "effects": [
+      "s0",
+      "growth",
+      "decay",
+      "fail",
+      "bias",
+      "d0"
+    ],
+    "epochs": 20,
+    "lr": 0.03,
+    "z_lr": null,
+    "fit_steps": 64,
+    "chunk_cards": 15000,
+    "seed": 1,
+    "process_noise": false,
+    "calibrate": false,
+    "card_effect": false,
+    "prior_w": 0.0,
+    "tau_init": 0.3,
+    "z_prior": 1.0,
+    "lex_effects": [],
+    "lag": true,
+    "card_bias": true,
+    "use_dt": false,
+    "lex_lr": null,
+    "lex_tau": null,
+    "tau_pen": 300.0,
+    "card_tau": 0.2,
+    "lex_pen": 0.0
+  },
+  "details": {
+    "fit_seconds": 30.823,
+    "predict_seconds": 3.149,
+    "hyperparams": {
+      "effects": [
+        "s0",
+        "growth",
+        "decay",
+        "fail",
+        "bias",
+        "d0"
+      ],
+      "epochs": 20,
+      "lr": 0.03,
+      "z_lr": null,
+      "fit_steps": 64,
+      "chunk_cards": 15000,
+      "seed": 1,
+      "process_noise": false,
+      "calibrate": false,
+      "card_effect": false,
+      "prior_w": 0.0,
+      "tau_init": 0.3,
+      "z_prior": 1.0,
+      "lex_effects": [],
+      "lag": true,
+      "card_bias": true,
+      "use_dt": false,
+      "lex_lr": null,
+      "lex_tau": null,
+      "tau_pen": 300.0,
+      "card_tau": 0.2,
+      "lex_pen": 0.0
+    }
+  }
+}
