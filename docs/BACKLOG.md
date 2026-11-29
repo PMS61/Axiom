@@ -37,3 +37,8 @@
 - The Phase 7 task 7.1 ensemble (v1 + v2 weighted, on validation) was not completed: the v1 validation fits are too slow locally (3-9 h).
 - A GRU sequence model (task 7.4) was not tried. It would need Kaggle GPU time.
 - Constant-recall baselines are still pending (add to `report.py` after Phase 5).
+
+## fx (feature-engineering push, 2026-11-20)
+- LOW features_x.py: pd.factorize gives -1 for a null card_id; numba kernels would index out of range (not in data). Guard/assert.
+- LOW features_x.py carddepth: max_success_gap sentinel -1 ignores a successful non-first review with elapsed_days -1 (not in data).
+- LOW val_plus.check_users guards only 1-1000; fx_eval guards its own users.

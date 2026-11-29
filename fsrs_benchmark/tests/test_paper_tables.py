@@ -21,7 +21,7 @@ def tables(tmp_path_factory):
     out = tmp_path_factory.mktemp("tables")
     make_tables.write_all(DATA, out)
     return {name: (out / name).read_text()
-            for name in ("overall.tex", "paired.tex", "seeds.tex", "srsb.tex")}
+            for name in ("overall.tex", "paired.tex", "seeds.tex", "srsb.tex", "srsb_gap.tex")}
 
 
 def _cells(text, label):
@@ -80,3 +80,41 @@ def test_srsb_cells_match_csv(tables):
     pdiff = pd.read_csv(DATA / "srsb_paired.csv").set_index("comparison").loc["GBDT - GRU"]
     assert float(pdiff["diff_logloss"]) < 0
     assert cells[4] == "$-$0.0123 [$-$0.0174, $-$0.0067]"
+
+
+def test_srsb_prereg_rows_match_test_csv(tables):
+    # Pre-registered test rows: unweighted LL, weighted LL, AUC unweighted from srsb_test.csv; dash last.
+    cells = _cells(tables["srsb.tex"], "+ online layer (ours, pre-registered)")
+    assert cells[1:4] == ["0.3049", "0.2999", "0.8013"]
+    assert cells[4] == "--"
+    cells = _cells(tables["srsb.tex"], "Benchmark-tuned GBDT (ours, pre-registered)")
+    assert cells[1:4] == ["0.3088", "0.3051", "0.7996"]
+    srsb = tables["srsb.tex"]
+    assert "\\midrule" in srsb[srsb.index("Benchmark-tuned GBDT (ours, pre-registered)"):srsb.index("GBDT (ours, pooled)")]
+    # the published rows are still there
+    assert _cells(tables["srsb.tex"], "Paper GBDT (ours, pooled)")[1] == "0.3211"
+
+
+def test_srsb_gap_table_cells_match_csv(tables):
+    text = tables["srsb_gap.tex"]
+    # table* (full width): the single-column version overflowed the EDM column by about 30pt
+    assert "\\begin{table*}[t]" in text and "\\end{table*}" in text
+    assert "\\label{tab:srsb_gap}" in text and "validation users 8001--8100 only" in text
+    # Each model is two rows: the value row, then its 99% CI row directly underneath.
+    lines = text.splitlines()
+
+    def rows(label):
+        i = next(k for k, ln in enumerate(lines) if ln.startswith(label + " &"))
+        return lines[i], lines[i + 1]
+
+    base, base_ci = rows("Base")
+    assert base == "Base & 0.3119 & -- & 0.2504 & $-$0.0169 \\\\"
+    assert "$-$0.0219," in base_ci and "$-$0.0125]" in base_ci
+    top, top_ci = rows("+ top-200")
+    assert top == "+ top-200 & 0.3064 & $-$0.0056 & 0.2437 & $-$0.0102 \\\\"
+    assert "$-$0.0083," in top_ci and "$-$0.0038]" in top_ci and "$-$0.0129," in top_ci
+    onl, onl_ci = rows("+ online")
+    assert onl == "+ online & 0.3035 & $-$0.0084 & 0.2410 & $-$0.0075 \\\\"
+    assert "$-$0.0113," in onl_ci and "$-$0.0063]" in onl_ci and "$-$0.0091," in onl_ci and "$-$0.0061]" in onl_ci
+    rwkv, _ = rows("RWKV-Instant")
+    assert rwkv == "RWKV-Instant & -- & -- & 0.2334 & -- \\\\"

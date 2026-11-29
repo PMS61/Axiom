@@ -1,0 +1,71 @@
+{
+ "users": [
+  8002,
+  8019,
+  8005,
+  8011,
+  8023
+ ],
+ "data": "data/anki10k",
+ "device": "cpu",
+ "threads": 1,
+ "repeats": 3,
+ "max_reviews": 0,
+ "ours": {
+  "per_user": [
+   {
+    "user": 8002,
+    "reviews": 7694,
+    "featurize_us": 18.4418944632597,
+    "gbdt_us": 143.27623199944827,
+    "online_us": 0.19183506618456272,
+    "total_us": 161.90996152889255
+   },
+   {
+    "user": 8019,
+    "reviews": 4962,
+    "featurize_us": 22.63866303973934,
+    "gbdt_us": 131.64627025290676,
+    "online_us": 0.25959089138901337,
+    "total_us": 154.54452418403514
+   },
+   {
+    "user": 8005,
+    "reviews": 157878,
+    "featurize_us": 6.508626572390588,
+    "gbdt_us": 162.6789778246738,
+    "online_us": 0.1217516943513928,
+    "total_us": 169.3093560914158
+   },
+   {
+    "user": 8011,
+    "reviews": 4788,
+    "featurize_us": 21.071665204489378,
+    "gbdt_us": 156.3998026318638,
+    "online_us": 0.2697531333678101,
+    "total_us": 177.74122096972096
+   },
+   {
+    "user": 8023,
+    "reviews": 303421,
+    "featurize_us": 6.354708820417024,
+    "gbdt_us": 163.16922637855188,
+    "online_us": 0.12809323677118736,
+    "total_us": 169.6520284357401
+   }
+  ],
+  "peak_rss_mb": 1241.4,
+  "size": {
+   "gbdt": {
+    "trees": 1047,
+    "leaves": 65961,
+    "internal_nodes": 64914,
+    "numbers": 390531,
+    "file_bytes": 7532018
+   },
+   "online_numbers": 6,
+   "features": 78,
+   "feature_cols_base": 27
+  }
+ }
+}

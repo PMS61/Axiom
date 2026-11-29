@@ -1,0 +1,59 @@
+{
+ "source": "results/srsb_beat/final2/test2_summary.md (Kaggle notebook3f6f101d42 v9, frozen final model, users 1001-2000 scored once)",
+ "n_users": 1000,
+ "users": "1001-2000",
+ "models": {
+  "GBDT + online layer (ours, final)": {
+   "LogLoss_u": 0.29899,
+   "LogLoss_w": 0.29615,
+   "AUC_u": 0.80101,
+   "AUC_w": 0.79208
+  },
+  "GBDT (stage 1)": {
+   "LogLoss_u": 0.30224,
+   "LogLoss_w": 0.30134,
+   "AUC_u": 0.79981,
+   "AUC_w": 0.78757
+  },
+  "RWKV-Instant": {
+   "LogLoss_u": 0.2815,
+   "LogLoss_w": 0.28018,
+   "AUC_u": 0.8288,
+   "AUC_w": 0.82137
+  },
+  "RWKV-Curve": {
+   "LogLoss_u": 0.32065,
+   "LogLoss_w": 0.30828,
+   "AUC_u": 0.76737,
+   "AUC_w": 0.77237
+  },
+  "FSRS-6": {
+   "LogLoss_u": 0.34689,
+   "LogLoss_w": 0.33238
+  }
+ },
+ "paired_ours_minus": {
+  "GBDT (stage 1)": [
+   -0.0052,
+   -0.007,
+   -0.0036
+  ],
+  "RWKV-Instant": [
+   0.016,
+   0.0143,
+   0.0177
+  ],
+  "RWKV-Curve": [
+   -0.0121,
+   -0.0175,
+   -0.0078
+  ],
+  "FSRS-6": [
+   -0.0362,
+   -0.0432,
+   -0.0307
+  ]
+ },
+ "ci": 0.99,
+ "n_boot": 1000
+}

@@ -141,3 +141,36 @@ a proofread, and a de-anonymised arXiv version.
 - **4.3 arXiv / camera-ready version.** Write `paper/main_camera.tex`, which reuses the sections with a
   real author block. Leave the professor's name and the author order as placeholders until the
   user gives them. Add an acknowledgements placeholder. Build both PDFs.
+
+## Phase 5: final srs-benchmark results (started 2026-11-22) — DONE (report: docs/reports/phase-5.md)
+
+Goal: add the pre-registered benchmark-test result and the validation-only gap analysis to the paper, keep it
+publishable (EDM full paper: 10 pages excluding references and acknowledgements; double-blind). The only source of
+new claims is `paper/docs/SRSB_FINAL_BRIEF.md`. Branch: current branch (`exp/srsb-fx`); commit locally, never push;
+commit with `git -c user.name=Amal-Verma -c user.email=abverma_b23@it.vjti.ac.in commit`, no AI trailers.
+
+**Task 5.1 Facts.** Extend `fsrs_benchmark/paper_export.py` with two new FACTS sections, `srsb_test` (brief §2)
+and `srsb_gap` (brief §3.1-3.2), each line ending `(source: <file>)`, written between `<!-- facts:NAME:start/end -->`
+markers like the existing `srsb` section, plus a CLI flag to run them; regenerate `paper/FACTS.md`; add tests in
+`fsrs_benchmark/tests/` (values read correctly from the result files, markers idempotent on a re-run, other
+sections unchanged). Done: FACTS.md has both sections with numbers equal to the brief; tests pass.
+
+**Task 5.2 Tables.** In `paper/scripts/make_tables.py`: (a) add two rows to `tables/srsb.tex` for the
+benchmark-tuned GBDT and GBDT + online layer (test values, brief §2), clearly labelled as pre-registered, keeping
+the existing rows; (b) new `tables/srsb_gap.tex`: validation gap table (brief §3.2: base, + top-200, + sibling and
+clock, + online layer; columns: 100-user weighted log loss, minus base [99% CI], 87-user weighted log loss, RWKV-
+Instant minus ours on 87 users), caption states "validation users only". Tables generated from data files written by
+5.1 (not hand-typed). Done: tables build, numbers match FACTS.md.
+
+**Task 5.3 Text.** Edit `paper/sections/`: results.tex (srs-benchmark subsection: the test result; new subsection
+on the remaining gap with the ablations and keyed statistics, `\input{tables/srsb_gap}`), models.tex (one short
+paragraph defining the benchmark-tuned GBDT, online layer and keyed statistics), abstract in main.tex and
+main_camera.tex, intro.tex contributions, discussion.tex, limitations.tex (validation-only; 87 of 100 users; ablation
+on 34 users, ids upper bound; one test look), conclusion.tex. Every number line followed by a `% FACTS:` comment
+like the existing ones. Keep body within 10 pages (trim wording elsewhere if needed). Done: `paper/build.sh` builds
+both PDFs; `.venv/bin/python paper/scripts/check_paper.py` reports 0 problems; no claim from brief §4.
+
+**Task 5.4 Publishability pass.** Anonymity of main.pdf (no names, VJTI, repo URLs), main_camera.tex in sync with
+main.tex, overfull boxes > 10 pt fixed, figure/table placement, references compile with no `?`, write
+`paper/docs/reports/phase-5.md` and update `paper/docs/reports/FINAL.md` (what changed, what only the user can do).
+Done: checker 0 problems, page count reported, verifier read the PDF pages that changed.

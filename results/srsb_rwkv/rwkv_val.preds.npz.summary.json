@@ -1,0 +1,13 @@
+{
+ "n_users": 87,
+ "n_rows": 1858515,
+ "rwkv_LL_w": 0.2334,
+ "gbdt_LL_w": 0.2521,
+ "rwkv_minus_gbdt": {
+  "diff": -0.01865,
+  "lo": -0.02345,
+  "hi": -0.01425,
+  "n_users": 87,
+  "wins_b": 85
+ }
+}

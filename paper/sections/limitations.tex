@@ -1,4 +1,4 @@
-\section{Limitations and Disclosures}
+\section{Limitations and Disclosures}\label{sec:limitations}
 We list every disclosure about how the results were produced.
 \begin{itemize}
 % PROTOCOL: 80th percentile split cutoff and bootstrap seed 0 (EVALUATION.md 4, 6). Not a result.
@@ -22,7 +22,7 @@ We list every disclosure about how the results were produced.
 % PROTOCOL: label threshold 0.5 (EVALUATION.md 10.1). Not a result.
 \item \textbf{Duolingo labels are thresholded.} A row counts as recalled when the recorded recall probability is at least 0.5. The Duolingo metrics therefore measure agreement with that threshold, not an observed yes or no answer, and FSRS sees only two grades.
 \item \textbf{HLR without lexeme features.} On both datasets our HLR has no per-lexeme features, which the official code has. On Duolingo the published model uses them, so our Duolingo HLR is weaker than the published one.
-\item \textbf{Users with no training rows.} On Duolingo, 64,254 of 115,222 users have no TRAIN rows; we call them zero-train users. Their cards are predicted from population-level parameters, and this affects v1, v2, v3 and both FSRS-6 variants. Of the zero-train users, 2,004 have scored test events; they are the subset reported in Section 5.
+\item \textbf{Users with no training rows.} On Duolingo, 64,254 of 115,222 users have no TRAIN rows; we call them zero-train users. Their cards are predicted from population-level parameters, and this affects v1, v2, v3 and both FSRS-6 variants. Of the zero-train users, 2,004 have scored test events; they are the subset reported in Section~\ref{sec:results}.
 % FACTS: Duolingo users with zero TRAIN rows: 64254 of 115222 users (docs/EVALUATION.md section 10.7(b)); Zero-train Duolingo users with scored test events: 2004 of the 64254 zero-train users
 \item \textbf{Validation and model coverage.} We have no full-Duolingo validation run: the Duolingo choices rest on a 5,000-user development sample. The GRU sequence model and the v1 plus v2 ensemble were not tried.
 % FACTS: Duolingo development sample for validation: 5000 users
@@ -30,8 +30,16 @@ We list every disclosure about how the results were produced.
 \item \textbf{Smoothing constant.} The constant (per user, smoothed) uses $m = 10$, chosen before the runs. We did not test other values.
 % FACTS: Constant floor smoothing pseudo-count: m = 10
 \item \textbf{srs-benchmark outlier rule.} The srs-benchmark applies a per-user outlier filter inside its feature code. Our protocol has no such filter, so the scored rows are not identical.
-\item \textbf{srs-benchmark training budget.} The pooled GBDT reached the 2,000-round cap, so early stopping never triggered. Its srs-benchmark numbers are therefore a lower bound.
+\item \textbf{Keyed statistics are validated only.} They were chosen by comparing variants on validation users 8001--8100, and they were never run on the test users.
+% FACTS: srs-benchmark validation gap (validation users 8001-8100 only, not the test users): Validation users 8001-8100, 100 users
+\item \textbf{Small comparison sets.} The RWKV-Instant comparison covers 87 of the 100 validation users, and the ablations cover 34 users. The sibling effect is an upper bound, as noted in Section~\ref{sec:srsb-gap}.
+% FACTS: srs-benchmark validation gap: RWKV-Instant, 87 users: weighted log loss 0.2334; RWKV-Instant input ablations, frozen published checkpoint (0.2189; 34 validation users)
+\item \textbf{One look per test set.} The benchmark-tuned model and its settings were pre-registered, and the test users were scored once. A second test set (ids 1001--2000) was scored once later.
+% FACTS: srs-benchmark after the freeze: Second test set: 1000 users (ids 1001-2000)
+\item \textbf{Benchmark training budget.} The paper GBDT reached the 2,000-round cap, so early stopping never triggered. Its srs-benchmark numbers are therefore a lower bound.
 % FACTS: srs-benchmark (results/srsb_1000): best_iter 2000, equal to the 2000-round cap, so early stopping did not trigger
-\item \textbf{One training pool.} The srs-benchmark GBDT uses one training pool, 450 fit users and 50 holdout users, and it is evaluated on 1,000 of the 9,999 users in the collection.
+\item \textbf{Benchmark-tuned training pool.} The benchmark-tuned model was fitted on 270 users and early-stopped on 30 holdout users, all from ids 2001--2300.
+% FACTS: srs-benchmark pre-registered test: Train users: 300 ids (2001-2300), of which 270 fit and 30 holdout
+\item \textbf{One training pool.} The paper GBDT uses one training pool, 450 fit users and 50 holdout users, and it is evaluated on 1,000 of the 9,999 users in the collection.
 % FACTS: srs-benchmark (results/srsb_1000): train users 450 fit + 50 holdout; eval users 1000; Anki collection users 9,999 (docs/SRS_BENCHMARK.md)
 \end{itemize}

@@ -1,0 +1,6 @@
+{'user': 8002, 'reviews': 7694, 'fsrs6_numba_us': 0.068, 'pyfsrs_us': 429.0}
+{'user': 8019, 'reviews': 4962, 'fsrs6_numba_us': 0.093, 'pyfsrs_us': 413.6}
+{'user': 8005, 'reviews': 157949, 'fsrs6_numba_us': 0.102, 'pyfsrs_us': 141.4}
+{'user': 8011, 'reviews': 4788, 'fsrs6_numba_us': 0.111, 'pyfsrs_us': 287.5}
+{'user': 8023, 'reviews': 303421, 'fsrs6_numba_us': 0.1, 'pyfsrs_us': 197.7}
+{"ALL_numba_us": 0.1, "ALL_pyfsrs_us": 186.0}

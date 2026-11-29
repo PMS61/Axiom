@@ -1,4 +1,4 @@
-\section{Data and Protocol}
+\section{Data and Protocol}\label{sec:protocol}
 \subsection{Datasets}
 % PROTOCOL: dataset name anki-revlogs-10k (not a result).
 The Anki data is the public anki-revlogs-10k collection \cite{ankirevlogs10k}.
@@ -86,4 +86,4 @@ On the Duolingo development sample, the frozen GBDT's validation log loss was 0.
 The fix groups rows by timestamp, so a row only uses reviews with strictly earlier timestamps.
 Anki reviews are timed one by one and are already in order, so Anki uses per-row updates.
 The same grouping applies to rows of one card that share a timestamp.
-Section 7 lists this leak as a disclosure.
+Section~\ref{sec:limitations} lists this leak as a disclosure.

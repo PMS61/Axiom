@@ -1,7 +1,7 @@
 # Research paper: final report (2026-11-17)
 
 ## What exists
-- **Anonymous submission PDF**: `paper/build/main.pdf`, 10 pages. The body runs to page 9 and the references fill pages 9-10. The abstract is 199 words, and the paper uses the official EDM template.
+- **Anonymous submission PDF**: `paper/build/main.pdf`, 10 pages. The body ended on page 9 at that date; after the 2026-11-22 update it ends on page 10 (see below). The abstract is 199 words, and the paper uses the official EDM template.
 - **Camera-ready PDF**: `paper/build/main_camera.pdf`, 10 pages. It has the author block (Amal Verma, Vedaang Pagnis, Prathamesh Sankhe and Vaishvi Khandelwal of VJTI, Mumbai), but the author order, the emails, the supervisor's name, the acknowledgements and the code link are all placeholders (TBD).
 - **Working title**: "Beating the Floor: A Leakage-Audited Benchmark of Recall Prediction for Spaced Repetition".
 - **Build**: `cd paper && ./build.sh` builds both PDFs. `.venv/bin/python paper/scripts/check_paper.py` then checks that every number traces to `paper/FACTS.md`, that every number line is tagged, that nothing de-anonymises the submission, and the page count.
@@ -26,6 +26,20 @@
 
 ## Commits (local, BayesianScheduler, NOT pushed)
 d29dd07 … through the Phase 4 commit. See `git log --oneline` from d29dd07 onwards.
+
+## 2026-11-22 update (Phase 5: final srs-benchmark results)
+- **Pages.** Both PDFs: body on pages 1-10, references on pages 10-11. This supersedes the 2026-11-17 page count above. The abstract is 236 words (pdftotext of main.pdf, the words between ABSTRACT and Keywords).
+- **Pre-registered result.** A benchmark-tuned LightGBM (63 leaves, 78 past-only features) with a per-user online layer reaches weighted log loss 0.2999 on 1,000 srs-benchmark test users (scored once). It is second among the published models, behind RWKV-Instant (0.2828). Paired differences with 99% user-bootstrap intervals: minus the GBDT alone -0.0052 [-0.0067, -0.0042]; minus RWKV-Curve -0.0143 [-0.0195, -0.0101]; minus FSRS-6 -0.0384 [-0.0442, -0.0333]; minus RWKV-Instant +0.0171 [+0.0154, +0.0191].
+- **Validation gap (validation users 8001-8100 only, no test user).** RWKV-Instant's inputs matter most for sibling structure (+0.0150 when the ids are replaced), then exact timing and review state. On 87 users with reproduced predictions, keyed recall statistics and the per-user online layer together close 55% of the gap (weighted log loss difference against RWKV-Instant 0.0169 to 0.0075). Keyed statistics alone close less (0.0169 to 0.0086). They narrow the gap but do not close it. The RWKV-Instant ablations use 34 users; the sibling effect is an upper bound.
+- **Claims not made.** No claim of beating or tying RWKV-Instant; no speed numbers; no test-set claim for keyed statistics.
+- **Detail.** `paper/docs/reports/phase-5.md`.
+
+### Only the user can do
+- Author order, emails, the supervisor's name and the acknowledgements in `paper/main_camera.tex` (all TBD).
+- The code-release link, for the camera-ready version only.
+- Check the EDM 2027 call when it is published, since the page limit and format rules are taken from the 2026 call.
+- Revoke the Kaggle / Hugging Face token used for the remote runs, once the runs are finished.
+- Commit and push: the work is uncommitted for the orchestrator to commit, and nothing has been pushed.
 
 ## What is missing / only the user can do
 - **The EDM 2027 call for papers.** Check the page limit, the deadlines (expected around 8 Feb 2027 for abstracts and 15 Feb 2027 for papers) and the anonymity rules once the call is published. The paper currently has 9 body pages.

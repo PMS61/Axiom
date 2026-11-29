@@ -1,0 +1,374 @@
+{
+ "H_y": 0.4094984252124478,
+ "n_rows": 859012,
+ "relevance": {
+  "el": 0.00186,
+  "log_el": 0.00186,
+  "same_day": 0.0,
+  "card_n": 0.00545,
+  "card_lapses": 0.02815,
+  "card_rate": 0.04161,
+  "g1": 0.01049,
+  "g2": 0.01409,
+  "g3": 0.01251,
+  "y1": 0.01021,
+  "y2": 0.01376,
+  "y3": 0.0124,
+  "gap1": 0.00935,
+  "gap2": 0.00639,
+  "gap3": 0.00706,
+  "since_first": 0.00087,
+  "f_S": 0.04128,
+  "f_D": 0.02773,
+  "f_R": 0.06018,
+  "f_logitR": 0.06018,
+  "f_el_over_S": 0.0603,
+  "u_n": 0.00085,
+  "u_rate": 0.03241,
+  "u_rate_inf": 0.04348,
+  "u_recent": 0.07346,
+  "u_day_n": 0.00059,
+  "u_since_last": 0.0,
+  "el_frac": 0.00188,
+  "log_el_frac": 0.00188,
+  "f_R_secs": 0.05964,
+  "n_today": 0.00059,
+  "n_first_today": 0.00018,
+  "rate_today": 0.0606,
+  "lapses_today": 0.0273,
+  "u_last5": 0.05215,
+  "rows_since_card": 0.00074,
+  "dur_card_last": 0.00144,
+  "dur_card_mean": 0.00203,
+  "dur_user_mean": 0.0018,
+  "dur_card_last_rel": 0.0018,
+  "dur_user_prev": 0.00154,
+  "rc1": 0.02815,
+  "rc2": 0.00104,
+  "rc3": 0.00094,
+  "rc4": 0.00073,
+  "card_max_gap": 0.00211,
+  "state": 0.00184,
+  "sib_n": 0.00195,
+  "sib_last_y": 0.00314,
+  "sib_days_since": 0.001,
+  "sib_rate": 0.00553,
+  "deck_n": 0.00079,
+  "deck_rate": 0.03952,
+  "preset_n": 0.00065,
+  "preset_rate": 0.03272,
+  "parent_n": 0.00058,
+  "parent_rate": 0.03641,
+  "ewm10": 0.07202,
+  "ewm50": 0.07462,
+  "ewm200": 0.06796,
+  "ewm1000": 0.05799,
+  "resid_mean": 0.03479,
+  "resid_ewm100": 0.05496,
+  "resid_gap_mean": 0.0322,
+  "gap_bkt_rate": 0.05351,
+  "gap_bkt_n": 0.00082,
+  "cnt_bkt_rate": 0.04489,
+  "cnt_bkt_n": 0.00046,
+  "g1_rate": 0.04831,
+  "g1_n": 0.00051,
+  "state_rate": 0.04771,
+  "state_n": 0.00091,
+  "card_ewm3": 0.02777,
+  "card_mean_loggap": 0.00959,
+  "card_r4": 0.01124,
+  "card_r5": 0.00965,
+  "card_gap4": 0.00656,
+  "card_gap5": 0.00716
+ },
+ "mrmr_order": [
+  "ewm50",
+  "rc4",
+  "same_day",
+  "f_R_secs",
+  "u_since_last",
+  "y1",
+  "sib_last_y",
+  "dur_card_last_rel",
+  "resid_gap_mean",
+  "n_first_today",
+  "u_last5",
+  "rc2",
+  "state",
+  "dur_user_prev",
+  "cnt_bkt_n",
+  "y2",
+  "cnt_bkt_rate",
+  "rows_since_card",
+  "card_gap5",
+  "lapses_today",
+  "dur_card_mean",
+  "sib_rate",
+  "resid_ewm100",
+  "y3",
+  "deck_n",
+  "g1",
+  "card_lapses",
+  "el",
+  "gap_bkt_n",
+  "gap_bkt_rate",
+  "dur_user_mean",
+  "ewm10",
+  "u_day_n",
+  "sib_days_since",
+  "card_r4",
+  "dur_card_last",
+  "g1_rate",
+  "f_el_over_S",
+  "sib_n",
+  "rate_today",
+  "g2",
+  "g1_n",
+  "card_r5",
+  "card_rate",
+  "card_mean_loggap",
+  "ewm1000",
+  "u_recent",
+  "state_n",
+  "rc3",
+  "resid_mean",
+  "parent_n",
+  "card_gap4",
+  "el_frac",
+  "state_rate",
+  "n_today",
+  "g3",
+  "rc1",
+  "f_S",
+  "ewm200",
+  "preset_n",
+  "gap1",
+  "f_R",
+  "u_rate",
+  "u_n",
+  "since_first",
+  "deck_rate",
+  "gap3",
+  "u_rate_inf",
+  "card_ewm3",
+  "log_el",
+  "f_logitR",
+  "gap2",
+  "parent_rate",
+  "f_D",
+  "log_el_frac",
+  "preset_rate",
+  "card_max_gap",
+  "card_n"
+ ],
+ "clusters": {
+  "13": [
+   "el",
+   "log_el",
+   "el_frac",
+   "log_el_frac"
+  ],
+  "52": [
+   "same_day"
+  ],
+  "28": [
+   "card_n",
+   "gap3",
+   "card_r4"
+  ],
+  "25": [
+   "card_lapses",
+   "f_D",
+   "rc1"
+  ],
+  "26": [
+   "card_rate"
+  ],
+  "16": [
+   "g1",
+   "y1"
+  ],
+  "21": [
+   "g2",
+   "y2",
+   "card_ewm3"
+  ],
+  "27": [
+   "g3",
+   "y3",
+   "gap2"
+  ],
+  "22": [
+   "gap1",
+   "card_max_gap"
+  ],
+  "14": [
+   "since_first"
+  ],
+  "24": [
+   "f_S"
+  ],
+  "18": [
+   "f_R",
+   "f_logitR",
+   "f_el_over_S",
+   "f_R_secs"
+  ],
+  "8": [
+   "u_n"
+  ],
+  "40": [
+   "u_rate"
+  ],
+  "37": [
+   "u_rate_inf"
+  ],
+  "46": [
+   "u_recent",
+   "u_last5",
+   "ewm10"
+  ],
+  "6": [
+   "u_day_n",
+   "n_today"
+  ],
+  "53": [
+   "u_since_last"
+  ],
+  "7": [
+   "n_first_today"
+  ],
+  "44": [
+   "rate_today"
+  ],
+  "45": [
+   "lapses_today"
+  ],
+  "15": [
+   "rows_since_card"
+  ],
+  "1": [
+   "dur_card_last"
+  ],
+  "3": [
+   "dur_card_mean"
+  ],
+  "4": [
+   "dur_user_mean"
+  ],
+  "2": [
+   "dur_card_last_rel"
+  ],
+  "5": [
+   "dur_user_prev"
+  ],
+  "31": [
+   "rc2"
+  ],
+  "19": [
+   "rc3"
+  ],
+  "17": [
+   "rc4"
+  ],
+  "20": [
+   "state"
+  ],
+  "32": [
+   "sib_n",
+   "sib_last_y",
+   "sib_days_since",
+   "sib_rate"
+  ],
+  "34": [
+   "deck_n"
+  ],
+  "33": [
+   "deck_rate",
+   "preset_rate",
+   "parent_rate"
+  ],
+  "36": [
+   "preset_n"
+  ],
+  "35": [
+   "parent_n"
+  ],
+  "47": [
+   "ewm50"
+  ],
+  "48": [
+   "ewm200"
+  ],
+  "49": [
+   "ewm1000"
+  ],
+  "41": [
+   "resid_mean"
+  ],
+  "50": [
+   "resid_ewm100"
+  ],
+  "51": [
+   "resid_gap_mean"
+  ],
+  "43": [
+   "gap_bkt_rate"
+  ],
+  "12": [
+   "gap_bkt_n"
+  ],
+  "42": [
+   "cnt_bkt_rate"
+  ],
+  "10": [
+   "cnt_bkt_n"
+  ],
+  "39": [
+   "g1_rate"
+  ],
+  "11": [
+   "g1_n"
+  ],
+  "38": [
+   "state_rate"
+  ],
+  "9": [
+   "state_n"
+  ],
+  "23": [
+   "card_mean_loggap"
+  ],
+  "29": [
+   "card_r5",
+   "card_gap4"
+  ],
+  "30": [
+   "card_gap5"
+  ]
+ },
+ "topk": {
+  "5": {
+   "val_logloss_w": 0.32903,
+   "best_iter": 190
+  },
+  "10": {
+   "val_logloss_w": 0.32413,
+   "best_iter": 161
+  },
+  "20": {
+   "val_logloss_w": 0.3202,
+   "best_iter": 233
+  },
+  "40": {
+   "val_logloss_w": 0.31655,
+   "best_iter": 552
+  },
+  "78": {
+   "val_logloss_w": 0.31406,
+   "best_iter": 649
+  }
+ },
+ "fit_rows": 1731083,
+ "note": "val log loss = row-weighted over 8001-8100 test rows = size-weighted user mean"
+}

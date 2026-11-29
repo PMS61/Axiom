@@ -26,3 +26,20 @@
 - (6.1) data.download_side_tables: hf_hub_download with local_dir leaves a .cache folder in out_dir.
 - (LOW, Phase 8) curve.py since_first_j = since_first(i) - el(i): exact only while elapsed_days equals the day difference (held on users 2001, 8002); use row j's since_first instead.
 - (LOW, Phase 8) curve.py: `state` classed FROM_J (conservative); document the choice.
+
+## Cheap sequence models (exp/srsb-seq), Phase 1 LOW items
+- seq/events.py `_ctx` calls R._init_worker, which resets the global R._W (another loader in the same process is clobbered).
+- seq/events.py log_user_gap_days spans reviews dropped by the max_seq_len*2 card cap (gap to the previous kept review); document.
+- seq/events.py `np.clip(state, 0, 4)` maps invalid states to 4 silently instead of raising.
+- seq/events.py cache files are created mode 0600 (mkstemp); chmod if the cache is shared.
+- seq/events.py `_read_cache` recomputes silently on a corrupt cache (no log line).
+- Pre-existing test failures found in the seq Phase 1 full-suite run (not seq code): test_moe.py::test_crossfit_scores_each_half_with_the_other_half_and_stays_in_range (8001-8006 in left set) and test_task52_54_verify.py::test_resume_config_records_thin_for_gpu_draws.
+- seq train(): max_events=32768 cuts long users (2301 uses ~19k of ~78k loss rows per epoch); revisit when sizing Kaggle runs.
+- seq/model_a.py: unused alias `ar_card`; update()/run_chunk() mutate the state dict in place (document); grade_head recomputes the trunk for aux_loss (reuse features); train.py keeps the graph of a no-loss chunk alive until the next chunk (memory only).
+- seq model A speed (1 thread, M + all switches): predict ~0.55 ms/review, train ~2.5 ms/review on CPU.
+- seq Phase 3 RISK: model B's synthetic check needed full-stream backprop (chunk 300 = whole stream); truncated chunks (75/150) failed. On real data a card's reviews are spread over thousands of events, so chunked training cuts the gradient through card memory for both A and B. Use the largest chunk that fits GPU memory and compare chunk lengths on validation.
+- (Phase 5, LOW) FACTS srsb_test / srsb_gap prose intro lines have no (source:), same convention as other sections.
+- (Phase 5, LOW) discussion.tex: PROTOCOL tag on the \needspace line is unnecessary.
+- (Phase 5, LOW) page 8: some white space at the foot of the left column before Discussion (\needspace).
+- (Phase 5, LOW) '13 largest users' is supported by results/srsb_rwkv/RESULTS.md (Coverage), not by a JSON file.
+- (Phase 5, LOW) tab:srsb caption is long; 'The paper GBDT is pooled' could be shortened.

@@ -1,0 +1,10 @@
+OURS (features + LightGBM + online layer), us per review, batch per user
+  user  reviews  featurize     GBDT   online    total
+  8002     7694       18.4   143.28     0.19    161.9
+  8019     4962       22.6   131.65     0.26    154.5
+  8005   157878        6.5   162.68     0.12    169.3
+  8011     4788       21.1   156.40     0.27    177.7
+  8023   303421        6.4   163.17     0.13    169.7
+   ALL   478743        6.9   162.29     0.13    169.3
+  size: GBDT 1047 trees, 65961 leaves, 390531 stored numbers, 7.53 MB file; online layer 6 weights; 78 GBDT features
+  peak RSS: 1241.4 MB
