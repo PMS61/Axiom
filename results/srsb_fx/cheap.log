@@ -1,0 +1,28 @@
+models [('base', 78), ('top10', 10), ('top20', 20), ('top30', 30), ('top50', 50)]; columns loaded 117 (33 mega)
+fit rows 3462289, holdout rows 537566, matrix (3462289, 117) (1.5 GB), 1.6 min
+fit base: 78 columns, best_iter 300, 1.7 min
+fit top10: 10 columns, best_iter 296, 0.6 min
+fit top20: 20 columns, best_iter 300, 0.8 min
+fit top30: 30 columns, best_iter 299, 0.9 min
+fit top50: 50 columns, best_iter 300, 1.2 min
+base_ol0.003 {'sel_LogLoss_w': 0.29443, 'minus_model': {'diff': -0.00272, 'lo': -0.00389, 'hi': -0.00183, 'n_users': 100, 'wins_b': 88}, 'minus_base': {'diff': -0.00272, 'lo': -0.00389, 'hi': -0.00183, 'n_users': 100, 'wins_b': 88}, 'LogLoss_w': 0.3118}
+base_ol0.01 {'sel_LogLoss_w': 0.29466, 'minus_model': {'diff': -0.00254, 'lo': -0.00385, 'hi': -0.00156, 'n_users': 100, 'wins_b': 75}, 'minus_base': {'diff': -0.00254, 'lo': -0.00385, 'hi': -0.00156, 'n_users': 100, 'wins_b': 75}, 'LogLoss_w': 0.312}
+base_ol0.03 {'sel_LogLoss_w': 0.29622, 'minus_model': {'diff': -0.00095, 'lo': -0.00253, 'hi': 0.00027, 'n_users': 100, 'wins_b': 53}, 'minus_base': {'diff': -0.00095, 'lo': -0.00253, 'hi': 0.00027, 'n_users': 100, 'wins_b': 53}, 'LogLoss_w': 0.3136}
+top10_ol0.003 {'sel_LogLoss_w': 0.29753, 'minus_model': {'diff': -0.00121, 'lo': -0.00176, 'hi': -0.00072, 'n_users': 100, 'wins_b': 84}, 'minus_base': {'diff': 0.00095, 'lo': -0.00163, 'hi': 0.00291, 'n_users': 100, 'wins_b': 25}, 'LogLoss_w': 0.3155}
+top10_ol0.01 {'sel_LogLoss_w': 0.29776, 'minus_model': {'diff': -0.00093, 'lo': -0.00166, 'hi': -0.00036, 'n_users': 100, 'wins_b': 79}, 'minus_base': {'diff': 0.00124, 'lo': -0.00151, 'hi': 0.00316, 'n_users': 100, 'wins_b': 26}, 'LogLoss_w': 0.3158}
+top10_ol0.03 {'sel_LogLoss_w': 0.29904, 'minus_model': {'diff': 0.00046, 'lo': -0.00081, 'hi': 0.00136, 'n_users': 100, 'wins_b': 58}, 'minus_base': {'diff': 0.00262, 'lo': -0.00024, 'hi': 0.00458, 'n_users': 100, 'wins_b': 20}, 'LogLoss_w': 0.3171}
+top20_ol0.003 {'sel_LogLoss_w': 0.29427, 'minus_model': {'diff': -0.00164, 'lo': -0.0029, 'hi': -0.00077, 'n_users': 100, 'wins_b': 83}, 'minus_base': {'diff': -0.00204, 'lo': -0.00478, 'hi': -0.00017, 'n_users': 100, 'wins_b': 43}, 'LogLoss_w': 0.3125}
+top20_ol0.01 {'sel_LogLoss_w': 0.29466, 'minus_model': {'diff': -0.0012, 'lo': -0.00253, 'hi': -0.00029, 'n_users': 100, 'wins_b': 70}, 'minus_base': {'diff': -0.0016, 'lo': -0.00436, 'hi': 0.00025, 'n_users': 100, 'wins_b': 38}, 'LogLoss_w': 0.3129}
+top20_ol0.03 {'sel_LogLoss_w': 0.29621, 'minus_model': {'diff': 0.00045, 'lo': -0.00101, 'hi': 0.00161, 'n_users': 100, 'wins_b': 49}, 'minus_base': {'diff': 6e-05, 'lo': -0.00308, 'hi': 0.00205, 'n_users': 100, 'wins_b': 33}, 'LogLoss_w': 0.3146}
+top30_ol0.003 {'sel_LogLoss_w': 0.29397, 'minus_model': {'diff': -0.0016, 'lo': -0.00289, 'hi': -0.00074, 'n_users': 100, 'wins_b': 83}, 'minus_base': {'diff': -0.00232, 'lo': -0.00502, 'hi': -0.00043, 'n_users': 100, 'wins_b': 44}, 'LogLoss_w': 0.3122}
+top30_ol0.01 {'sel_LogLoss_w': 0.29437, 'minus_model': {'diff': -0.00117, 'lo': -0.0025, 'hi': -0.00023, 'n_users': 100, 'wins_b': 69}, 'minus_base': {'diff': -0.00188, 'lo': -0.00476, 'hi': -3e-05, 'n_users': 100, 'wins_b': 42}, 'LogLoss_w': 0.3126}
+top30_ol0.03 {'sel_LogLoss_w': 0.29591, 'minus_model': {'diff': 0.00049, 'lo': -0.00097, 'hi': 0.00161, 'n_users': 100, 'wins_b': 50}, 'minus_base': {'diff': -0.00023, 'lo': -0.00348, 'hi': 0.00176, 'n_users': 100, 'wins_b': 36}, 'LogLoss_w': 0.3143}
+top50_ol0.003 {'sel_LogLoss_w': 0.29153, 'minus_model': {'diff': -0.00102, 'lo': -0.00174, 'hi': -0.00048, 'n_users': 100, 'wins_b': 81}, 'minus_base': {'diff': -0.00506, 'lo': -0.00807, 'hi': -0.00319, 'n_users': 100, 'wins_b': 65}, 'LogLoss_w': 0.3095}
+top50_ol0.01 {'sel_LogLoss_w': 0.29207, 'minus_model': {'diff': -0.00045, 'lo': -0.00122, 'hi': 0.00015, 'n_users': 100, 'wins_b': 64}, 'minus_base': {'diff': -0.00449, 'lo': -0.00757, 'hi': -0.00262, 'n_users': 100, 'wins_b': 62}, 'LogLoss_w': 0.31}
+top50_ol0.03 {'sel_LogLoss_w': 0.2939, 'minus_model': {'diff': 0.00143, 'lo': 0.00049, 'hi': 0.00222, 'n_users': 100, 'wins_b': 35}, 'minus_base': {'diff': -0.00261, 'lo': -0.00594, 'hi': -0.00049, 'n_users': 100, 'wins_b': 48}, 'LogLoss_w': 0.3119}
+base {'cost': {'trees': 300, 'leaves': 15, 'keyed_states': 0, 'columns': 78}, 'best_iter': 300, 'LogLoss_w': 0.3145, 'AUC_w': 0.7576}
+top10 {'cost': {'trees': 296, 'leaves': 15, 'keyed_states': 8, 'columns': 10}, 'best_iter': 296, 'LogLoss_w': 0.3167, 'AUC_w': 0.7512, 'minus_base': {'diff': 0.00217, 'lo': -0.0002, 'hi': 0.00419, 'n_users': 100, 'wins_b': 21}}
+top20 {'cost': {'trees': 300, 'leaves': 15, 'keyed_states': 13, 'columns': 20}, 'best_iter': 300, 'LogLoss_w': 0.3141, 'AUC_w': 0.7577, 'minus_base': {'diff': -0.0004, 'lo': -0.00297, 'hi': 0.00164, 'n_users': 100, 'wins_b': 36}}
+top30 {'cost': {'trees': 299, 'leaves': 15, 'keyed_states': 23, 'columns': 30}, 'best_iter': 299, 'LogLoss_w': 0.3138, 'AUC_w': 0.7583, 'minus_base': {'diff': -0.00072, 'lo': -0.00334, 'hi': 0.00132, 'n_users': 100, 'wins_b': 38}}
+top50 {'cost': {'trees': 300, 'leaves': 15, 'keyed_states': 37, 'columns': 50}, 'best_iter': 300, 'LogLoss_w': 0.3105, 'AUC_w': 0.7632, 'minus_base': {'diff': -0.00404, 'lo': -0.00679, 'hi': -0.00221, 'n_users': 100, 'wins_b': 59}}
+top 25: ['m_eb_nb_lb_y_a05', 'm_eb_lb_st_y_a05', 'm_eb_st_fr_y_a05', 'm_eb_lb_sk_y_a05', 'f_R_secs', 'm_nb_lb_st_y_a05', 'm_pr_st_rb_y_a05', 'm_st_fr_deck_y_a05', 'm_pr_eb_rb_y_a05', 'm_pr_rb_y_a10', 'm_pr_eb_lb_y_a05', 'm_eb_fr_sk_y_a05', 'm_pr_nb_sk_y_a05', 'm_eb_deck_y_a30', 'm_eb_st_hb_y_a05', 'dur_card_last_rel', 'm_eb_st_deck_y_a05', 'm_pr_lb_st_y_a05', 'm_eb_deck_y_a10', 'm_lb_st_y_a02', 'el_over_maxgap', 'm_nb_st_sk_y_a05', 'c2_pes', 'm_pr_st_y_a02', 'm_nb_sk_y_a02']

@@ -49,3 +49,7 @@ external/
 *.synctex.gz
 blackbook/main.log
 blackbook/figures/tikz/*.log
+
+# regenerable large result artifacts
+results/**/*.npz
+results/**/*.model.txt

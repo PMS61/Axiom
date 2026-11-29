@@ -1,0 +1,97 @@
+{
+  "run_name": "smoke_duo",
+  "dataset": "duolingo",
+  "args": {
+    "n_users": 5,
+    "max_cards": 300,
+    "seed": 0,
+    "iters": 60,
+    "burn": 30,
+    "models": [
+      "fsrs_default",
+      "fsrs_opt",
+      "hlr",
+      "laglogit",
+      "ours",
+      "ours_gpu"
+    ],
+    "run_name": "smoke_duo",
+    "data_dir": "data/anki10k",
+    "out_dir": "results",
+    "workers": 1,
+    "resume": false,
+    "dataset": "duolingo",
+    "duolingo_path": "data/duolingo/settles.acl16.learning_traces.13m.csv.gz",
+    "min_user_rows": 50,
+    "device": "auto",
+    "thin": 4
+  },
+  "git": {
+    "commit": "ea51d426a5868824b78a38347732ada9bd8d562b",
+    "dirty": true
+  },
+  "packages": {
+    "fsrs": "6.3.2",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "torch": "2.14.1+cpu",
+    "numba": "0.68.0",
+    "python": "3.12.13"
+  },
+  "counts": {
+    "users": 5,
+    "cards": 556,
+    "events": 1321,
+    "train": 750,
+    "test": 571,
+    "scored": 116
+  },
+  "users_zero_train": [
+    30594,
+    95771
+  ],
+  "models": {
+    "fsrs_default": {
+      "fit_seconds": 0.001,
+      "predict_seconds": 0.52,
+      "resumed": false
+    },
+    "fsrs_opt": {
+      "fit_seconds": 0.005,
+      "predict_seconds": 0.499,
+      "fallback_count": 5,
+      "fallback_users": [
+        27230,
+        30594,
+        49395,
+        61855,
+        95771
+      ],
+      "resumed": false
+    },
+    "hlr": {
+      "fit_seconds": 0.255,
+      "predict_seconds": 0.005,
+      "epochs": 1000,
+      "resumed": false
+    },
+    "laglogit": {
+      "fit_seconds": 0.058,
+      "predict_seconds": 0.029,
+      "resumed": false
+    },
+    "ours": {
+      "fit_seconds": 5.154,
+      "predict_seconds": 0.038,
+      "resumed": false
+    },
+    "ours_gpu": {
+      "fit_seconds": 0.694,
+      "predict_seconds": 0.064,
+      "device": "cpu",
+      "resumed": false
+    }
+  },
+  "total_seconds": 46.89,
+  "finished_at": "2026-11-03T06:54:01+00:00"
+}

@@ -1,0 +1,33 @@
+fit rows 145137, hold rows 25000; Elo on train rows: mean 2.358 sd 1.218
+3 buckets: edges [1.8   2.609]
+  scratch/hard: iters [73, 123, 3]
+  scratch/soft: iters [95, 98, 17]
+  warm/hard: iters [6, 35, 1143]
+  warm/soft: iters [1, 41, 40]
+5 buckets: edges [1.502 1.921 2.356 3.454]
+[LightGBM] [Fatal] Check failed: (num_data) > (0) at /__w/1/s/lightgbm-python/src/io/dataset.cpp, line 39 .
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/amal/fyp/Axiom/fsrs_benchmark/srsb/elo_experts.py", line 175, in <module>
+    main()
+  File "/home/amal/fyp/Axiom/fsrs_benchmark/srsb/elo_experts.py", line 117, in main
+    ex[k] = lgb.train(p, lgb.Dataset(Xf[a], yf[a], init_score=init_f), 3000,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/engine.py", line 301, in train
+    booster.add_valid(valid_set, name_valid_set)
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/basic.py", line 4058, in add_valid
+    data.construct()._handle,
+    ^^^^^^^^^^^^^^^^
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/basic.py", line 2539, in construct
+    self._lazy_init(
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/basic.py", line 2187, in _lazy_init
+    self.__init_from_np2d(data, params_str, ref_dataset)
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/basic.py", line 2318, in __init_from_np2d
+    _safe_call(
+  File "/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/lightgbm/basic.py", line 313, in _safe_call
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Check failed: (num_data) > (0) at /__w/1/s/lightgbm-python/src/io/dataset.cpp, line 39 .
+
+EXIT 1

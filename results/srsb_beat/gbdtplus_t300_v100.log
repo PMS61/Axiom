@@ -1,0 +1,134 @@
+download_side_tables: 1 file(s) not on the Hub: [(8064, 'cards')]
+download: revlogs missing []; side-table files missing 1
+{
+ "plan": {
+  "scored_rows_total": 12189990,
+  "train_users_counted": 300,
+  "train_users_planned": 300,
+  "rows_planned": 11999859,
+  "n_feat": 57,
+  "peak_ram_estimate_bytes": 3515958687
+ },
+ "info": {
+  "train_users": 270,
+  "holdout_users": 30,
+  "fit_rows": 10387133,
+  "best_iter": 2898
+ },
+ "best_iter": 2898,
+ "trained_now": true,
+ "features": [
+  "el",
+  "log_el",
+  "same_day",
+  "card_n",
+  "card_lapses",
+  "card_rate",
+  "g1",
+  "g2",
+  "g3",
+  "y1",
+  "y2",
+  "y3",
+  "gap1",
+  "gap2",
+  "gap3",
+  "since_first",
+  "f_S",
+  "f_D",
+  "f_R",
+  "f_logitR",
+  "f_el_over_S",
+  "u_n",
+  "u_rate",
+  "u_rate_inf",
+  "u_recent",
+  "u_day_n",
+  "u_since_last",
+  "el_frac",
+  "log_el_frac",
+  "f_R_secs",
+  "n_today",
+  "n_first_today",
+  "rate_today",
+  "lapses_today",
+  "u_last5",
+  "rows_since_card",
+  "dur_card_last",
+  "dur_card_mean",
+  "dur_user_mean",
+  "dur_card_last_rel",
+  "dur_user_prev",
+  "rc1",
+  "rc2",
+  "rc3",
+  "rc4",
+  "card_max_gap",
+  "state",
+  "sib_n",
+  "sib_last_y",
+  "sib_days_since",
+  "sib_rate",
+  "deck_n",
+  "deck_rate",
+  "preset_n",
+  "preset_rate",
+  "parent_n",
+  "parent_rate"
+ ],
+ "groups": [
+  "gap",
+  "card",
+  "fsrs",
+  "user",
+  "secs",
+  "today",
+  "dur",
+  "rcount",
+  "state",
+  "sib",
+  "deck"
+ ],
+ "params": {
+  "objective": "binary",
+  "metric": "binary_logloss",
+  "num_leaves": 15,
+  "learning_rate": 0.02,
+  "min_data_in_leaf": 100,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "num_threads": 4,
+  "seed": 0,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "max_rounds": 10000,
+ "patience": 50,
+ "max_train_rows": 12000000,
+ "rows_per_user": null,
+ "final": false,
+ "eval_lines": 99,
+ "new_lines": 99,
+ "stopped": false,
+ "skipped": [
+  [
+   8064,
+   "KeyError: \"None of ['card_id'] are in the columns\""
+  ]
+ ],
+ "train_users_without_side_tables": [],
+ "eval_users_without_side_tables": [],
+ "out": "results/srsb_beat/gbdtplus_t300_v100.jsonl"
+}
+comparison on 99 users (3749200 test rows), LogLoss, lower is better
+  GBDT (ours)    unweighted 0.29236  size-weighted 0.31695
+  RWKV-Instant   unweighted 0.26691  size-weighted 0.29514
+  RWKV-Curve     unweighted 0.30054  size-weighted 0.31383
+  FSRS-6         unweighted 0.32894  size-weighted 0.33545
+  GBDT - RWKV-Instant      size-weighted diff +0.02181  99% CI [+0.01819, +0.02750]
+  GBDT - RWKV-Curve        size-weighted diff +0.00313  99% CI [-0.00519, +0.00824]
+  GBDT - FSRS-6            size-weighted diff -0.01849  99% CI [-0.02873, -0.01015]
+EXIT 0

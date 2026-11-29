@@ -1,0 +1,168 @@
+Error while downloading from https://huggingface.co/datasets/open-spaced-repetition/anki-revlogs-10k/resolve/main/cards/user_id%3D637/data.parquet: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/datasets/open-spaced-repetition/anki-revlogs-10k/resolve/main/cards/user_id%3D637/data.parquet: _ssl.c:993: The handshake operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/datasets/open-spaced-repetition/anki-revlogs-10k/resolve/main/cards/user_id%3D637/data.parquet: _ssl.c:993: The handshake operation timed out
+Trying to resume download...
+download_side_tables: 8 file(s) not on the Hub: [(92, 'cards'), (171, 'cards'), (311, 'cards'), (410, 'cards'), (420, 'cards'), (644, 'cards'), (847, 'cards'), (940, 'cards')]
+download: revlogs missing []; side-table files missing 8
+{
+ "plan": {
+  "scored_rows_total": 12189990,
+  "train_users_counted": 300,
+  "train_users_planned": 300,
+  "rows_planned": 11999859,
+  "n_feat": 78,
+  "peak_ram_estimate_bytes": 4775943882
+ },
+ "info": {
+  "train_users": 270,
+  "holdout_users": 30,
+  "fit_rows": 10387133,
+  "best_iter": 1047
+ },
+ "best_iter": 1047,
+ "trained_now": false,
+ "features": [
+  "el",
+  "log_el",
+  "same_day",
+  "card_n",
+  "card_lapses",
+  "card_rate",
+  "g1",
+  "g2",
+  "g3",
+  "y1",
+  "y2",
+  "y3",
+  "gap1",
+  "gap2",
+  "gap3",
+  "since_first",
+  "f_S",
+  "f_D",
+  "f_R",
+  "f_logitR",
+  "f_el_over_S",
+  "u_n",
+  "u_rate",
+  "u_rate_inf",
+  "u_recent",
+  "u_day_n",
+  "u_since_last",
+  "el_frac",
+  "log_el_frac",
+  "f_R_secs",
+  "n_today",
+  "n_first_today",
+  "rate_today",
+  "lapses_today",
+  "u_last5",
+  "rows_since_card",
+  "dur_card_last",
+  "dur_card_mean",
+  "dur_user_mean",
+  "dur_card_last_rel",
+  "dur_user_prev",
+  "rc1",
+  "rc2",
+  "rc3",
+  "rc4",
+  "card_max_gap",
+  "state",
+  "sib_n",
+  "sib_last_y",
+  "sib_days_since",
+  "sib_rate",
+  "deck_n",
+  "deck_rate",
+  "preset_n",
+  "preset_rate",
+  "parent_n",
+  "parent_rate",
+  "ewm10",
+  "ewm50",
+  "ewm200",
+  "ewm1000",
+  "resid_mean",
+  "resid_ewm100",
+  "resid_gap_mean",
+  "gap_bkt_rate",
+  "gap_bkt_n",
+  "cnt_bkt_rate",
+  "cnt_bkt_n",
+  "g1_rate",
+  "g1_n",
+  "state_rate",
+  "state_n",
+  "card_ewm3",
+  "card_mean_loggap",
+  "card_r4",
+  "card_r5",
+  "card_gap4",
+  "card_gap5"
+ ],
+ "groups": [
+  "gap",
+  "card",
+  "fsrs",
+  "user",
+  "secs",
+  "today",
+  "dur",
+  "rcount",
+  "state",
+  "sib",
+  "deck",
+  "umem"
+ ],
+ "params": {
+  "objective": "binary",
+  "metric": "binary_logloss",
+  "num_leaves": 63,
+  "learning_rate": 0.05,
+  "min_data_in_leaf": 200,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "num_threads": 4,
+  "seed": 0,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "max_rounds": 10000,
+ "patience": 50,
+ "max_train_rows": 12000000,
+ "rows_per_user": null,
+ "cache": true,
+ "elapsed_min": 71.61,
+ "final": true,
+ "eval_lines": 1000,
+ "new_lines": 1000,
+ "stopped": false,
+ "skipped": [],
+ "train_users_without_side_tables": [],
+ "eval_users_without_side_tables": [
+  92,
+  171,
+  311,
+  410,
+  420,
+  644,
+  847,
+  940
+ ],
+ "out": "results/srsb_beat/final/gbdt_test1000.jsonl"
+}
+comparison on 1000 users (32668830 test rows), LogLoss, lower is better
+  GBDT (ours)    unweighted 0.30877  size-weighted 0.30511
+  RWKV-Instant   unweighted 0.28600  size-weighted 0.28276
+  RWKV-Curve     unweighted 0.33017  size-weighted 0.31425
+  FSRS-6         unweighted 0.35801  size-weighted 0.33832
+  GBDT - RWKV-Instant      size-weighted diff +0.02235  99% CI [+0.01975, +0.02525]
+  GBDT - RWKV-Curve        size-weighted diff -0.00914  99% CI [-0.01405, -0.00452]
+  GBDT - FSRS-6            size-weighted diff -0.03321  99% CI [-0.03869, -0.02847]
+EXIT 0

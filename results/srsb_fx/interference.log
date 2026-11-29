@@ -1,0 +1,5 @@
+fit rows 3462289, holdout rows 537566, base features 78, new columns 4
+base: LogLoss_w 0.3138  AUC_w 0.7605  best_iter 598
+new: LogLoss_w 0.3139  AUC_w 0.7611  best_iter 811
+new - base (LogLoss, size-weighted, 99% CI): {'diff': 0.00016, 'lo': -0.00032, 'hi': 0.00084, 'n_users': 100, 'wins_b': 54}
+gain rank of new columns: {'new_since_card': 49, 'log_new_since_card': 72, 'reviews_since_card_today': 78, 'new_today_before': 75} of 82

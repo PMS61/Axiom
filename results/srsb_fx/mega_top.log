@@ -1,0 +1,11 @@
+models [('base', 78), ('top50', 50), ('top100', 100), ('top200', 200)]; columns loaded 242 (117 mega)
+fit rows 3462289, holdout rows 537566, matrix (3462289, 242) (3.1 GB), 1.9 min
+fit base: 78 columns, best_iter 598, 3.4 min
+fit top50: 50 columns, best_iter 735, 3.3 min
+fit top100: 100 columns, best_iter 726, 6.7 min
+fit top200: 200 columns, best_iter 596, 13.4 min
+base {'best_iter': 598, 'LogLoss_w': 0.3138, 'AUC_w': 0.7605}
+top50 {'best_iter': 735, 'LogLoss_w': 0.3099, 'AUC_w': 0.7652, 'minus_base': {'diff': -0.00391, 'lo': -0.00659, 'hi': -0.00205, 'n_users': 100, 'wins_b': 63}}
+top100 {'best_iter': 726, 'LogLoss_w': 0.3079, 'AUC_w': 0.7724, 'minus_base': {'diff': -0.00588, 'lo': -0.00892, 'hi': -0.00396, 'n_users': 100, 'wins_b': 83}}
+top200 {'best_iter': 596, 'LogLoss_w': 0.3074, 'AUC_w': 0.7727, 'minus_base': {'diff': -0.00642, 'lo': -0.0094, 'hi': -0.00458, 'n_users': 100, 'wins_b': 87}}
+top 25: ['m_eb_nb_lb_y_a05', 'm_eb_lb_st_y_a05', 'm_eb_lb_sk_y_a05', 'f_R_secs', 'm_pr_st_rb_y_a05', 'm_eb_fr_sk_y_a05', 'm_nb_st_sk_y_a05', 'm_eb_st_fr_y_a05', 'm_pr_eb_rb_y_a05', 'dur_card_last_rel', 'm_rb_sk_hb_y_a05', 'm_nb_sk_y_a02', 'm_nb_lb_st_y_a05', 'm_lb_st_y_a02', 'card_mean_loggap', 'el_over_maxgap', 'c2_ppen', 'm_pr_st_y_a02', 'f_logitR', 'm_nb_rb_sk_y_a05', 'c2_pes', 'm_eb_deck_y_a10', 'm_lb_st_hb_y_a05', 'm_nb_sk_hb_y_a05', 'f_R']

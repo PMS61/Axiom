@@ -1,0 +1,52 @@
+{
+ "groups": {
+  "best_iter": 659,
+  "LogLoss_w": 0.3084,
+  "AUC_w": 0.7712,
+  "minus_base": {
+   "diff": -0.00536,
+   "lo": -0.00811,
+   "hi": -0.00339,
+   "n_users": 100,
+   "wins_b": 89
+  }
+ },
+ "n_mega": 1036,
+ "max_train_rows": 3000000,
+ "models": {
+  "base": 78,
+  "groups": 202,
+  "all": 1238
+ },
+ "keep": null,
+ "top": [
+  50,
+  100,
+  200
+ ],
+ "base": {
+  "best_iter": 658,
+  "LogLoss_w": 0.3138,
+  "AUC_w": 0.7606
+ },
+ "all": {
+  "best_iter": 637,
+  "LogLoss_w": 0.3074,
+  "AUC_w": 0.7713,
+  "minus_base": {
+   "diff": -0.00636,
+   "lo": -0.00926,
+   "hi": -0.0045,
+   "n_users": 100,
+   "wins_b": 91
+  },
+  "minus_groups": {
+   "diff": -0.001,
+   "lo": -0.00152,
+   "hi": -0.00055,
+   "n_users": 100,
+   "wins_b": 81
+  }
+ },
+ "minutes": 170.4
+}

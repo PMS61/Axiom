@@ -1,0 +1,8 @@
+/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/torch/jit/_script.py:365: FutureWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/home/amal/fyp/Axiom/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Loaded: /home/amal/fyp/Axiom/external/srs-benchmark/pretrain/RWKV_trained_on_101_4999.pth
+  user 8052: 2000/4329 rows, 19.2 rows/s
+  user 8052: 4000/4329 rows, 19.5 rows/s
+{"user": 8052, "n_test": 760, "logloss": 0.00433, "seconds": 223.1}

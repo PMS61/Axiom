@@ -1,0 +1,10 @@
+{"metrics": {"RMSE": 0.323722, "LogLoss": 0.338601, "RMSE(bins)": 0.040539, "ICI": 0.018111, "AUC": 0.829836, "MBE": 0.003736}, "user": 728, "size": 10660}
+{"metrics": {"RMSE": 0.412866, "LogLoss": 0.515653, "RMSE(bins)": 0.100897, "ICI": 0.044377, "AUC": 0.791229, "MBE": -0.039316}, "user": 746, "size": 795}
+{"metrics": {"RMSE": 0.4184, "LogLoss": 0.534756, "RMSE(bins)": 0.097141, "ICI": 0.074631, "AUC": 0.69012, "MBE": 0.076254}, "user": 799, "size": 6995}
+{"metrics": {"RMSE": 0.061524, "LogLoss": 0.03799, "RMSE(bins)": 0.024551, "ICI": 0.023717, "AUC": 0.75097, "MBE": -0.023647}, "user": 840, "size": 6540}
+{"metrics": {"RMSE": 0.328813, "LogLoss": 0.359646, "RMSE(bins)": 0.03681, "ICI": 0.015016, "AUC": 0.738492, "MBE": 0.014614}, "user": 887, "size": 19850}
+{"metrics": {"RMSE": 0.423038, "LogLoss": 0.536833, "RMSE(bins)": 0.077631, "ICI": 0.045635, "AUC": 0.766848, "MBE": -0.042935}, "user": 1236, "size": 3185}
+{"metrics": {"RMSE": 0.118855, "LogLoss": 0.094358, "RMSE(bins)": 0.08314, "ICI": 0.074966, "AUC": 0.818767, "MBE": -0.075021}, "user": 1347, "size": 5230}
+{"metrics": {"RMSE": 0.447377, "LogLoss": 0.585794, "RMSE(bins)": 0.067624, "ICI": 0.047408, "AUC": 0.725602, "MBE": -0.049297}, "user": 1737, "size": 12960}
+{"metrics": {"RMSE": 0.344805, "LogLoss": 0.387894, "RMSE(bins)": 0.108238, "ICI": 0.055412, "AUC": 0.848171, "MBE": -0.036759}, "user": 1745, "size": 1430}
+{"metrics": {"RMSE": 0.277972, "LogLoss": 0.287217, "RMSE(bins)": 0.022169, "ICI": 0.016523, "AUC": 0.609666, "MBE": 0.002756}, "user": 2271, "size": 205685}

@@ -1,0 +1,10 @@
+1 users already cached, 399 to build
+  cache: 50/399 users (0 failed), 2.3 min
+  cache: 100/399 users (0 failed), 5.9 min
+  cache: 150/399 users (0 failed), 9.0 min
+  cache: 200/399 users (0 failed), 11.9 min
+  cache: 250/399 users (0 failed), 15.1 min
+  cache: 300/399 users (0 failed), 18.3 min
+  cache: 350/399 users (0 failed), 20.6 min
+  cache: 399/399 users (0 failed), 23.3 min
+built 399, failed 0 in 23.3 min

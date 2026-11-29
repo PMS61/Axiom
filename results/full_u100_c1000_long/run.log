@@ -1,0 +1,22 @@
+[17:35:01] download: 100 users, seed 0, into data/anki10k
+[17:35:01] load: 100 user files
+[17:35:09] split: max_cards=1000, seed=0
+[17:35:11] events: 768658 total, 606364 train, 162294 test, 95400 scored
+[17:35:11] fsrs_default: --resume, skipping (found pred_fsrs_default.parquet)
+[17:35:11] fsrs_opt: --resume, skipping (found pred_fsrs_opt.parquet)
+[17:35:11] hlr: --resume, skipping (found pred_hlr.parquet)
+[17:35:12] ours: fit
+[18:00:51] [ours] sweep 100/8000, elapsed 1519.4s, eta 120028.8s, lam=0.3422
+[18:26:52] [ours] sweep 200/8000, elapsed 3080.3s, eta 121752.3s, lam=0.4524
+[18:51:59] [ours] sweep 300/8000, elapsed 4587.2s, eta 116033.9s, lam=0.5547
+[19:16:30] [ours] sweep 400/8000, elapsed 6057.7s, eta 111759.3s, lam=0.6384
+[19:41:07] [ours] sweep 500/8000, elapsed 7534.7s, eta 110769.7s, lam=0.7261
+[20:05:39] [ours] sweep 600/8000, elapsed 9007.3s, eta 108972.4s, lam=0.8148
+[20:30:12] [ours] sweep 700/8000, elapsed 10479.7s, eta 107484.6s, lam=0.8631
+[20:54:39] [ours] sweep 800/8000, elapsed 11946.9s, eta 105639.8s, lam=0.9872
+[21:19:25] [ours] sweep 900/8000, elapsed 13433.3s, eta 105534.0s, lam=1.1233
+[21:44:19] [ours] sweep 1000/8000, elapsed 14926.7s, eta 104537.3s, lam=1.2822
+[00:00:37] [ours] sweep 1100/8000, elapsed 16434.4s, eta 104033.0s, lam=1.3849
+[00:25:40] [ours] sweep 1200/8000, elapsed 17938.1s, eta 102251.2s, lam=1.5205
+[01:04:37] [ours] sweep 1300/8000, elapsed 19474.1s, eta 102914.6s, lam=1.6463
+[01:30:20] [ours] sweep 1400/8000, elapsed 21017.7s, eta 101877.5s, lam=1.7047

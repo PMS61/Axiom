@@ -1,0 +1,72 @@
+{
+ "groups": [
+  "ratios",
+  "carddepth",
+  "tod",
+  "interference",
+  "weekday",
+  "session",
+  "deckrecent",
+  "profile",
+  "siblings",
+  "lags",
+  "condrates",
+  "condrates2"
+ ],
+ "n_mega": 1036,
+ "max_train_rows": 4000000,
+ "models": {
+  "base": 78,
+  "top50": 50,
+  "top100": 100,
+  "top200": 200
+ },
+ "keep": "results/srsb_fx/mega/ranking.json",
+ "top": [
+  50,
+  100,
+  200
+ ],
+ "base": {
+  "best_iter": 598,
+  "LogLoss_w": 0.3138,
+  "AUC_w": 0.7605
+ },
+ "top50": {
+  "best_iter": 735,
+  "LogLoss_w": 0.3099,
+  "AUC_w": 0.7652,
+  "minus_base": {
+   "diff": -0.00391,
+   "lo": -0.00659,
+   "hi": -0.00205,
+   "n_users": 100,
+   "wins_b": 63
+  }
+ },
+ "top100": {
+  "best_iter": 726,
+  "LogLoss_w": 0.3079,
+  "AUC_w": 0.7724,
+  "minus_base": {
+   "diff": -0.00588,
+   "lo": -0.00892,
+   "hi": -0.00396,
+   "n_users": 100,
+   "wins_b": 83
+  }
+ },
+ "top200": {
+  "best_iter": 596,
+  "LogLoss_w": 0.3074,
+  "AUC_w": 0.7727,
+  "minus_base": {
+   "diff": -0.00642,
+   "lo": -0.0094,
+   "hi": -0.00458,
+   "n_users": 100,
+   "wins_b": 87
+  }
+ },
+ "minutes": 45.4
+}

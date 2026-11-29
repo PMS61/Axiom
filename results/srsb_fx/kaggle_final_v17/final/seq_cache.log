@@ -1,0 +1,26 @@
+0 users already cached, 1100 to build
+download_side_tables: 5 file(s) not on the Hub: [(2311, 'cards'), (2394, 'cards'), (2747, 'cards'), (2902, 'cards'), (8064, 'cards')]
+download: revlogs missing []; side-table files missing 5
+  cache: 50/1100 users (0 failed), 0.3 min
+  cache: 100/1100 users (0 failed), 0.6 min
+  cache: 150/1100 users (0 failed), 0.7 min
+  cache: 200/1100 users (0 failed), 0.9 min
+  cache: 250/1100 users (0 failed), 1.2 min
+  cache: 300/1100 users (0 failed), 1.4 min
+  cache: 350/1100 users (0 failed), 1.7 min
+  cache: 400/1100 users (0 failed), 1.9 min
+  cache: 450/1100 users (0 failed), 2.1 min
+  cache: 500/1100 users (0 failed), 2.4 min
+  cache: 550/1100 users (0 failed), 2.6 min
+  cache: 600/1100 users (0 failed), 2.8 min
+  cache: 650/1100 users (0 failed), 3.0 min
+  cache: 700/1100 users (0 failed), 3.1 min
+  cache: 750/1100 users (0 failed), 3.3 min
+  cache: 800/1100 users (0 failed), 3.5 min
+  cache: 850/1100 users (0 failed), 3.6 min
+  cache: 900/1100 users (0 failed), 3.8 min
+  cache: 950/1100 users (0 failed), 4.0 min
+  cache: 1000/1100 users (0 failed), 4.3 min
+  cache: 1050/1100 users (0 failed), 4.5 min
+  cache: 1100/1100 users (0 failed), 4.8 min
+built 1100, failed 0 in 4.8 min

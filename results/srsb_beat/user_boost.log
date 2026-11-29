@@ -1,0 +1,302 @@
+user 8002 (1/82) rows 7694 seconds 6.9 total_elapsed 12s
+user 8004 (2/82) rows 4338 seconds 3.6 total_elapsed 12s
+user 8007 (3/82) rows 17895 seconds 10.3 total_elapsed 16s
+user 8008 (4/82) rows 121064 seconds 74.1 total_elapsed 80s
+user 8009 (5/82) rows 130178 seconds 68.2 total_elapsed 80s
+user 8011 (6/82) rows 4788 seconds 4.2 total_elapsed 80s
+user 8013 (7/82) rows 20625 seconds 14.3 total_elapsed 80s
+user 8014 (8/82) rows 19346 seconds 13.7 total_elapsed 80s
+user 8015 (9/82) rows 17887 seconds 12.3 total_elapsed 80s
+user 8016 (10/82) rows 7870 seconds 7.7 total_elapsed 80s
+user 8017 (11/82) rows 41929 seconds 24.9 total_elapsed 80s
+user 8018 (12/82) rows 63350 seconds 55.3 total_elapsed 97s
+user 8019 (13/82) rows 4962 seconds 4.1 total_elapsed 97s
+user 8020 (14/82) rows 61968 seconds 33.3 total_elapsed 100s
+user 8021 (15/82) rows 16152 seconds 18.1 total_elapsed 100s
+user 8022 (16/82) rows 32795 seconds 25.2 total_elapsed 105s
+user 8024 (17/82) rows 7316 seconds 4.2 total_elapsed 105s
+user 8025 (18/82) rows 18884 seconds 10.9 total_elapsed 108s
+user 8026 (19/82) rows 20452 seconds 16.8 total_elapsed 116s
+user 8028 (20/82) rows 8310 seconds 5.8 total_elapsed 116s
+user 8029 (21/82) rows 20379 seconds 23.7 total_elapsed 129s
+user 8030 (22/82) rows 6755 seconds 6.9 total_elapsed 129s
+user 8031 (23/82) rows 50967 seconds 36.8 total_elapsed 145s
+user 8032 (24/82) rows 34233 seconds 17.6 total_elapsed 145s
+user 8033 (25/82) rows 9271 seconds 8.6 total_elapsed 145s
+user 8034 (26/82) rows 80343 seconds 32.5 total_elapsed 157s
+user 8035 (27/82) rows 6744 seconds 5.1 total_elapsed 157s
+user 8036 (28/82) rows 40709 seconds 23.2 total_elapsed 157s
+user 8037 (29/82) rows 83526 seconds 56.4 total_elapsed 191s
+user 8038 (30/82) rows 128767 seconds 101.9 total_elapsed 247s
+user 8039 (31/82) rows 6922 seconds 4.5 total_elapsed 247s
+user 8040 (32/82) rows 4962 seconds 3.8 total_elapsed 247s
+user 8041 (33/82) rows 6503 seconds 3.8 total_elapsed 247s
+user 8042 (34/82) rows 75176 seconds 43.6 total_elapsed 247s
+user 8043 (35/82) rows 33412 seconds 26.7 total_elapsed 247s
+user 8044 (36/82) rows 29257 seconds 20.5 total_elapsed 247s
+user 8045 (37/82) rows 18680 seconds 18.3 total_elapsed 247s
+user 8046 (38/82) rows 108133 seconds 89.7 total_elapsed 295s
+user 8047 (39/82) rows 85329 seconds 52.3 total_elapsed 295s
+user 8049 (40/82) rows 5349 seconds 4.8 total_elapsed 295s
+user 8050 (41/82) rows 59380 seconds 42.6 total_elapsed 295s
+user 8051 (42/82) rows 5695 seconds 4.9 total_elapsed 295s
+user 8052 (43/82) rows 4329 seconds 2.9 total_elapsed 295s
+user 8053 (44/82) rows 19705 seconds 11.8 total_elapsed 295s
+user 8054 (45/82) rows 7545 seconds 5.4 total_elapsed 295s
+user 8055 (46/82) rows 7438 seconds 6.3 total_elapsed 295s
+user 8057 (47/82) rows 58379 seconds 43.7 total_elapsed 306s
+user 8058 (48/82) rows 12386 seconds 10.5 total_elapsed 306s
+user 8059 (49/82) rows 14645 seconds 15.6 total_elapsed 306s
+user 8062 (50/82) rows 82852 seconds 46.6 total_elapsed 324s
+user 8065 (51/82) rows 5378 seconds 5.5 total_elapsed 324s
+user 8066 (52/82) rows 116880 seconds 65.0 total_elapsed 354s
+user 8067 (53/82) rows 14319 seconds 10.4 total_elapsed 354s
+user 8069 (54/82) rows 13416 seconds 17.0 total_elapsed 354s
+user 8070 (55/82) rows 16851 seconds 10.3 total_elapsed 354s
+user 8071 (56/82) rows 148581 seconds 109.2 total_elapsed 426s
+user 8072 (57/82) rows 19168 seconds 11.2 total_elapsed 426s
+user 8073 (58/82) rows 32099 seconds 19.7 total_elapsed 426s
+user 8074 (59/82) rows 18379 seconds 16.0 total_elapsed 426s
+user 8075 (60/82) rows 10810 seconds 6.8 total_elapsed 426s
+user 8076 (61/82) rows 46901 seconds 30.8 total_elapsed 426s
+user 8077 (62/82) rows 8268 seconds 4.9 total_elapsed 426s
+user 8078 (63/82) rows 6421 seconds 5.6 total_elapsed 426s
+user 8079 (64/82) rows 137127 seconds 85.9 total_elapsed 441s
+user 8080 (65/82) rows 27254 seconds 19.8 total_elapsed 441s
+user 8081 (66/82) rows 8623 seconds 7.9 total_elapsed 441s
+user 8082 (67/82) rows 10060 seconds 4.8 total_elapsed 441s
+user 8083 (68/82) rows 17095 seconds 10.9 total_elapsed 441s
+user 8084 (69/82) rows 12508 seconds 8.2 total_elapsed 441s
+user 8085 (70/82) rows 6969 seconds 5.0 total_elapsed 441s
+user 8086 (71/82) rows 26049 seconds 27.9 total_elapsed 441s
+user 8088 (72/82) rows 131305 seconds 98.7 total_elapsed 499s
+user 8089 (73/82) rows 7394 seconds 4.3 total_elapsed 499s
+user 8090 (74/82) rows 65270 seconds 52.7 total_elapsed 499s
+user 8091 (75/82) rows 61753 seconds 43.3 total_elapsed 499s
+user 8093 (76/82) rows 23929 seconds 18.9 total_elapsed 499s
+user 8094 (77/82) rows 6654 seconds 9.4 total_elapsed 499s
+user 8096 (78/82) rows 38235 seconds 24.5 total_elapsed 499s
+user 8097 (79/82) rows 39242 seconds 32.7 total_elapsed 504s
+user 8098 (80/82) rows 30334 seconds 18.9 total_elapsed 504s
+user 8099 (81/82) rows 29682 seconds 23.7 total_elapsed 518s
+user 8100 (82/82) rows 25782 seconds 9.9 total_elapsed 518s
+big user 8001 rows 431480 seconds 203.1 total_elapsed 725s
+big user 8003 rows 292961 seconds 119.9 total_elapsed 845s
+big user 8005 rows 157878 seconds 73.4 total_elapsed 919s
+big user 8006 rows 155217 seconds 80.6 total_elapsed 999s
+big user 8010 rows 194681 seconds 83.4 total_elapsed 1083s
+big user 8012 rows 190343 seconds 76.6 total_elapsed 1159s
+big user 8023 rows 303421 seconds 116.8 total_elapsed 1276s
+big user 8027 rows 173931 seconds 80.0 total_elapsed 1356s
+big user 8048 rows 347799 seconds 121.6 total_elapsed 1477s
+big user 8056 rows 183296 seconds 64.9 total_elapsed 1542s
+big user 8060 rows 642264 seconds 184.8 total_elapsed 1727s
+big user 8061 rows 179597 seconds 64.6 total_elapsed 1792s
+big user 8063 rows 179581 seconds 56.1 total_elapsed 1848s
+big user 8064 rows 160317 seconds 61.3 total_elapsed 1909s
+big user 8068 rows 460693 seconds 139.2 total_elapsed 2048s
+big user 8087 rows 178341 seconds 66.7 total_elapsed 2115s
+big user 8092 rows 199531 seconds 52.3 total_elapsed 2167s
+big user 8095 rows 343981 seconds 119.2 total_elapsed 2286s
+{
+ "selection_users": "8001-8050",
+ "selection_wLL": {
+  "r20_l4": 0.35168,
+  "r40_l4": 0.37618
+ },
+ "chosen": "r20_l4",
+ "settings": [
+  "r20_l4",
+  "r40_l4"
+ ],
+ "refit_rows": 500,
+ "min_rows": 100,
+ "subset": [
+  "log_el_frac",
+  "f_logitR",
+  "card_n",
+  "state",
+  "rate_today",
+  "ewm50",
+  "g1",
+  "card_rate",
+  "dur_card_last_rel"
+ ],
+ "leaves": 4,
+ "lgb_params": {
+  "objective": "binary",
+  "learning_rate": 0.1,
+  "min_data_in_leaf": 30,
+  "feature_fraction": 0.8,
+  "lambda_l2": 10.0,
+  "num_threads": 1,
+  "seed": 0,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "mean_refits": {
+  "r20_l4": 107.36,
+  "r40_l4": 107.36
+ },
+ "8051-8100": {
+  "n_users": 50,
+  "summary": {
+   "GBDT": {
+    "n_users": 50,
+    "unweighted": 0.28128,
+    "weighted": 0.33162,
+    "auc_weighted": 0.75907
+   },
+   "r20_l4": {
+    "n_users": 50,
+    "unweighted": 0.31852,
+    "weighted": 0.38604,
+    "auc_weighted": 0.74231
+   }
+  },
+  "paired": {
+   "vs_GBDT": {
+    "mean": 0.05442249819035956,
+    "lo": 0.015338257071164981,
+    "hi": 0.11808684649682334,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 50
+   },
+   "vs_RWKV-Instant": {
+    "mean": 0.07125984253223584,
+    "lo": 0.02989731738340136,
+    "hi": 0.13731109716915238,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 50
+   },
+   "vs_RWKV-Curve": {
+    "mean": 0.05122509960663168,
+    "lo": 0.0032642082795470424,
+    "hi": 0.12087703839052588,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 50
+   },
+   "vs_FSRS-6": {
+    "mean": 0.03134371846058209,
+    "lo": -0.017889426992351232,
+    "hi": 0.10364459871572618,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 50
+   }
+  },
+  "pub_summary": {
+   "RWKV-Instant": {
+    "n_users": 50,
+    "weighted": 0.31478,
+    "auc_weighted": 0.78887
+   },
+   "RWKV-Curve": {
+    "n_users": 50,
+    "weighted": 0.33482,
+    "auc_weighted": 0.7435
+   },
+   "FSRS-6": {
+    "n_users": 50,
+    "weighted": 0.3547,
+    "auc_weighted": NaN
+   }
+  }
+ },
+ "8001-8100": {
+  "n_users": 100,
+  "summary": {
+   "GBDT": {
+    "n_users": 100,
+    "unweighted": 0.28781,
+    "weighted": 0.31404,
+    "auc_weighted": 0.7623
+   },
+   "r20_l4": {
+    "n_users": 100,
+    "unweighted": 0.3257,
+    "weighted": 0.36933,
+    "auc_weighted": 0.74449
+   }
+  },
+  "paired": {
+   "vs_GBDT": {
+    "mean": 0.05529386587939904,
+    "lo": 0.02493607371699065,
+    "hi": 0.09908496845081533,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 100
+   },
+   "vs_RWKV-Instant": {
+    "mean": 0.07273275955993795,
+    "lo": 0.041555953495869546,
+    "hi": 0.12106643521433794,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 100
+   },
+   "vs_RWKV-Curve": {
+    "mean": 0.054039498974523426,
+    "lo": 0.018133725511236622,
+    "hi": 0.10210237798444685,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 100
+   },
+   "vs_FSRS-6": {
+    "mean": 0.03238234128880233,
+    "lo": -0.00634474093825922,
+    "hi": 0.08285175710455862,
+    "ci": 0.99,
+    "n_boot": 1000,
+    "n_users": 100
+   }
+  },
+  "pub_summary": {
+   "RWKV-Instant": {
+    "n_users": 100,
+    "weighted": 0.2966,
+    "auc_weighted": 0.79559
+   },
+   "RWKV-Curve": {
+    "n_users": 100,
+    "weighted": 0.31529,
+    "auc_weighted": 0.75577
+   },
+   "FSRS-6": {
+    "n_users": 100,
+    "weighted": 0.33695,
+    "auc_weighted": NaN
+   }
+  }
+ },
+ "all_settings_8001-8100": {
+  "GBDT": {
+   "n_users": 100,
+   "unweighted": 0.28781,
+   "weighted": 0.31404,
+   "auc_weighted": 0.7623
+  },
+  "r20_l4": {
+   "n_users": 100,
+   "unweighted": 0.3257,
+   "weighted": 0.36933,
+   "auc_weighted": 0.74449
+  },
+  "r40_l4": {
+   "n_users": 100,
+   "unweighted": 0.34525,
+   "weighted": 0.39705,
+   "auc_weighted": 0.73308
+  }
+ },
+ "elapsed_min": 38.39,
+ "peak_rss_gb_parent": 3.32,
+ "peak_rss_gb_largest_child": 1.61
+}
+EXIT 0

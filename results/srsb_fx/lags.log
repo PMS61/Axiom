@@ -1,0 +1,5 @@
+fit rows 3462289, holdout rows 537566, base features 78, new columns 45
+base: LogLoss_w 0.3138  AUC_w 0.7605  best_iter 598
+new: LogLoss_w 0.3107  AUC_w 0.7665  best_iter 455
+new - base (LogLoss, size-weighted, 99% CI): {'diff': -0.00306, 'lo': -0.0045, 'hi': -0.00216, 'n_users': 100, 'wins_b': 80}
+gain rank of new columns: {'c_r1': 98, 'c_r2': 100, 'c_r3': 94, 'c_r4': 102, 'c_r5': 105, 'c_r6': 96, 'c_ld1': 87, 'c_ld2': 76, 'c_ld3': 73, 'c_ld4': 89, 'c_since2': 25, 'c_since3': 18, 'c_dur1': 70, 'c_dur2': 19, 'c_first_rating': 59, 'c_n_today': 123, 'c_hard_share': 35, 'u_y1': 67, 'u_y2': 113, 'u_y3': 108, 'u_y4': 118, 'u_y5': 115, 'u_y6': 120, 'u_y7': 116, 'u_y8': 119, 'u_y9': 117, 'u_y10': 112, 'u_r1': 90, 'u_r2': 97, 'u_r3': 101, 'u_first1': 109, 'u_first2': 121, 'u_first3': 107, 'u_dur1': 81, 'u_dur2': 48, 'u_dur3': 66, 'u_ewm_a50': 14, 'u_ewm_a20': 21, 'u_ewm_a05': 26, 'u_ewm_nf20': 13, 'u_today_n': 104, 'u_today_fail': 61, 'u_gap_days': 99, 'prevr_rate': 3, 'prevr_el_rate': 1} of 123

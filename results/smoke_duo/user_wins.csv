@@ -1,0 +1,11 @@
+reference,model,users,users_lower_log_loss,share
+fsrs_opt,fsrs_default,2,0,0.0
+fsrs_opt,hlr,2,1,0.5
+fsrs_opt,ours,2,1,0.5
+fsrs_opt,ours_gpu,2,1,0.5
+fsrs_opt,laglogit,2,1,0.5
+ours,fsrs_default,2,1,0.5
+ours,fsrs_opt,2,1,0.5
+ours,hlr,2,2,1.0
+ours,ours_gpu,2,0,0.0
+ours,laglogit,2,1,0.5

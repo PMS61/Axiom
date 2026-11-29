@@ -1,0 +1,5 @@
+models [('top200_m2', 410)]; columns loaded 410 (327 mega)
+fit rows 5496281, holdout rows 503221, matrix (5496281, 410) (8.4 GB), 31.5 min
+fit top200_m2: 410 columns, best_iter 1431, 131.5 min
+top200_m2 {'cost': {'trees': 1431, 'leaves': 63, 'keyed_states': 333, 'columns': 410}, 'best_iter': 1431, 'LogLoss_w': 0.3045, 'AUC_w': 0.7788}
+top 25: ['m_eb_nb_lb_y_a05', 'm_eb_lb_st_y_a05', 'f_R_secs', 'm_eb_fr_sk_y_a05', 'm_eb_st_fr_y_a05', 'm_pr_rb_y_a10', 'm2_pr_st_sb_y_a05', 'm_eb_nb_sk_y_a05', 'm_pr_st_rb_y_a05', 'm_lb_st_y_a02', 'm_st_fr_y_a02', 'm_rb_sk_y_a10', 'f_R', 'dur_card_last_rel', 'c2_ppen', 'm2_eb_fr_preset_y_a05', 'f_logitR', 'm_pr_eb_rb_y_a05', 'm2_st_fr_preset_y_a05', 'el_over_maxgap', 'card_mean_loggap', 'm2_eb_lb_preset_y_a05', 'm_lb_st_hb_y_a05', 'c2_pel', 'm_nb_lb_st_y_a05']

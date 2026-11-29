@@ -1,0 +1,23 @@
+H(y) = 0.4095 nats on 859012 sampled rows; top relevance:
+  ewm50                  I = 0.0746 (18.2% of H(y))
+  u_recent               I = 0.0735 (17.9% of H(y))
+  ewm10                  I = 0.0720 (17.6% of H(y))
+  ewm200                 I = 0.0680 (16.6% of H(y))
+  rate_today             I = 0.0606 (14.8% of H(y))
+  f_el_over_S            I = 0.0603 (14.7% of H(y))
+  f_logitR               I = 0.0602 (14.7% of H(y))
+  f_R                    I = 0.0602 (14.7% of H(y))
+  f_R_secs               I = 0.0596 (14.6% of H(y))
+  ewm1000                I = 0.0580 (14.2% of H(y))
+  resid_ewm100           I = 0.0550 (13.4% of H(y))
+  gap_bkt_rate           I = 0.0535 (13.1% of H(y))
+  u_last5                I = 0.0521 (12.7% of H(y))
+  g1_rate                I = 0.0483 (11.8% of H(y))
+  state_rate             I = 0.0477 (11.7% of H(y))
+mRMR order (first 20): ['ewm50', 'rc4', 'same_day', 'f_R_secs', 'u_since_last', 'y1', 'sib_last_y', 'dur_card_last_rel', 'resid_gap_mean', 'n_first_today', 'u_last5', 'rc2', 'state', 'dur_user_prev', 'cnt_bkt_n', 'y2', 'cnt_bkt_rate', 'rows_since_card', 'card_gap5', 'lapses_today']
+53 redundancy clusters (nmi >= 0.5); multi-member: {13: ['el', 'log_el', 'el_frac', 'log_el_frac'], 28: ['card_n', 'gap3', 'card_r4'], 25: ['card_lapses', 'f_D', 'rc1'], 16: ['g1', 'y1'], 21: ['g2', 'y2', 'card_ewm3'], 27: ['g3', 'y3', 'gap2'], 22: ['gap1', 'card_max_gap'], 18: ['f_R', 'f_logitR', 'f_el_over_S', 'f_R_secs'], 46: ['u_recent', 'u_last5', 'ewm10'], 6: ['u_day_n', 'n_today'], 32: ['sib_n', 'sib_last_y', 'sib_days_since', 'sib_rate'], 33: ['deck_rate', 'preset_rate', 'parent_rate'], 29: ['card_r5', 'card_gap4']}
+top-5 mRMR features: validation log loss 0.32903 (iters 190)
+top-10 mRMR features: validation log loss 0.32413 (iters 161)
+top-20 mRMR features: validation log loss 0.32020 (iters 233)
+top-40 mRMR features: validation log loss 0.31655 (iters 552)
+top-78 mRMR features: validation log loss 0.31406 (iters 649)

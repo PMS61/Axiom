@@ -1,0 +1,6 @@
+models [('base', 78), ('top200', 200), ('top200_m2', 410)]; columns loaded 452 (327 mega)
+fit rows 5496281, holdout rows 503221, matrix (5496281, 452) (9.3 GB), 23.2 min
+fit base: 78 columns, best_iter 859, 12.6 min
+fit top200: 200 columns, best_iter 1090, 41.7 min
+/usr/lib/python3.13/multiprocessing/resource_tracker.py:479: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/loky-23894-72zgjgtu', '/loky-23894-aqkidle_', '/loky-23894-oxn0jgpv', '/loky-23894-5g7c7fpq', '/loky-23894-tzwin5vd', '/loky-23894-vktp80d1'}
+  warnings.warn(

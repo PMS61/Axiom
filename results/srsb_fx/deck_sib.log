@@ -1,0 +1,5 @@
+fit rows 3462289, holdout rows 537566, base features 78, new columns 14
+base: LogLoss_w 0.3138  AUC_w 0.7605  best_iter 598
+new: LogLoss_w 0.3134  AUC_w 0.7613  best_iter 702
+new - base (LogLoss, size-weighted, 99% CI): {'diff': -0.00041, 'lo': -0.00094, 'hi': 6e-05, 'n_users': 100, 'wins_b': 69}
+gain rank of new columns: {'deck_ewm20': 13, 'deck_new_today': 73, 'note_reviews_today': 83, 'deck_days_since': 76, 'note_sib_n': 85, 'note_sib_rate': 67, 'note_sib_last_rating': 82, 'note_sib_last_dt': 78, 'deck_ewm_fast': 23, 'deck_last_rating': 81, 'deck_fails_last10': 86, 'deck_fail_streak': 72, 'preset_ewm_fast': 50, 'preset_fails_last10': 71} of 92

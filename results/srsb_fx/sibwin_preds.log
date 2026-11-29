@@ -1,0 +1,6 @@
+fit rows 3462289, holdout rows 537566, base features 202, new columns 45
+base reused from results/srsb_fx/sibwin_kill
+base: LogLoss_w 0.3083  AUC_w 0.7706  best_iter 499
+new: LogLoss_w 0.3077  AUC_w 0.7734  best_iter 806
+new - base (LogLoss, size-weighted, 99% CI): {'diff': -0.0006, 'lo': -0.00129, 'hi': -0.00011, 'n_users': 100, 'wins_b': 63}
+gain rank of new columns: {'nw_r1': 175, 'nw_ago1': 50, 'nw_dur1': 162, 'nw_first1': 219, 'nw_el1': 126, 'nw_r2': 189, 'nw_ago2': 177, 'nw_dur2': 160, 'nw_first2': 235, 'nw_el2': 169, 'nw_r3': 178, 'nw_ago3': 168, 'nw_dur3': 161, 'nw_first3': 238, 'nw_el3': 172, 'nw_r4': 205, 'nw_ago4': 165, 'nw_dur4': 164, 'nw_first4': 245, 'nw_el4': 186, 'nw_r5': 221, 'nw_ago5': 170, 'nw_dur5': 163, 'nw_first5': 246, 'nw_el5': 182, 'dw_r1': 194, 'dw_ago1': 30, 'dw_dur1': 101, 'dw_first1': 220, 'dw_r2': 202, 'dw_ago2': 113, 'dw_dur2': 133, 'dw_first2': 239, 'dw_r3': 213, 'dw_ago3': 121, 'dw_dur3': 139, 'dw_first3': 231, 'dw_r4': 214, 'dw_ago4': 136, 'dw_dur4': 118, 'dw_first4': 247, 'dw_r5': 207, 'dw_ago5': 104, 'dw_dur5': 116, 'dw_first5': 237} of 247

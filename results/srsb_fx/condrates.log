@@ -1,0 +1,5 @@
+fit rows 3462289, holdout rows 537566, base features 78, new columns 9
+base: LogLoss_w 0.3138  AUC_w 0.7605  best_iter 598
+new: LogLoss_w 0.3093  AUC_w 0.7695  best_iter 775
+new - base (LogLoss, size-weighted, 99% CI): {'diff': -0.00446, 'lo': -0.00668, 'hi': -0.00318, 'n_users': 100, 'wins_b': 89}
+gain rank of new columns: {'cr_pe_a01': 17, 'cr_pe_a20': 9, 'cr_pe_n': 33, 'cr_pe_fine': 6, 'cr_pen': 1, 'cr_ppe': 2, 'cr_ratio': 21, 'cr_state': 3, 'cr_deck_pe': 15} of 87

@@ -1,0 +1,2081 @@
+user 1 (1/881) rows 22430 seconds 12.3 total_elapsed 17s
+user 2 (2/881) rows 69765 seconds 39.9 total_elapsed 45s
+user 3 (3/881) rows 8034 seconds 4.3 total_elapsed 45s
+user 4 (4/881) rows 15509 seconds 9.1 total_elapsed 45s
+user 5 (5/881) rows 21113 seconds 12.3 total_elapsed 45s
+user 6 (6/881) rows 87344 seconds 45.1 total_elapsed 60s
+user 7 (7/881) rows 19459 seconds 7.9 total_elapsed 60s
+user 8 (8/881) rows 57830 seconds 24.5 total_elapsed 60s
+user 9 (9/881) rows 10267 seconds 16.0 total_elapsed 60s
+user 10 (10/881) rows 45445 seconds 26.5 total_elapsed 68s
+user 11 (11/881) rows 24212 seconds 17.7 total_elapsed 68s
+user 12 (12/881) rows 74759 seconds 32.3 total_elapsed 79s
+user 13 (13/881) rows 17046 seconds 10.4 total_elapsed 79s
+user 14 (14/881) rows 76669 seconds 25.8 total_elapsed 89s
+user 15 (15/881) rows 112304 seconds 90.6 total_elapsed 158s
+user 16 (16/881) rows 18040 seconds 15.4 total_elapsed 158s
+user 17 (17/881) rows 148079 seconds 71.7 total_elapsed 158s
+user 18 (18/881) rows 45463 seconds 19.4 total_elapsed 158s
+user 19 (19/881) rows 11427 seconds 6.6 total_elapsed 158s
+user 20 (20/881) rows 28763 seconds 15.4 total_elapsed 158s
+user 21 (21/881) rows 71292 seconds 35.1 total_elapsed 158s
+user 22 (22/881) rows 6900 seconds 8.6 total_elapsed 158s
+user 23 (23/881) rows 13961 seconds 14.3 total_elapsed 158s
+user 24 (24/881) rows 63000 seconds 23.5 total_elapsed 158s
+user 25 (25/881) rows 81657 seconds 50.1 total_elapsed 190s
+user 26 (26/881) rows 6094 seconds 3.4 total_elapsed 190s
+user 27 (27/881) rows 10539 seconds 5.5 total_elapsed 190s
+user 28 (28/881) rows 29418 seconds 16.7 total_elapsed 190s
+user 29 (29/881) rows 17893 seconds 9.6 total_elapsed 190s
+user 30 (30/881) rows 21127 seconds 12.4 total_elapsed 190s
+user 31 (31/881) rows 28045 seconds 16.9 total_elapsed 190s
+user 32 (32/881) rows 60224 seconds 32.8 total_elapsed 205s
+user 33 (33/881) rows 135937 seconds 65.1 total_elapsed 239s
+user 35 (34/881) rows 54884 seconds 33.1 total_elapsed 239s
+user 36 (35/881) rows 6752 seconds 4.9 total_elapsed 239s
+user 37 (36/881) rows 22776 seconds 10.5 total_elapsed 239s
+user 38 (37/881) rows 61898 seconds 29.0 total_elapsed 239s
+user 39 (38/881) rows 56363 seconds 25.8 total_elapsed 239s
+user 40 (39/881) rows 137332 seconds 71.2 total_elapsed 289s
+user 41 (40/881) rows 86713 seconds 43.3 total_elapsed 289s
+user 42 (41/881) rows 6574 seconds 6.9 total_elapsed 289s
+user 43 (42/881) rows 44119 seconds 49.0 total_elapsed 289s
+user 44 (43/881) rows 29780 seconds 30.3 total_elapsed 289s
+user 45 (44/881) rows 24207 seconds 18.5 total_elapsed 289s
+user 46 (45/881) rows 7819 seconds 3.5 total_elapsed 289s
+user 47 (46/881) rows 40966 seconds 25.8 total_elapsed 304s
+user 48 (47/881) rows 14954 seconds 8.3 total_elapsed 304s
+user 49 (48/881) rows 10769 seconds 10.8 total_elapsed 304s
+user 50 (49/881) rows 18317 seconds 9.2 total_elapsed 304s
+user 51 (50/881) rows 5178 seconds 3.5 total_elapsed 304s
+user 52 (51/881) rows 63177 seconds 25.4 total_elapsed 324s
+user 53 (52/881) rows 8422 seconds 6.9 total_elapsed 324s
+user 54 (53/881) rows 22862 seconds 16.1 total_elapsed 324s
+user 55 (54/881) rows 18582 seconds 16.8 total_elapsed 324s
+user 56 (55/881) rows 12255 seconds 5.5 total_elapsed 324s
+user 57 (56/881) rows 49047 seconds 32.0 total_elapsed 344s
+user 58 (57/881) rows 8334 seconds 6.1 total_elapsed 344s
+user 59 (58/881) rows 80022 seconds 44.1 total_elapsed 365s
+user 60 (59/881) rows 18055 seconds 7.4 total_elapsed 365s
+user 61 (60/881) rows 55646 seconds 25.7 total_elapsed 365s
+user 62 (61/881) rows 112957 seconds 95.5 total_elapsed 425s
+user 63 (62/881) rows 44737 seconds 22.0 total_elapsed 425s
+user 64 (63/881) rows 33340 seconds 42.2 total_elapsed 425s
+user 65 (64/881) rows 17121 seconds 10.5 total_elapsed 425s
+user 66 (65/881) rows 100559 seconds 40.5 total_elapsed 425s
+user 67 (66/881) rows 29749 seconds 17.7 total_elapsed 425s
+user 68 (67/881) rows 102876 seconds 45.6 total_elapsed 438s
+user 69 (68/881) rows 59062 seconds 34.9 total_elapsed 438s
+user 71 (69/881) rows 6233 seconds 9.3 total_elapsed 438s
+user 72 (70/881) rows 7867 seconds 5.3 total_elapsed 438s
+user 74 (71/881) rows 10899 seconds 5.3 total_elapsed 438s
+user 75 (72/881) rows 11556 seconds 5.0 total_elapsed 438s
+user 76 (73/881) rows 9246 seconds 4.4 total_elapsed 438s
+user 77 (74/881) rows 15905 seconds 7.7 total_elapsed 438s
+user 78 (75/881) rows 101230 seconds 41.2 total_elapsed 471s
+user 79 (76/881) rows 7070 seconds 6.8 total_elapsed 471s
+user 80 (77/881) rows 73906 seconds 48.7 total_elapsed 485s
+user 81 (78/881) rows 11540 seconds 11.2 total_elapsed 485s
+user 82 (79/881) rows 49002 seconds 38.4 total_elapsed 485s
+user 83 (80/881) rows 5958 seconds 4.8 total_elapsed 485s
+user 84 (81/881) rows 50610 seconds 28.2 total_elapsed 485s
+user 85 (82/881) rows 24487 seconds 11.4 total_elapsed 485s
+user 86 (83/881) rows 29313 seconds 16.1 total_elapsed 493s
+user 87 (84/881) rows 28540 seconds 9.9 total_elapsed 493s
+user 88 (85/881) rows 39000 seconds 19.7 total_elapsed 503s
+user 89 (86/881) rows 21307 seconds 10.7 total_elapsed 503s
+user 91 (87/881) rows 16170 seconds 7.9 total_elapsed 503s
+user 92 (88/881) rows 75329 seconds 62.2 total_elapsed 555s
+user 93 (89/881) rows 67967 seconds 35.0 total_elapsed 555s
+user 94 (90/881) rows 7696 seconds 2.9 total_elapsed 555s
+user 95 (91/881) rows 18499 seconds 12.1 total_elapsed 555s
+user 96 (92/881) rows 10775 seconds 5.3 total_elapsed 555s
+user 97 (93/881) rows 44621 seconds 19.3 total_elapsed 555s
+user 98 (94/881) rows 144787 seconds 67.9 total_elapsed 583s
+user 99 (95/881) rows 18239 seconds 11.1 total_elapsed 583s
+user 100 (96/881) rows 12094 seconds 8.5 total_elapsed 583s
+user 101 (97/881) rows 37122 seconds 25.2 total_elapsed 583s
+user 102 (98/881) rows 53441 seconds 38.9 total_elapsed 583s
+user 103 (99/881) rows 139782 seconds 115.7 total_elapsed 671s
+user 104 (100/881) rows 34016 seconds 16.6 total_elapsed 671s
+user 106 (101/881) rows 38696 seconds 11.6 total_elapsed 671s
+user 107 (102/881) rows 5229 seconds 4.1 total_elapsed 671s
+user 109 (103/881) rows 24376 seconds 10.2 total_elapsed 671s
+user 110 (104/881) rows 9201 seconds 10.8 total_elapsed 671s
+user 111 (105/881) rows 102867 seconds 40.3 total_elapsed 671s
+user 114 (106/881) rows 92552 seconds 64.2 total_elapsed 671s
+user 115 (107/881) rows 28799 seconds 19.8 total_elapsed 671s
+user 116 (108/881) rows 6762 seconds 6.4 total_elapsed 671s
+user 117 (109/881) rows 19653 seconds 13.2 total_elapsed 671s
+user 118 (110/881) rows 138188 seconds 72.8 total_elapsed 703s
+user 120 (111/881) rows 8615 seconds 7.4 total_elapsed 703s
+user 121 (112/881) rows 8223 seconds 5.8 total_elapsed 703s
+user 122 (113/881) rows 111632 seconds 54.2 total_elapsed 703s
+user 123 (114/881) rows 84789 seconds 89.0 total_elapsed 746s
+user 124 (115/881) rows 16511 seconds 17.1 total_elapsed 746s
+user 125 (116/881) rows 11534 seconds 5.7 total_elapsed 746s
+user 126 (117/881) rows 65732 seconds 39.7 total_elapsed 746s
+user 127 (118/881) rows 76664 seconds 70.7 total_elapsed 773s
+user 128 (119/881) rows 6035 seconds 11.8 total_elapsed 773s
+user 129 (120/881) rows 22242 seconds 16.1 total_elapsed 773s
+user 130 (121/881) rows 20339 seconds 21.9 total_elapsed 773s
+user 131 (122/881) rows 49939 seconds 19.7 total_elapsed 773s
+user 132 (123/881) rows 22860 seconds 13.8 total_elapsed 773s
+user 134 (124/881) rows 14492 seconds 11.8 total_elapsed 773s
+user 135 (125/881) rows 130681 seconds 54.0 total_elapsed 807s
+user 136 (126/881) rows 5385 seconds 3.5 total_elapsed 807s
+user 137 (127/881) rows 10712 seconds 7.1 total_elapsed 807s
+user 138 (128/881) rows 10755 seconds 12.1 total_elapsed 807s
+user 139 (129/881) rows 26030 seconds 21.9 total_elapsed 807s
+user 140 (130/881) rows 22190 seconds 12.9 total_elapsed 807s
+user 141 (131/881) rows 10320 seconds 13.1 total_elapsed 807s
+user 143 (132/881) rows 79601 seconds 59.6 total_elapsed 845s
+user 144 (133/881) rows 46965 seconds 28.2 total_elapsed 845s
+user 145 (134/881) rows 12083 seconds 8.7 total_elapsed 845s
+user 146 (135/881) rows 6721 seconds 6.4 total_elapsed 845s
+user 147 (136/881) rows 9960 seconds 4.8 total_elapsed 845s
+user 148 (137/881) rows 10301 seconds 7.9 total_elapsed 845s
+user 150 (138/881) rows 6564 seconds 4.5 total_elapsed 845s
+user 151 (139/881) rows 7597 seconds 6.4 total_elapsed 845s
+user 152 (140/881) rows 50132 seconds 25.3 total_elapsed 845s
+user 154 (141/881) rows 19675 seconds 9.6 total_elapsed 845s
+user 155 (142/881) rows 33469 seconds 17.2 total_elapsed 845s
+user 156 (143/881) rows 5419 seconds 4.2 total_elapsed 845s
+user 157 (144/881) rows 20094 seconds 16.8 total_elapsed 849s
+user 158 (145/881) rows 16575 seconds 8.7 total_elapsed 849s
+user 159 (146/881) rows 7100 seconds 5.6 total_elapsed 849s
+user 160 (147/881) rows 128746 seconds 110.9 total_elapsed 956s
+user 161 (148/881) rows 85296 seconds 45.8 total_elapsed 956s
+user 162 (149/881) rows 6274 seconds 5.7 total_elapsed 956s
+user 163 (150/881) rows 19913 seconds 11.2 total_elapsed 956s
+user 165 (151/881) rows 6193 seconds 7.0 total_elapsed 956s
+user 166 (152/881) rows 21183 seconds 13.3 total_elapsed 956s
+user 168 (153/881) rows 74259 seconds 39.2 total_elapsed 956s
+user 169 (154/881) rows 42725 seconds 33.7 total_elapsed 956s
+user 170 (155/881) rows 30372 seconds 23.2 total_elapsed 956s
+user 171 (156/881) rows 42074 seconds 34.1 total_elapsed 956s
+user 172 (157/881) rows 56613 seconds 36.5 total_elapsed 956s
+user 174 (158/881) rows 36073 seconds 27.5 total_elapsed 956s
+user 175 (159/881) rows 8752 seconds 6.5 total_elapsed 956s
+user 176 (160/881) rows 6009 seconds 4.6 total_elapsed 956s
+user 178 (161/881) rows 70777 seconds 40.0 total_elapsed 984s
+user 179 (162/881) rows 11404 seconds 6.1 total_elapsed 984s
+user 181 (163/881) rows 119549 seconds 105.8 total_elapsed 1051s
+user 182 (164/881) rows 9712 seconds 9.7 total_elapsed 1051s
+user 183 (165/881) rows 15578 seconds 16.8 total_elapsed 1051s
+user 184 (166/881) rows 15074 seconds 11.3 total_elapsed 1051s
+user 185 (167/881) rows 25400 seconds 17.2 total_elapsed 1051s
+user 186 (168/881) rows 43434 seconds 38.6 total_elapsed 1051s
+user 187 (169/881) rows 7401 seconds 8.7 total_elapsed 1051s
+user 190 (170/881) rows 31786 seconds 25.7 total_elapsed 1051s
+user 192 (171/881) rows 32932 seconds 27.6 total_elapsed 1051s
+user 193 (172/881) rows 42947 seconds 34.3 total_elapsed 1051s
+user 194 (173/881) rows 40131 seconds 33.3 total_elapsed 1051s
+user 195 (174/881) rows 15663 seconds 21.7 total_elapsed 1051s
+user 196 (175/881) rows 26174 seconds 13.7 total_elapsed 1055s
+user 197 (176/881) rows 32907 seconds 17.1 total_elapsed 1063s
+user 198 (177/881) rows 9704 seconds 18.2 total_elapsed 1065s
+user 199 (178/881) rows 73862 seconds 62.9 total_elapsed 1114s
+user 201 (179/881) rows 44268 seconds 29.9 total_elapsed 1114s
+user 202 (180/881) rows 36186 seconds 72.5 total_elapsed 1136s
+user 203 (181/881) rows 8468 seconds 5.8 total_elapsed 1136s
+user 204 (182/881) rows 127755 seconds 66.6 total_elapsed 1138s
+user 205 (183/881) rows 53427 seconds 32.3 total_elapsed 1138s
+user 206 (184/881) rows 10361 seconds 5.5 total_elapsed 1138s
+user 207 (185/881) rows 56124 seconds 24.7 total_elapsed 1142s
+user 208 (186/881) rows 17669 seconds 14.0 total_elapsed 1142s
+user 209 (187/881) rows 13715 seconds 11.3 total_elapsed 1145s
+user 210 (188/881) rows 136620 seconds 113.4 total_elapsed 1249s
+user 211 (189/881) rows 6727 seconds 5.3 total_elapsed 1249s
+user 212 (190/881) rows 13021 seconds 9.2 total_elapsed 1249s
+user 213 (191/881) rows 11239 seconds 8.0 total_elapsed 1249s
+user 214 (192/881) rows 13959 seconds 13.2 total_elapsed 1249s
+user 215 (193/881) rows 69709 seconds 55.8 total_elapsed 1249s
+user 216 (194/881) rows 34136 seconds 26.5 total_elapsed 1249s
+user 217 (195/881) rows 46560 seconds 38.0 total_elapsed 1249s
+user 219 (196/881) rows 16175 seconds 12.9 total_elapsed 1249s
+user 220 (197/881) rows 67369 seconds 38.9 total_elapsed 1249s
+user 221 (198/881) rows 27890 seconds 18.5 total_elapsed 1249s
+user 222 (199/881) rows 22794 seconds 22.0 total_elapsed 1249s
+user 223 (200/881) rows 15612 seconds 10.4 total_elapsed 1249s
+user 224 (201/881) rows 38829 seconds 19.6 total_elapsed 1249s
+user 225 (202/881) rows 8506 seconds 6.7 total_elapsed 1249s
+user 226 (203/881) rows 15907 seconds 12.3 total_elapsed 1249s
+user 227 (204/881) rows 128041 seconds 85.2 total_elapsed 1321s
+user 229 (205/881) rows 61819 seconds 44.2 total_elapsed 1321s
+user 230 (206/881) rows 6746 seconds 7.4 total_elapsed 1321s
+user 231 (207/881) rows 32846 seconds 25.8 total_elapsed 1321s
+user 232 (208/881) rows 7801 seconds 5.3 total_elapsed 1321s
+user 233 (209/881) rows 47369 seconds 29.7 total_elapsed 1321s
+user 234 (210/881) rows 23292 seconds 17.4 total_elapsed 1321s
+user 235 (211/881) rows 9760 seconds 12.3 total_elapsed 1321s
+user 236 (212/881) rows 26478 seconds 24.0 total_elapsed 1321s
+user 237 (213/881) rows 23752 seconds 17.5 total_elapsed 1321s
+user 239 (214/881) rows 5250 seconds 9.0 total_elapsed 1321s
+user 240 (215/881) rows 4427 seconds 3.7 total_elapsed 1321s
+user 241 (216/881) rows 33005 seconds 19.6 total_elapsed 1329s
+user 243 (217/881) rows 84791 seconds 68.9 total_elapsed 1380s
+user 244 (218/881) rows 20424 seconds 11.9 total_elapsed 1380s
+user 245 (219/881) rows 46333 seconds 30.4 total_elapsed 1380s
+user 246 (220/881) rows 20587 seconds 20.3 total_elapsed 1380s
+user 247 (221/881) rows 23653 seconds 20.1 total_elapsed 1380s
+user 248 (222/881) rows 29513 seconds 20.1 total_elapsed 1380s
+user 249 (223/881) rows 10433 seconds 8.4 total_elapsed 1380s
+user 250 (224/881) rows 17599 seconds 12.9 total_elapsed 1380s
+user 251 (225/881) rows 47426 seconds 49.0 total_elapsed 1407s
+user 252 (226/881) rows 112561 seconds 85.7 total_elapsed 1450s
+user 253 (227/881) rows 4332 seconds 3.8 total_elapsed 1450s
+user 254 (228/881) rows 15173 seconds 11.2 total_elapsed 1450s
+user 255 (229/881) rows 9050 seconds 5.8 total_elapsed 1450s
+user 256 (230/881) rows 20996 seconds 17.3 total_elapsed 1450s
+user 257 (231/881) rows 3519 seconds 3.6 total_elapsed 1450s
+user 258 (232/881) rows 35717 seconds 27.0 total_elapsed 1450s
+user 259 (233/881) rows 10108 seconds 7.5 total_elapsed 1450s
+user 260 (234/881) rows 5083 seconds 4.4 total_elapsed 1450s
+user 262 (235/881) rows 47838 seconds 48.1 total_elapsed 1455s
+user 263 (236/881) rows 50312 seconds 29.0 total_elapsed 1455s
+user 264 (237/881) rows 28298 seconds 26.7 total_elapsed 1455s
+user 265 (238/881) rows 99883 seconds 62.6 total_elapsed 1501s
+user 266 (239/881) rows 116236 seconds 79.6 total_elapsed 1522s
+user 268 (240/881) rows 106958 seconds 83.8 total_elapsed 1534s
+user 269 (241/881) rows 60520 seconds 47.1 total_elapsed 1534s
+user 270 (242/881) rows 68991 seconds 51.3 total_elapsed 1552s
+user 271 (243/881) rows 11032 seconds 7.1 total_elapsed 1552s
+user 273 (244/881) rows 20563 seconds 9.6 total_elapsed 1552s
+user 274 (245/881) rows 145050 seconds 76.3 total_elapsed 1595s
+user 275 (246/881) rows 18443 seconds 12.6 total_elapsed 1595s
+user 278 (247/881) rows 12599 seconds 10.5 total_elapsed 1595s
+user 279 (248/881) rows 28514 seconds 18.3 total_elapsed 1595s
+user 280 (249/881) rows 17798 seconds 11.2 total_elapsed 1595s
+user 282 (250/881) rows 15795 seconds 11.4 total_elapsed 1595s
+user 283 (251/881) rows 14905 seconds 10.9 total_elapsed 1595s
+user 284 (252/881) rows 123511 seconds 91.7 total_elapsed 1647s
+user 285 (253/881) rows 14667 seconds 11.7 total_elapsed 1647s
+user 286 (254/881) rows 112813 seconds 62.0 total_elapsed 1647s
+user 287 (255/881) rows 7986 seconds 5.5 total_elapsed 1647s
+user 288 (256/881) rows 8239 seconds 8.9 total_elapsed 1647s
+user 289 (257/881) rows 10646 seconds 19.0 total_elapsed 1647s
+user 291 (258/881) rows 18384 seconds 17.0 total_elapsed 1647s
+user 292 (259/881) rows 52856 seconds 37.1 total_elapsed 1647s
+user 293 (260/881) rows 5108 seconds 5.3 total_elapsed 1647s
+user 294 (261/881) rows 29524 seconds 13.0 total_elapsed 1647s
+user 295 (262/881) rows 42513 seconds 42.4 total_elapsed 1669s
+user 297 (263/881) rows 55605 seconds 59.9 total_elapsed 1691s
+user 298 (264/881) rows 9792 seconds 10.6 total_elapsed 1691s
+user 300 (265/881) rows 6363 seconds 5.4 total_elapsed 1691s
+user 301 (266/881) rows 88225 seconds 43.5 total_elapsed 1696s
+user 302 (267/881) rows 66439 seconds 50.2 total_elapsed 1707s
+user 304 (268/881) rows 32127 seconds 22.2 total_elapsed 1707s
+user 305 (269/881) rows 27193 seconds 20.5 total_elapsed 1711s
+user 306 (270/881) rows 35138 seconds 20.5 total_elapsed 1712s
+user 307 (271/881) rows 43733 seconds 25.6 total_elapsed 1722s
+user 309 (272/881) rows 76272 seconds 79.7 total_elapsed 1787s
+user 310 (273/881) rows 37692 seconds 22.4 total_elapsed 1787s
+user 311 (274/881) rows 6635 seconds 4.6 total_elapsed 1787s
+user 312 (275/881) rows 21939 seconds 18.3 total_elapsed 1787s
+user 313 (276/881) rows 23318 seconds 14.1 total_elapsed 1787s
+user 315 (277/881) rows 25385 seconds 17.1 total_elapsed 1787s
+user 316 (278/881) rows 9505 seconds 14.3 total_elapsed 1787s
+user 317 (279/881) rows 7102 seconds 3.8 total_elapsed 1787s
+user 318 (280/881) rows 14376 seconds 10.4 total_elapsed 1787s
+user 319 (281/881) rows 85285 seconds 49.2 total_elapsed 1798s
+user 320 (282/881) rows 31055 seconds 29.8 total_elapsed 1798s
+user 321 (283/881) rows 53121 seconds 24.3 total_elapsed 1798s
+user 322 (284/881) rows 1276 seconds 2.3 total_elapsed 1798s
+user 323 (285/881) rows 48486 seconds 46.2 total_elapsed 1824s
+user 324 (286/881) rows 25955 seconds 20.2 total_elapsed 1824s
+user 326 (287/881) rows 27479 seconds 19.8 total_elapsed 1824s
+user 327 (288/881) rows 51653 seconds 43.4 total_elapsed 1842s
+user 328 (289/881) rows 77144 seconds 36.5 total_elapsed 1842s
+user 329 (290/881) rows 16707 seconds 13.7 total_elapsed 1842s
+user 330 (291/881) rows 5169 seconds 3.8 total_elapsed 1842s
+user 331 (292/881) rows 8881 seconds 8.0 total_elapsed 1842s
+user 332 (293/881) rows 18837 seconds 23.8 total_elapsed 1848s
+user 334 (294/881) rows 10508 seconds 7.5 total_elapsed 1848s
+user 335 (295/881) rows 9310 seconds 10.9 total_elapsed 1848s
+user 337 (296/881) rows 70255 seconds 26.3 total_elapsed 1866s
+user 338 (297/881) rows 8004 seconds 4.8 total_elapsed 1866s
+user 339 (298/881) rows 16502 seconds 16.2 total_elapsed 1866s
+user 340 (299/881) rows 105243 seconds 76.5 total_elapsed 1924s
+user 341 (300/881) rows 86976 seconds 46.2 total_elapsed 1924s
+user 342 (301/881) rows 5584 seconds 5.3 total_elapsed 1924s
+user 343 (302/881) rows 140900 seconds 65.7 total_elapsed 1931s
+user 344 (303/881) rows 53464 seconds 68.5 total_elapsed 1936s
+user 345 (304/881) rows 19238 seconds 11.3 total_elapsed 1936s
+user 346 (305/881) rows 42991 seconds 21.0 total_elapsed 1936s
+user 347 (306/881) rows 7163 seconds 4.9 total_elapsed 1936s
+user 348 (307/881) rows 34335 seconds 15.6 total_elapsed 1942s
+user 349 (308/881) rows 42358 seconds 33.1 total_elapsed 1962s
+user 350 (309/881) rows 7913 seconds 10.5 total_elapsed 1962s
+user 351 (310/881) rows 21260 seconds 12.2 total_elapsed 1962s
+user 352 (311/881) rows 20545 seconds 20.0 total_elapsed 1962s
+user 353 (312/881) rows 31129 seconds 20.4 total_elapsed 1963s
+user 354 (313/881) rows 25857 seconds 21.5 total_elapsed 1970s
+user 355 (314/881) rows 17063 seconds 16.8 total_elapsed 1979s
+user 357 (315/881) rows 12021 seconds 12.9 total_elapsed 1979s
+user 358 (316/881) rows 41227 seconds 30.3 total_elapsed 1993s
+user 359 (317/881) rows 5868 seconds 5.5 total_elapsed 1993s
+user 360 (318/881) rows 11252 seconds 11.5 total_elapsed 1993s
+user 362 (319/881) rows 48530 seconds 31.6 total_elapsed 2007s
+user 363 (320/881) rows 36912 seconds 18.1 total_elapsed 2007s
+user 364 (321/881) rows 6900 seconds 6.8 total_elapsed 2007s
+user 365 (322/881) rows 24137 seconds 19.6 total_elapsed 2013s
+user 366 (323/881) rows 37253 seconds 22.7 total_elapsed 2016s
+user 367 (324/881) rows 28578 seconds 19.1 total_elapsed 2016s
+user 368 (325/881) rows 104611 seconds 52.6 total_elapsed 2060s
+user 369 (326/881) rows 8485 seconds 6.4 total_elapsed 2060s
+user 370 (327/881) rows 34105 seconds 23.7 total_elapsed 2060s
+user 373 (328/881) rows 7162 seconds 5.5 total_elapsed 2060s
+user 374 (329/881) rows 36614 seconds 34.8 total_elapsed 2060s
+user 375 (330/881) rows 29028 seconds 15.8 total_elapsed 2060s
+user 376 (331/881) rows 10976 seconds 7.3 total_elapsed 2060s
+user 377 (332/881) rows 124349 seconds 52.9 total_elapsed 2093s
+user 378 (333/881) rows 7165 seconds 4.7 total_elapsed 2093s
+user 379 (334/881) rows 31720 seconds 25.3 total_elapsed 2093s
+user 380 (335/881) rows 13000 seconds 14.6 total_elapsed 2093s
+user 381 (336/881) rows 17772 seconds 14.9 total_elapsed 2093s
+user 382 (337/881) rows 19771 seconds 19.0 total_elapsed 2093s
+user 383 (338/881) rows 9435 seconds 6.5 total_elapsed 2093s
+user 384 (339/881) rows 37351 seconds 35.0 total_elapsed 2110s
+user 385 (340/881) rows 13115 seconds 10.7 total_elapsed 2110s
+user 386 (341/881) rows 56000 seconds 80.2 total_elapsed 2168s
+user 387 (342/881) rows 44760 seconds 50.0 total_elapsed 2168s
+user 388 (343/881) rows 19140 seconds 11.4 total_elapsed 2168s
+user 389 (344/881) rows 77410 seconds 61.4 total_elapsed 2168s
+user 390 (345/881) rows 5243 seconds 4.9 total_elapsed 2168s
+user 391 (346/881) rows 40089 seconds 33.7 total_elapsed 2168s
+user 392 (347/881) rows 14436 seconds 11.9 total_elapsed 2168s
+user 393 (348/881) rows 28656 seconds 18.5 total_elapsed 2168s
+user 394 (349/881) rows 18153 seconds 12.0 total_elapsed 2168s
+user 395 (350/881) rows 62871 seconds 30.7 total_elapsed 2196s
+user 396 (351/881) rows 41842 seconds 44.8 total_elapsed 2211s
+user 397 (352/881) rows 117584 seconds 202.5 total_elapsed 2370s
+user 398 (353/881) rows 17344 seconds 21.5 total_elapsed 2370s
+user 399 (354/881) rows 63846 seconds 36.8 total_elapsed 2370s
+user 400 (355/881) rows 19440 seconds 14.6 total_elapsed 2370s
+user 401 (356/881) rows 46364 seconds 22.9 total_elapsed 2370s
+user 402 (357/881) rows 101731 seconds 80.9 total_elapsed 2370s
+user 403 (358/881) rows 37079 seconds 28.5 total_elapsed 2370s
+user 404 (359/881) rows 67472 seconds 61.5 total_elapsed 2370s
+user 405 (360/881) rows 40508 seconds 38.5 total_elapsed 2370s
+user 406 (361/881) rows 27964 seconds 17.1 total_elapsed 2370s
+user 407 (362/881) rows 20426 seconds 16.1 total_elapsed 2370s
+user 408 (363/881) rows 85905 seconds 48.1 total_elapsed 2370s
+user 409 (364/881) rows 22404 seconds 27.2 total_elapsed 2370s
+user 410 (365/881) rows 72214 seconds 55.7 total_elapsed 2370s
+user 411 (366/881) rows 93049 seconds 75.1 total_elapsed 2412s
+user 412 (367/881) rows 10504 seconds 9.2 total_elapsed 2412s
+user 413 (368/881) rows 10555 seconds 9.1 total_elapsed 2412s
+user 414 (369/881) rows 20961 seconds 15.7 total_elapsed 2412s
+user 415 (370/881) rows 132104 seconds 102.4 total_elapsed 2468s
+user 416 (371/881) rows 15831 seconds 12.5 total_elapsed 2468s
+user 417 (372/881) rows 7756 seconds 8.3 total_elapsed 2468s
+user 418 (373/881) rows 4018 seconds 4.3 total_elapsed 2468s
+user 419 (374/881) rows 9748 seconds 12.8 total_elapsed 2468s
+user 420 (375/881) rows 12537 seconds 12.0 total_elapsed 2468s
+user 421 (376/881) rows 55776 seconds 70.9 total_elapsed 2470s
+user 422 (377/881) rows 47144 seconds 32.4 total_elapsed 2470s
+user 423 (378/881) rows 24744 seconds 37.7 total_elapsed 2470s
+user 424 (379/881) rows 11430 seconds 11.5 total_elapsed 2470s
+user 425 (380/881) rows 19777 seconds 17.1 total_elapsed 2470s
+user 426 (381/881) rows 5748 seconds 5.0 total_elapsed 2470s
+user 427 (382/881) rows 9346 seconds 5.8 total_elapsed 2470s
+user 428 (383/881) rows 26851 seconds 20.2 total_elapsed 2480s
+user 429 (384/881) rows 7183 seconds 13.3 total_elapsed 2480s
+user 431 (385/881) rows 6755 seconds 8.3 total_elapsed 2480s
+user 432 (386/881) rows 70148 seconds 44.1 total_elapsed 2514s
+user 433 (387/881) rows 88455 seconds 95.0 total_elapsed 2568s
+user 434 (388/881) rows 7793 seconds 9.9 total_elapsed 2568s
+user 436 (389/881) rows 52632 seconds 49.9 total_elapsed 2568s
+user 437 (390/881) rows 22998 seconds 25.3 total_elapsed 2568s
+user 438 (391/881) rows 10611 seconds 8.9 total_elapsed 2568s
+user 439 (392/881) rows 6509 seconds 7.7 total_elapsed 2568s
+user 440 (393/881) rows 146417 seconds 104.3 total_elapsed 2624s
+user 441 (394/881) rows 11848 seconds 7.0 total_elapsed 2624s
+user 442 (395/881) rows 17111 seconds 14.3 total_elapsed 2624s
+user 443 (396/881) rows 29908 seconds 16.0 total_elapsed 2624s
+user 444 (397/881) rows 129477 seconds 76.8 total_elapsed 2624s
+user 445 (398/881) rows 13388 seconds 7.2 total_elapsed 2624s
+user 446 (399/881) rows 40337 seconds 52.4 total_elapsed 2624s
+user 448 (400/881) rows 52393 seconds 37.4 total_elapsed 2624s
+user 449 (401/881) rows 13784 seconds 19.2 total_elapsed 2625s
+user 450 (402/881) rows 42378 seconds 29.4 total_elapsed 2635s
+user 451 (403/881) rows 16572 seconds 15.0 total_elapsed 2635s
+user 452 (404/881) rows 6626 seconds 6.2 total_elapsed 2635s
+user 453 (405/881) rows 72487 seconds 47.1 total_elapsed 2672s
+user 454 (406/881) rows 38476 seconds 27.5 total_elapsed 2672s
+user 455 (407/881) rows 22736 seconds 22.3 total_elapsed 2672s
+user 456 (408/881) rows 41218 seconds 37.2 total_elapsed 2673s
+user 458 (409/881) rows 59274 seconds 52.9 total_elapsed 2710s
+user 459 (410/881) rows 11286 seconds 11.7 total_elapsed 2710s
+user 460 (411/881) rows 52881 seconds 37.2 total_elapsed 2710s
+user 461 (412/881) rows 5011 seconds 8.2 total_elapsed 2710s
+user 462 (413/881) rows 13072 seconds 12.9 total_elapsed 2710s
+user 463 (414/881) rows 10125 seconds 8.7 total_elapsed 2710s
+user 464 (415/881) rows 11692 seconds 10.2 total_elapsed 2710s
+user 466 (416/881) rows 30204 seconds 21.4 total_elapsed 2710s
+user 467 (417/881) rows 145489 seconds 70.7 total_elapsed 2767s
+user 468 (418/881) rows 66001 seconds 41.5 total_elapsed 2767s
+user 469 (419/881) rows 117986 seconds 100.5 total_elapsed 2811s
+user 470 (420/881) rows 95362 seconds 90.0 total_elapsed 2811s
+user 471 (421/881) rows 37199 seconds 49.3 total_elapsed 2811s
+user 472 (422/881) rows 19062 seconds 18.3 total_elapsed 2811s
+user 473 (423/881) rows 8554 seconds 7.5 total_elapsed 2811s
+user 476 (424/881) rows 16842 seconds 10.1 total_elapsed 2811s
+user 477 (425/881) rows 82880 seconds 54.8 total_elapsed 2853s
+user 478 (426/881) rows 27226 seconds 14.5 total_elapsed 2853s
+user 479 (427/881) rows 29043 seconds 12.2 total_elapsed 2853s
+user 480 (428/881) rows 116642 seconds 77.0 total_elapsed 2888s
+user 482 (429/881) rows 5999 seconds 5.6 total_elapsed 2888s
+user 483 (430/881) rows 11655 seconds 8.1 total_elapsed 2888s
+user 484 (431/881) rows 54699 seconds 34.5 total_elapsed 2888s
+user 485 (432/881) rows 37108 seconds 34.2 total_elapsed 2888s
+user 486 (433/881) rows 11469 seconds 12.9 total_elapsed 2888s
+user 487 (434/881) rows 47089 seconds 38.6 total_elapsed 2894s
+user 489 (435/881) rows 44270 seconds 41.2 total_elapsed 2899s
+user 490 (436/881) rows 19372 seconds 13.9 total_elapsed 2899s
+user 491 (437/881) rows 86542 seconds 46.3 total_elapsed 2926s
+user 495 (438/881) rows 33605 seconds 20.0 total_elapsed 2926s
+user 496 (439/881) rows 7422 seconds 9.9 total_elapsed 2926s
+user 497 (440/881) rows 89952 seconds 93.1 total_elapsed 2992s
+user 498 (441/881) rows 18020 seconds 19.9 total_elapsed 2992s
+user 500 (442/881) rows 51158 seconds 38.2 total_elapsed 2992s
+user 501 (443/881) rows 28810 seconds 20.8 total_elapsed 2992s
+user 502 (444/881) rows 25899 seconds 21.3 total_elapsed 2992s
+user 503 (445/881) rows 9437 seconds 16.1 total_elapsed 2992s
+user 504 (446/881) rows 27698 seconds 17.6 total_elapsed 2992s
+user 505 (447/881) rows 48295 seconds 28.6 total_elapsed 2992s
+user 506 (448/881) rows 65414 seconds 34.6 total_elapsed 2995s
+user 507 (449/881) rows 27413 seconds 38.6 total_elapsed 3002s
+user 508 (450/881) rows 11992 seconds 6.1 total_elapsed 3002s
+user 511 (451/881) rows 125239 seconds 137.6 total_elapsed 3120s
+user 512 (452/881) rows 138519 seconds 118.5 total_elapsed 3120s
+user 513 (453/881) rows 6975 seconds 9.5 total_elapsed 3120s
+user 514 (454/881) rows 99155 seconds 77.7 total_elapsed 3120s
+user 515 (455/881) rows 5612 seconds 4.7 total_elapsed 3120s
+user 516 (456/881) rows 4601 seconds 6.0 total_elapsed 3120s
+user 517 (457/881) rows 49140 seconds 22.4 total_elapsed 3120s
+user 518 (458/881) rows 18601 seconds 21.7 total_elapsed 3120s
+user 519 (459/881) rows 32356 seconds 18.6 total_elapsed 3120s
+user 520 (460/881) rows 15927 seconds 10.7 total_elapsed 3120s
+user 521 (461/881) rows 22252 seconds 17.2 total_elapsed 3120s
+user 522 (462/881) rows 5770 seconds 7.7 total_elapsed 3120s
+user 523 (463/881) rows 149713 seconds 117.0 total_elapsed 3214s
+user 524 (464/881) rows 19411 seconds 11.6 total_elapsed 3214s
+user 525 (465/881) rows 54785 seconds 26.5 total_elapsed 3214s
+user 526 (466/881) rows 10526 seconds 8.9 total_elapsed 3214s
+user 527 (467/881) rows 136178 seconds 80.1 total_elapsed 3214s
+user 528 (468/881) rows 15359 seconds 15.7 total_elapsed 3214s
+user 529 (469/881) rows 59506 seconds 40.5 total_elapsed 3214s
+user 531 (470/881) rows 32524 seconds 43.6 total_elapsed 3214s
+user 533 (471/881) rows 36241 seconds 24.5 total_elapsed 3214s
+user 534 (472/881) rows 30656 seconds 25.3 total_elapsed 3214s
+user 535 (473/881) rows 22345 seconds 16.6 total_elapsed 3216s
+user 536 (474/881) rows 26819 seconds 13.6 total_elapsed 3216s
+user 537 (475/881) rows 34999 seconds 29.9 total_elapsed 3234s
+user 538 (476/881) rows 63518 seconds 54.7 total_elapsed 3268s
+user 539 (477/881) rows 110746 seconds 151.1 total_elapsed 3365s
+user 540 (478/881) rows 4558 seconds 6.8 total_elapsed 3365s
+user 541 (479/881) rows 7005 seconds 4.9 total_elapsed 3365s
+user 542 (480/881) rows 50615 seconds 47.9 total_elapsed 3365s
+user 543 (481/881) rows 13506 seconds 6.5 total_elapsed 3365s
+user 544 (482/881) rows 73489 seconds 53.1 total_elapsed 3365s
+user 545 (483/881) rows 18592 seconds 11.6 total_elapsed 3365s
+user 546 (484/881) rows 13704 seconds 12.1 total_elapsed 3365s
+user 547 (485/881) rows 11937 seconds 14.5 total_elapsed 3365s
+user 548 (486/881) rows 33361 seconds 23.0 total_elapsed 3365s
+user 549 (487/881) rows 49140 seconds 37.9 total_elapsed 3365s
+user 550 (488/881) rows 45507 seconds 36.7 total_elapsed 3365s
+user 552 (489/881) rows 64041 seconds 27.9 total_elapsed 3365s
+user 553 (490/881) rows 21519 seconds 15.0 total_elapsed 3365s
+user 554 (491/881) rows 76574 seconds 46.7 total_elapsed 3379s
+user 555 (492/881) rows 77987 seconds 46.6 total_elapsed 3386s
+user 556 (493/881) rows 5486 seconds 6.7 total_elapsed 3386s
+user 557 (494/881) rows 36207 seconds 25.0 total_elapsed 3386s
+user 558 (495/881) rows 138424 seconds 63.4 total_elapsed 3429s
+user 559 (496/881) rows 25718 seconds 26.9 total_elapsed 3429s
+user 560 (497/881) rows 8216 seconds 7.2 total_elapsed 3429s
+user 561 (498/881) rows 13194 seconds 22.9 total_elapsed 3429s
+user 562 (499/881) rows 20496 seconds 15.2 total_elapsed 3429s
+user 563 (500/881) rows 55438 seconds 32.5 total_elapsed 3434s
+user 564 (501/881) rows 10342 seconds 7.8 total_elapsed 3434s
+user 565 (502/881) rows 23270 seconds 21.8 total_elapsed 3434s
+user 566 (503/881) rows 46719 seconds 41.8 total_elapsed 3454s
+user 567 (504/881) rows 28057 seconds 18.6 total_elapsed 3454s
+user 568 (505/881) rows 17281 seconds 17.6 total_elapsed 3454s
+user 569 (506/881) rows 70249 seconds 65.7 total_elapsed 3500s
+user 570 (507/881) rows 104651 seconds 80.4 total_elapsed 3528s
+user 571 (508/881) rows 56633 seconds 47.9 total_elapsed 3528s
+user 572 (509/881) rows 16763 seconds 9.0 total_elapsed 3528s
+user 573 (510/881) rows 64860 seconds 71.2 total_elapsed 3535s
+user 574 (511/881) rows 23153 seconds 33.8 total_elapsed 3535s
+user 576 (512/881) rows 4437 seconds 4.6 total_elapsed 3535s
+user 577 (513/881) rows 60954 seconds 60.4 total_elapsed 3565s
+user 578 (514/881) rows 13562 seconds 7.4 total_elapsed 3565s
+user 579 (515/881) rows 27162 seconds 19.5 total_elapsed 3565s
+user 580 (516/881) rows 8131 seconds 9.2 total_elapsed 3565s
+user 581 (517/881) rows 17516 seconds 11.1 total_elapsed 3565s
+user 585 (518/881) rows 16438 seconds 11.5 total_elapsed 3565s
+user 586 (519/881) rows 14449 seconds 17.9 total_elapsed 3565s
+user 588 (520/881) rows 68730 seconds 55.0 total_elapsed 3604s
+user 589 (521/881) rows 7024 seconds 6.0 total_elapsed 3604s
+user 590 (522/881) rows 9435 seconds 6.0 total_elapsed 3604s
+user 591 (523/881) rows 109465 seconds 103.8 total_elapsed 3669s
+user 592 (524/881) rows 22341 seconds 11.2 total_elapsed 3669s
+user 593 (525/881) rows 96044 seconds 62.0 total_elapsed 3669s
+user 594 (526/881) rows 12042 seconds 7.1 total_elapsed 3669s
+user 595 (527/881) rows 41843 seconds 22.1 total_elapsed 3669s
+user 596 (528/881) rows 125745 seconds 54.6 total_elapsed 3669s
+user 597 (529/881) rows 79579 seconds 83.6 total_elapsed 3689s
+user 598 (530/881) rows 27095 seconds 24.6 total_elapsed 3689s
+user 600 (531/881) rows 12853 seconds 10.4 total_elapsed 3689s
+user 601 (532/881) rows 67742 seconds 69.5 total_elapsed 3729s
+user 602 (533/881) rows 26489 seconds 26.5 total_elapsed 3729s
+user 604 (534/881) rows 13343 seconds 12.7 total_elapsed 3729s
+user 606 (535/881) rows 42056 seconds 22.8 total_elapsed 3729s
+user 607 (536/881) rows 5867 seconds 4.8 total_elapsed 3729s
+user 608 (537/881) rows 8195 seconds 10.9 total_elapsed 3729s
+user 609 (538/881) rows 18812 seconds 12.1 total_elapsed 3729s
+user 611 (539/881) rows 15256 seconds 15.0 total_elapsed 3729s
+user 612 (540/881) rows 105303 seconds 55.3 total_elapsed 3760s
+user 614 (541/881) rows 16111 seconds 12.4 total_elapsed 3760s
+user 615 (542/881) rows 25985 seconds 25.3 total_elapsed 3760s
+user 616 (543/881) rows 7284 seconds 8.0 total_elapsed 3760s
+user 617 (544/881) rows 109401 seconds 90.0 total_elapsed 3816s
+user 620 (545/881) rows 34352 seconds 34.6 total_elapsed 3816s
+user 621 (546/881) rows 51031 seconds 26.5 total_elapsed 3816s
+user 622 (547/881) rows 23394 seconds 27.9 total_elapsed 3816s
+user 623 (548/881) rows 15324 seconds 13.1 total_elapsed 3816s
+user 624 (549/881) rows 6136 seconds 4.4 total_elapsed 3816s
+user 625 (550/881) rows 41773 seconds 27.6 total_elapsed 3816s
+user 626 (551/881) rows 6528 seconds 5.6 total_elapsed 3816s
+user 627 (552/881) rows 73638 seconds 36.3 total_elapsed 3819s
+user 628 (553/881) rows 139720 seconds 103.0 total_elapsed 3891s
+user 630 (554/881) rows 7715 seconds 10.9 total_elapsed 3891s
+user 631 (555/881) rows 5292 seconds 5.0 total_elapsed 3891s
+user 632 (556/881) rows 28050 seconds 26.9 total_elapsed 3891s
+user 633 (557/881) rows 28287 seconds 17.6 total_elapsed 3891s
+user 634 (558/881) rows 6514 seconds 7.0 total_elapsed 3891s
+user 635 (559/881) rows 23147 seconds 14.0 total_elapsed 3891s
+user 636 (560/881) rows 47043 seconds 36.5 total_elapsed 3891s
+user 637 (561/881) rows 10573 seconds 10.6 total_elapsed 3891s
+user 638 (562/881) rows 18423 seconds 17.1 total_elapsed 3891s
+user 639 (563/881) rows 56411 seconds 45.2 total_elapsed 3895s
+user 641 (564/881) rows 66056 seconds 36.1 total_elapsed 3896s
+user 642 (565/881) rows 138002 seconds 72.1 total_elapsed 3943s
+user 643 (566/881) rows 22489 seconds 17.7 total_elapsed 3943s
+user 644 (567/881) rows 65433 seconds 58.1 total_elapsed 3954s
+user 645 (568/881) rows 9028 seconds 10.1 total_elapsed 3954s
+user 647 (569/881) rows 13479 seconds 18.6 total_elapsed 3954s
+user 648 (570/881) rows 16811 seconds 20.3 total_elapsed 3954s
+user 649 (571/881) rows 24297 seconds 18.7 total_elapsed 3954s
+user 651 (572/881) rows 13111 seconds 9.3 total_elapsed 3954s
+user 652 (573/881) rows 86349 seconds 46.3 total_elapsed 3984s
+user 653 (574/881) rows 36591 seconds 31.9 total_elapsed 3984s
+user 657 (575/881) rows 8470 seconds 5.2 total_elapsed 3984s
+user 659 (576/881) rows 103164 seconds 69.9 total_elapsed 4019s
+user 660 (577/881) rows 15554 seconds 14.2 total_elapsed 4019s
+user 661 (578/881) rows 60986 seconds 58.9 total_elapsed 4027s
+user 662 (579/881) rows 14912 seconds 25.5 total_elapsed 4027s
+user 663 (580/881) rows 17257 seconds 33.1 total_elapsed 4027s
+user 664 (581/881) rows 6933 seconds 8.5 total_elapsed 4027s
+user 665 (582/881) rows 28852 seconds 29.9 total_elapsed 4039s
+user 666 (583/881) rows 20409 seconds 14.8 total_elapsed 4039s
+user 669 (584/881) rows 68693 seconds 46.7 total_elapsed 4066s
+user 670 (585/881) rows 93977 seconds 75.5 total_elapsed 4103s
+user 671 (586/881) rows 31116 seconds 24.6 total_elapsed 4103s
+user 672 (587/881) rows 16564 seconds 35.8 total_elapsed 4103s
+user 673 (588/881) rows 19760 seconds 14.3 total_elapsed 4103s
+user 674 (589/881) rows 26004 seconds 26.1 total_elapsed 4103s
+user 675 (590/881) rows 37178 seconds 23.7 total_elapsed 4103s
+user 676 (591/881) rows 20867 seconds 21.0 total_elapsed 4103s
+user 678 (592/881) rows 10265 seconds 17.1 total_elapsed 4109s
+user 680 (593/881) rows 11249 seconds 8.1 total_elapsed 4109s
+user 681 (594/881) rows 31545 seconds 19.2 total_elapsed 4115s
+user 682 (595/881) rows 24262 seconds 14.7 total_elapsed 4117s
+user 683 (596/881) rows 24326 seconds 18.1 total_elapsed 4121s
+user 684 (597/881) rows 93524 seconds 61.4 total_elapsed 4170s
+user 685 (598/881) rows 12698 seconds 10.5 total_elapsed 4170s
+user 686 (599/881) rows 58918 seconds 24.8 total_elapsed 4170s
+user 687 (600/881) rows 131790 seconds 116.2 total_elapsed 4237s
+user 688 (601/881) rows 33565 seconds 26.4 total_elapsed 4237s
+user 689 (602/881) rows 90200 seconds 79.2 total_elapsed 4237s
+user 690 (603/881) rows 33342 seconds 19.7 total_elapsed 4237s
+user 691 (604/881) rows 122753 seconds 83.8 total_elapsed 4254s
+user 692 (605/881) rows 20612 seconds 21.1 total_elapsed 4254s
+user 693 (606/881) rows 148320 seconds 130.2 total_elapsed 4323s
+user 694 (607/881) rows 7091 seconds 7.8 total_elapsed 4323s
+user 695 (608/881) rows 62128 seconds 47.6 total_elapsed 4323s
+user 696 (609/881) rows 6704 seconds 7.0 total_elapsed 4323s
+user 698 (610/881) rows 32631 seconds 30.7 total_elapsed 4323s
+user 700 (611/881) rows 98216 seconds 62.4 total_elapsed 4323s
+user 701 (612/881) rows 44520 seconds 41.3 total_elapsed 4323s
+user 702 (613/881) rows 17266 seconds 23.8 total_elapsed 4323s
+user 703 (614/881) rows 9194 seconds 14.7 total_elapsed 4323s
+user 704 (615/881) rows 66122 seconds 33.8 total_elapsed 4349s
+user 705 (616/881) rows 68058 seconds 73.4 total_elapsed 4390s
+user 706 (617/881) rows 89964 seconds 86.0 total_elapsed 4403s
+user 707 (618/881) rows 113185 seconds 86.9 total_elapsed 4410s
+user 708 (619/881) rows 91737 seconds 54.5 total_elapsed 4410s
+user 709 (620/881) rows 28063 seconds 32.9 total_elapsed 4423s
+user 710 (621/881) rows 82329 seconds 74.3 total_elapsed 4477s
+user 711 (622/881) rows 19191 seconds 12.1 total_elapsed 4477s
+user 712 (623/881) rows 13839 seconds 11.0 total_elapsed 4477s
+user 713 (624/881) rows 114427 seconds 77.7 total_elapsed 4494s
+user 714 (625/881) rows 28373 seconds 17.9 total_elapsed 4494s
+user 715 (626/881) rows 7467 seconds 9.1 total_elapsed 4494s
+user 716 (627/881) rows 37779 seconds 39.5 total_elapsed 4494s
+user 717 (628/881) rows 29442 seconds 31.1 total_elapsed 4494s
+user 718 (629/881) rows 38790 seconds 27.7 total_elapsed 4498s
+user 719 (630/881) rows 15302 seconds 17.9 total_elapsed 4498s
+user 720 (631/881) rows 12976 seconds 13.3 total_elapsed 4498s
+user 721 (632/881) rows 72525 seconds 41.8 total_elapsed 4531s
+user 722 (633/881) rows 15248 seconds 19.1 total_elapsed 4531s
+user 723 (634/881) rows 58764 seconds 36.8 total_elapsed 4531s
+user 724 (635/881) rows 140402 seconds 104.3 total_elapsed 4602s
+user 725 (636/881) rows 5172 seconds 9.1 total_elapsed 4602s
+user 726 (637/881) rows 97553 seconds 77.0 total_elapsed 4602s
+user 727 (638/881) rows 30575 seconds 25.0 total_elapsed 4602s
+user 728 (639/881) rows 53140 seconds 50.8 total_elapsed 4602s
+user 729 (640/881) rows 14570 seconds 25.5 total_elapsed 4602s
+user 731 (641/881) rows 41905 seconds 29.8 total_elapsed 4611s
+user 732 (642/881) rows 5568 seconds 3.0 total_elapsed 4611s
+user 733 (643/881) rows 32529 seconds 20.3 total_elapsed 4611s
+user 735 (644/881) rows 53988 seconds 35.8 total_elapsed 4632s
+user 736 (645/881) rows 103986 seconds 85.0 total_elapsed 4687s
+user 737 (646/881) rows 72361 seconds 54.7 total_elapsed 4687s
+user 738 (647/881) rows 69482 seconds 64.0 total_elapsed 4687s
+user 739 (648/881) rows 89706 seconds 71.2 total_elapsed 4703s
+user 740 (649/881) rows 7458 seconds 6.3 total_elapsed 4703s
+user 741 (650/881) rows 16850 seconds 14.7 total_elapsed 4703s
+user 742 (651/881) rows 33423 seconds 30.9 total_elapsed 4706s
+user 743 (652/881) rows 31153 seconds 31.1 total_elapsed 4712s
+user 744 (653/881) rows 76932 seconds 45.8 total_elapsed 4733s
+user 745 (654/881) rows 16251 seconds 17.5 total_elapsed 4733s
+user 746 (655/881) rows 6056 seconds 7.0 total_elapsed 4733s
+user 747 (656/881) rows 31257 seconds 28.4 total_elapsed 4741s
+user 748 (657/881) rows 27698 seconds 20.7 total_elapsed 4741s
+user 749 (658/881) rows 74722 seconds 58.4 total_elapsed 4779s
+user 750 (659/881) rows 7898 seconds 10.8 total_elapsed 4779s
+user 751 (660/881) rows 12500 seconds 10.8 total_elapsed 4779s
+user 752 (661/881) rows 25834 seconds 18.4 total_elapsed 4779s
+user 753 (662/881) rows 29119 seconds 16.4 total_elapsed 4779s
+user 754 (663/881) rows 64588 seconds 63.9 total_elapsed 4808s
+user 755 (664/881) rows 10732 seconds 7.0 total_elapsed 4808s
+user 756 (665/881) rows 19136 seconds 10.2 total_elapsed 4808s
+user 757 (666/881) rows 15789 seconds 14.4 total_elapsed 4808s
+user 758 (667/881) rows 69856 seconds 58.2 total_elapsed 4829s
+user 759 (668/881) rows 35213 seconds 34.2 total_elapsed 4829s
+user 760 (669/881) rows 48298 seconds 48.6 total_elapsed 4829s
+user 761 (670/881) rows 13532 seconds 9.4 total_elapsed 4829s
+user 763 (671/881) rows 8423 seconds 6.3 total_elapsed 4829s
+user 766 (672/881) rows 40604 seconds 35.9 total_elapsed 4854s
+user 767 (673/881) rows 13898 seconds 14.5 total_elapsed 4854s
+user 768 (674/881) rows 39591 seconds 32.5 total_elapsed 4862s
+user 769 (675/881) rows 50224 seconds 40.4 total_elapsed 4869s
+user 770 (676/881) rows 12995 seconds 8.4 total_elapsed 4869s
+user 771 (677/881) rows 14240 seconds 17.1 total_elapsed 4869s
+user 773 (678/881) rows 18430 seconds 13.1 total_elapsed 4869s
+user 776 (679/881) rows 64945 seconds 33.0 total_elapsed 4893s
+user 777 (680/881) rows 21530 seconds 21.9 total_elapsed 4893s
+user 778 (681/881) rows 15142 seconds 20.8 total_elapsed 4893s
+user 779 (682/881) rows 14298 seconds 14.1 total_elapsed 4893s
+user 780 (683/881) rows 43042 seconds 61.9 total_elapsed 4945s
+user 781 (684/881) rows 75288 seconds 54.9 total_elapsed 4945s
+user 782 (685/881) rows 92545 seconds 51.3 total_elapsed 4945s
+user 783 (686/881) rows 8504 seconds 8.6 total_elapsed 4945s
+user 784 (687/881) rows 21355 seconds 15.9 total_elapsed 4945s
+user 785 (688/881) rows 32386 seconds 24.1 total_elapsed 4945s
+user 786 (689/881) rows 7122 seconds 6.7 total_elapsed 4945s
+user 787 (690/881) rows 75905 seconds 59.3 total_elapsed 4998s
+user 788 (691/881) rows 110949 seconds 72.9 total_elapsed 5014s
+user 790 (692/881) rows 14847 seconds 12.5 total_elapsed 5014s
+user 791 (693/881) rows 18697 seconds 18.4 total_elapsed 5014s
+user 792 (694/881) rows 10270 seconds 9.2 total_elapsed 5014s
+user 793 (695/881) rows 3463 seconds 6.4 total_elapsed 5014s
+user 794 (696/881) rows 11930 seconds 12.1 total_elapsed 5014s
+user 795 (697/881) rows 79560 seconds 71.5 total_elapsed 5042s
+user 796 (698/881) rows 33932 seconds 26.7 total_elapsed 5042s
+user 798 (699/881) rows 19592 seconds 22.1 total_elapsed 5042s
+user 799 (700/881) rows 21265 seconds 23.2 total_elapsed 5042s
+user 800 (701/881) rows 30512 seconds 21.0 total_elapsed 5042s
+user 801 (702/881) rows 6888 seconds 6.5 total_elapsed 5042s
+user 802 (703/881) rows 11698 seconds 10.7 total_elapsed 5042s
+user 803 (704/881) rows 116848 seconds 68.6 total_elapsed 5098s
+user 804 (705/881) rows 51521 seconds 23.3 total_elapsed 5098s
+user 805 (706/881) rows 15474 seconds 12.9 total_elapsed 5098s
+user 806 (707/881) rows 123988 seconds 98.0 total_elapsed 5140s
+user 807 (708/881) rows 42038 seconds 43.6 total_elapsed 5140s
+user 808 (709/881) rows 105926 seconds 63.7 total_elapsed 5140s
+user 809 (710/881) rows 62891 seconds 57.4 total_elapsed 5152s
+user 810 (711/881) rows 6270 seconds 7.0 total_elapsed 5152s
+user 811 (712/881) rows 38035 seconds 50.1 total_elapsed 5155s
+user 812 (713/881) rows 86715 seconds 68.0 total_elapsed 5191s
+user 813 (714/881) rows 8018 seconds 14.9 total_elapsed 5191s
+user 814 (715/881) rows 24115 seconds 22.4 total_elapsed 5191s
+user 815 (716/881) rows 39552 seconds 42.1 total_elapsed 5197s
+user 816 (717/881) rows 9277 seconds 12.2 total_elapsed 5197s
+user 817 (718/881) rows 17344 seconds 17.5 total_elapsed 5197s
+user 818 (719/881) rows 18221 seconds 30.4 total_elapsed 5205s
+user 819 (720/881) rows 14114 seconds 18.1 total_elapsed 5205s
+user 820 (721/881) rows 7942 seconds 7.1 total_elapsed 5205s
+user 821 (722/881) rows 11119 seconds 14.0 total_elapsed 5211s
+user 822 (723/881) rows 124349 seconds 113.1 total_elapsed 5311s
+user 823 (724/881) rows 40391 seconds 32.4 total_elapsed 5311s
+user 824 (725/881) rows 40903 seconds 59.7 total_elapsed 5311s
+user 826 (726/881) rows 15865 seconds 16.7 total_elapsed 5311s
+user 827 (727/881) rows 110124 seconds 73.6 total_elapsed 5311s
+user 828 (728/881) rows 60961 seconds 44.4 total_elapsed 5311s
+user 829 (729/881) rows 126984 seconds 105.2 total_elapsed 5370s
+user 830 (730/881) rows 44197 seconds 73.9 total_elapsed 5370s
+user 831 (731/881) rows 16016 seconds 19.2 total_elapsed 5370s
+user 832 (732/881) rows 22962 seconds 28.7 total_elapsed 5370s
+user 833 (733/881) rows 57162 seconds 54.0 total_elapsed 5375s
+user 834 (734/881) rows 10845 seconds 16.2 total_elapsed 5375s
+user 835 (735/881) rows 28239 seconds 21.1 total_elapsed 5375s
+user 836 (736/881) rows 26774 seconds 31.7 total_elapsed 5388s
+user 837 (737/881) rows 3732 seconds 4.3 total_elapsed 5388s
+user 838 (738/881) rows 125145 seconds 108.8 total_elapsed 5483s
+user 839 (739/881) rows 10287 seconds 8.9 total_elapsed 5483s
+user 840 (740/881) rows 17365 seconds 16.7 total_elapsed 5483s
+user 841 (741/881) rows 20461 seconds 45.0 total_elapsed 5483s
+user 842 (742/881) rows 39304 seconds 34.4 total_elapsed 5483s
+user 843 (743/881) rows 84179 seconds 62.6 total_elapsed 5483s
+user 844 (744/881) rows 52811 seconds 49.4 total_elapsed 5483s
+user 845 (745/881) rows 5272 seconds 8.7 total_elapsed 5483s
+user 846 (746/881) rows 10081 seconds 18.3 total_elapsed 5483s
+user 847 (747/881) rows 17362 seconds 25.0 total_elapsed 5483s
+user 848 (748/881) rows 33662 seconds 36.0 total_elapsed 5492s
+user 849 (749/881) rows 122444 seconds 81.1 total_elapsed 5553s
+user 850 (750/881) rows 17899 seconds 31.9 total_elapsed 5553s
+user 853 (751/881) rows 87734 seconds 129.5 total_elapsed 5613s
+user 854 (752/881) rows 9232 seconds 8.9 total_elapsed 5613s
+user 855 (753/881) rows 19225 seconds 24.9 total_elapsed 5613s
+user 857 (754/881) rows 79460 seconds 94.6 total_elapsed 5613s
+user 858 (755/881) rows 68787 seconds 61.0 total_elapsed 5613s
+user 859 (756/881) rows 7996 seconds 12.5 total_elapsed 5613s
+user 860 (757/881) rows 60123 seconds 49.4 total_elapsed 5615s
+user 861 (758/881) rows 10102 seconds 14.8 total_elapsed 5615s
+user 862 (759/881) rows 7851 seconds 17.3 total_elapsed 5619s
+user 863 (760/881) rows 26360 seconds 42.9 total_elapsed 5649s
+user 864 (761/881) rows 9602 seconds 6.4 total_elapsed 5649s
+user 865 (762/881) rows 9957 seconds 22.2 total_elapsed 5649s
+user 867 (763/881) rows 15180 seconds 32.1 total_elapsed 5651s
+user 868 (764/881) rows 92752 seconds 63.4 total_elapsed 5682s
+user 869 (765/881) rows 13897 seconds 18.0 total_elapsed 5682s
+user 870 (766/881) rows 25011 seconds 23.2 total_elapsed 5682s
+user 871 (767/881) rows 27320 seconds 19.3 total_elapsed 5682s
+user 872 (768/881) rows 35175 seconds 29.6 total_elapsed 5685s
+user 873 (769/881) rows 39724 seconds 46.3 total_elapsed 5716s
+user 874 (770/881) rows 13159 seconds 16.2 total_elapsed 5716s
+user 875 (771/881) rows 116353 seconds 93.1 total_elapsed 5776s
+user 876 (772/881) rows 113986 seconds 113.2 total_elapsed 5798s
+user 877 (773/881) rows 5447 seconds 6.7 total_elapsed 5798s
+user 878 (774/881) rows 22371 seconds 14.5 total_elapsed 5798s
+user 879 (775/881) rows 31336 seconds 14.1 total_elapsed 5798s
+user 880 (776/881) rows 16644 seconds 12.7 total_elapsed 5798s
+user 881 (777/881) rows 78137 seconds 52.1 total_elapsed 5798s
+user 882 (778/881) rows 72481 seconds 79.7 total_elapsed 5809s
+user 883 (779/881) rows 134981 seconds 70.4 total_elapsed 5846s
+user 884 (780/881) rows 22265 seconds 20.2 total_elapsed 5846s
+user 885 (781/881) rows 15073 seconds 7.9 total_elapsed 5846s
+user 887 (782/881) rows 50232 seconds 34.8 total_elapsed 5846s
+user 888 (783/881) rows 24409 seconds 26.0 total_elapsed 5846s
+user 889 (784/881) rows 20146 seconds 30.1 total_elapsed 5846s
+user 890 (785/881) rows 33619 seconds 15.5 total_elapsed 5846s
+user 891 (786/881) rows 5583 seconds 4.9 total_elapsed 5846s
+user 892 (787/881) rows 50164 seconds 77.0 total_elapsed 5915s
+user 893 (788/881) rows 127484 seconds 94.3 total_elapsed 5934s
+user 895 (789/881) rows 71857 seconds 78.4 total_elapsed 5934s
+user 896 (790/881) rows 32302 seconds 32.8 total_elapsed 5934s
+user 897 (791/881) rows 41292 seconds 68.1 total_elapsed 5947s
+user 898 (792/881) rows 78828 seconds 82.8 total_elapsed 5998s
+user 899 (793/881) rows 7368 seconds 7.6 total_elapsed 5998s
+user 900 (794/881) rows 34701 seconds 36.9 total_elapsed 5998s
+user 901 (795/881) rows 34581 seconds 46.4 total_elapsed 5998s
+user 902 (796/881) rows 45176 seconds 30.2 total_elapsed 5998s
+user 904 (797/881) rows 4821 seconds 6.3 total_elapsed 5998s
+user 905 (798/881) rows 49233 seconds 32.6 total_elapsed 6008s
+user 906 (799/881) rows 9797 seconds 10.5 total_elapsed 6008s
+user 908 (800/881) rows 20528 seconds 22.4 total_elapsed 6008s
+user 909 (801/881) rows 10522 seconds 8.4 total_elapsed 6008s
+user 910 (802/881) rows 8320 seconds 18.5 total_elapsed 6015s
+user 911 (803/881) rows 69716 seconds 35.1 total_elapsed 6033s
+user 912 (804/881) rows 77358 seconds 46.7 total_elapsed 6049s
+user 913 (805/881) rows 126549 seconds 79.0 total_elapsed 6087s
+user 914 (806/881) rows 14373 seconds 23.3 total_elapsed 6087s
+user 915 (807/881) rows 22883 seconds 22.8 total_elapsed 6087s
+user 916 (808/881) rows 105408 seconds 85.1 total_elapsed 6123s
+user 918 (809/881) rows 117441 seconds 87.3 total_elapsed 6137s
+user 919 (810/881) rows 56901 seconds 43.8 total_elapsed 6137s
+user 920 (811/881) rows 50851 seconds 54.2 total_elapsed 6141s
+user 921 (812/881) rows 14143 seconds 11.2 total_elapsed 6141s
+user 922 (813/881) rows 19213 seconds 20.6 total_elapsed 6141s
+user 923 (814/881) rows 45094 seconds 67.9 total_elapsed 6191s
+user 924 (815/881) rows 5740 seconds 8.9 total_elapsed 6191s
+user 925 (816/881) rows 13361 seconds 13.5 total_elapsed 6191s
+user 926 (817/881) rows 26369 seconds 17.7 total_elapsed 6191s
+user 928 (818/881) rows 9567 seconds 9.9 total_elapsed 6191s
+user 929 (819/881) rows 61891 seconds 50.0 total_elapsed 6200s
+user 930 (820/881) rows 9487 seconds 8.3 total_elapsed 6200s
+user 931 (821/881) rows 77203 seconds 55.4 total_elapsed 6214s
+user 933 (822/881) rows 6525 seconds 9.1 total_elapsed 6214s
+user 934 (823/881) rows 7713 seconds 7.5 total_elapsed 6214s
+user 935 (824/881) rows 29531 seconds 18.8 total_elapsed 6214s
+user 936 (825/881) rows 5934 seconds 7.1 total_elapsed 6214s
+user 937 (826/881) rows 6247 seconds 6.2 total_elapsed 6214s
+user 938 (827/881) rows 135767 seconds 97.2 total_elapsed 6296s
+user 939 (828/881) rows 67658 seconds 32.0 total_elapsed 6296s
+user 940 (829/881) rows 33027 seconds 24.0 total_elapsed 6296s
+user 941 (830/881) rows 54527 seconds 50.1 total_elapsed 6296s
+user 942 (831/881) rows 10206 seconds 10.5 total_elapsed 6296s
+user 943 (832/881) rows 27094 seconds 37.8 total_elapsed 6296s
+user 944 (833/881) rows 14931 seconds 13.7 total_elapsed 6296s
+user 945 (834/881) rows 13639 seconds 16.4 total_elapsed 6296s
+user 946 (835/881) rows 67637 seconds 45.8 total_elapsed 6310s
+user 947 (836/881) rows 31026 seconds 34.0 total_elapsed 6310s
+user 948 (837/881) rows 2803 seconds 2.8 total_elapsed 6310s
+user 949 (838/881) rows 115725 seconds 76.9 total_elapsed 6350s
+user 950 (839/881) rows 38319 seconds 40.9 total_elapsed 6350s
+user 951 (840/881) rows 40915 seconds 35.1 total_elapsed 6350s
+user 952 (841/881) rows 106054 seconds 74.6 total_elapsed 6385s
+user 954 (842/881) rows 85162 seconds 49.2 total_elapsed 6385s
+user 955 (843/881) rows 17089 seconds 21.1 total_elapsed 6385s
+user 956 (844/881) rows 34984 seconds 41.3 total_elapsed 6391s
+user 957 (845/881) rows 13847 seconds 11.0 total_elapsed 6391s
+user 958 (846/881) rows 15909 seconds 10.7 total_elapsed 6391s
+user 959 (847/881) rows 25783 seconds 32.2 total_elapsed 6412s
+user 960 (848/881) rows 66293 seconds 42.6 total_elapsed 6427s
+user 961 (849/881) rows 73601 seconds 61.8 total_elapsed 6447s
+user 962 (850/881) rows 21763 seconds 25.8 total_elapsed 6447s
+user 963 (851/881) rows 78132 seconds 46.5 total_elapsed 6459s
+user 964 (852/881) rows 14102 seconds 13.1 total_elapsed 6459s
+user 965 (853/881) rows 118484 seconds 76.2 total_elapsed 6503s
+user 966 (854/881) rows 24367 seconds 16.5 total_elapsed 6503s
+user 967 (855/881) rows 36948 seconds 36.1 total_elapsed 6503s
+user 969 (856/881) rows 42110 seconds 36.6 total_elapsed 6503s
+user 970 (857/881) rows 62572 seconds 48.4 total_elapsed 6507s
+user 971 (858/881) rows 111533 seconds 75.8 total_elapsed 6559s
+user 972 (859/881) rows 17147 seconds 28.5 total_elapsed 6559s
+user 973 (860/881) rows 26748 seconds 27.5 total_elapsed 6559s
+user 974 (861/881) rows 26862 seconds 17.4 total_elapsed 6559s
+user 975 (862/881) rows 11030 seconds 20.5 total_elapsed 6559s
+user 976 (863/881) rows 18179 seconds 19.5 total_elapsed 6559s
+user 977 (864/881) rows 7434 seconds 5.0 total_elapsed 6559s
+user 978 (865/881) rows 50781 seconds 41.9 total_elapsed 6575s
+user 979 (866/881) rows 8839 seconds 14.4 total_elapsed 6575s
+user 980 (867/881) rows 21094 seconds 17.5 total_elapsed 6575s
+user 981 (868/881) rows 6610 seconds 13.6 total_elapsed 6575s
+user 983 (869/881) rows 20918 seconds 23.8 total_elapsed 6583s
+user 984 (870/881) rows 70256 seconds 44.6 total_elapsed 6606s
+user 987 (871/881) rows 25220 seconds 19.2 total_elapsed 6606s
+user 989 (872/881) rows 39219 seconds 29.3 total_elapsed 6606s
+user 991 (873/881) rows 12387 seconds 10.0 total_elapsed 6606s
+user 993 (874/881) rows 80572 seconds 116.1 total_elapsed 6699s
+user 994 (875/881) rows 9017 seconds 8.7 total_elapsed 6699s
+user 995 (876/881) rows 14231 seconds 22.8 total_elapsed 6699s
+user 996 (877/881) rows 40301 seconds 39.4 total_elapsed 6699s
+user 997 (878/881) rows 14840 seconds 11.9 total_elapsed 6699s
+user 998 (879/881) rows 39085 seconds 45.9 total_elapsed 6699s
+user 999 (880/881) rows 44790 seconds 38.2 total_elapsed 6699s
+user 1000 (881/881) rows 26010 seconds 10.7 total_elapsed 6699s
+big user 34 rows 181216 seconds 131.4 total_elapsed 6837s
+big user 70 rows 720110 seconds 277.9 total_elapsed 7115s
+big user 73 rows 261219 seconds 156.4 total_elapsed 7272s
+big user 90 rows 202045 seconds 102.7 total_elapsed 7375s
+big user 105 rows 158466 seconds 88.5 total_elapsed 7463s
+big user 108 rows 170828 seconds 61.3 total_elapsed 7525s
+big user 112 rows 790339 seconds 299.0 total_elapsed 7825s
+big user 113 rows 175289 seconds 127.9 total_elapsed 7953s
+big user 119 rows 413148 seconds 164.1 total_elapsed 8117s
+big user 133 rows 404953 seconds 200.2 total_elapsed 8318s
+big user 142 rows 585427 seconds 229.4 total_elapsed 8548s
+big user 149 rows 179971 seconds 59.8 total_elapsed 8608s
+big user 153 rows 240026 seconds 52.7 total_elapsed 8660s
+big user 164 rows 231715 seconds 66.0 total_elapsed 8726s
+big user 167 rows 403787 seconds 101.3 total_elapsed 8828s
+big user 173 rows 198376 seconds 75.3 total_elapsed 8903s
+big user 177 rows 241321 seconds 69.2 total_elapsed 8973s
+big user 180 rows 399885 seconds 143.1 total_elapsed 9116s
+big user 188 rows 296342 seconds 61.2 total_elapsed 9177s
+big user 189 rows 170220 seconds 54.5 total_elapsed 9232s
+big user 191 rows 187107 seconds 62.7 total_elapsed 9295s
+big user 200 rows 275775 seconds 91.8 total_elapsed 9386s
+big user 218 rows 271117 seconds 87.4 total_elapsed 9474s
+big user 228 rows 178924 seconds 51.3 total_elapsed 9525s
+big user 238 rows 167027 seconds 46.0 total_elapsed 9571s
+big user 242 rows 204695 seconds 42.9 total_elapsed 9614s
+big user 261 rows 285556 seconds 64.1 total_elapsed 9679s
+big user 267 rows 262462 seconds 115.3 total_elapsed 9794s
+big user 272 rows 427023 seconds 95.2 total_elapsed 9890s
+big user 276 rows 394561 seconds 97.8 total_elapsed 9987s
+big user 277 rows 160084 seconds 48.9 total_elapsed 10036s
+big user 281 rows 245087 seconds 69.7 total_elapsed 10106s
+big user 290 rows 158682 seconds 48.8 total_elapsed 10155s
+big user 296 rows 417691 seconds 87.8 total_elapsed 10243s
+big user 299 rows 275066 seconds 74.1 total_elapsed 10317s
+big user 303 rows 158063 seconds 56.5 total_elapsed 10374s
+big user 308 rows 279575 seconds 73.3 total_elapsed 10447s
+big user 314 rows 185543 seconds 53.1 total_elapsed 10500s
+big user 325 rows 250140 seconds 131.0 total_elapsed 10631s
+big user 333 rows 296002 seconds 76.1 total_elapsed 10708s
+big user 336 rows 216425 seconds 80.2 total_elapsed 10788s
+big user 356 rows 675743 seconds 193.0 total_elapsed 10981s
+big user 361 rows 213770 seconds 67.4 total_elapsed 11049s
+big user 371 rows 155679 seconds 38.1 total_elapsed 11087s
+big user 372 rows 189610 seconds 52.8 total_elapsed 11140s
+big user 430 rows 444931 seconds 125.6 total_elapsed 11266s
+big user 435 rows 316187 seconds 111.5 total_elapsed 11377s
+big user 447 rows 209732 seconds 77.3 total_elapsed 11455s
+big user 457 rows 187639 seconds 106.0 total_elapsed 11561s
+big user 465 rows 884457 seconds 208.2 total_elapsed 11770s
+big user 474 rows 621430 seconds 132.3 total_elapsed 11902s
+big user 475 rows 156493 seconds 42.2 total_elapsed 11944s
+big user 481 rows 450544 seconds 141.0 total_elapsed 12086s
+big user 488 rows 291468 seconds 74.3 total_elapsed 12160s
+big user 492 rows 153468 seconds 48.4 total_elapsed 12209s
+big user 493 rows 225796 seconds 57.8 total_elapsed 12267s
+big user 494 rows 278043 seconds 62.2 total_elapsed 12329s
+big user 499 rows 314164 seconds 82.2 total_elapsed 12411s
+big user 509 rows 265155 seconds 80.0 total_elapsed 12491s
+big user 510 rows 435615 seconds 145.7 total_elapsed 12637s
+big user 530 rows 648679 seconds 173.8 total_elapsed 12812s
+big user 532 rows 1352372 seconds 317.7 total_elapsed 13130s
+big user 551 rows 289923 seconds 70.5 total_elapsed 13200s
+big user 575 rows 448717 seconds 163.7 total_elapsed 13364s
+big user 582 rows 152985 seconds 33.5 total_elapsed 13398s
+big user 583 rows 201639 seconds 45.6 total_elapsed 13443s
+big user 584 rows 172887 seconds 49.3 total_elapsed 13493s
+big user 587 rows 209700 seconds 57.1 total_elapsed 13550s
+big user 599 rows 505861 seconds 134.1 total_elapsed 13684s
+big user 603 rows 190270 seconds 79.6 total_elapsed 13764s
+big user 605 rows 170209 seconds 49.1 total_elapsed 13813s
+big user 610 rows 152244 seconds 60.6 total_elapsed 13874s
+big user 613 rows 193262 seconds 44.6 total_elapsed 13918s
+big user 618 rows 449271 seconds 152.2 total_elapsed 14071s
+big user 619 rows 480553 seconds 102.3 total_elapsed 14173s
+big user 629 rows 173749 seconds 52.2 total_elapsed 14225s
+big user 640 rows 210523 seconds 54.0 total_elapsed 14280s
+big user 646 rows 164431 seconds 61.7 total_elapsed 14341s
+big user 650 rows 567710 seconds 153.2 total_elapsed 14495s
+big user 654 rows 167587 seconds 57.1 total_elapsed 14552s
+big user 655 rows 154913 seconds 54.4 total_elapsed 14606s
+big user 656 rows 191834 seconds 49.3 total_elapsed 14656s
+big user 658 rows 339987 seconds 78.1 total_elapsed 14734s
+big user 667 rows 549520 seconds 135.1 total_elapsed 14869s
+big user 668 rows 267062 seconds 81.9 total_elapsed 14951s
+big user 677 rows 401437 seconds 97.4 total_elapsed 15049s
+big user 679 rows 302514 seconds 124.4 total_elapsed 15173s
+big user 697 rows 231539 seconds 56.7 total_elapsed 15230s
+big user 699 rows 301717 seconds 75.7 total_elapsed 15306s
+big user 730 rows 174273 seconds 52.8 total_elapsed 15359s
+big user 734 rows 205293 seconds 76.0 total_elapsed 15435s
+big user 762 rows 195328 seconds 41.0 total_elapsed 15476s
+big user 764 rows 179030 seconds 78.8 total_elapsed 15555s
+big user 765 rows 195139 seconds 65.6 total_elapsed 15620s
+big user 772 rows 171486 seconds 51.4 total_elapsed 15672s
+big user 774 rows 479549 seconds 141.3 total_elapsed 15813s
+big user 775 rows 247748 seconds 78.9 total_elapsed 15892s
+big user 789 rows 299414 seconds 103.5 total_elapsed 15996s
+big user 797 rows 186451 seconds 50.0 total_elapsed 16046s
+big user 825 rows 248068 seconds 59.5 total_elapsed 16106s
+big user 851 rows 198643 seconds 86.3 total_elapsed 16192s
+big user 852 rows 217514 seconds 77.1 total_elapsed 16269s
+big user 856 rows 184433 seconds 65.3 total_elapsed 16335s
+big user 866 rows 281929 seconds 82.2 total_elapsed 16417s
+big user 886 rows 346652 seconds 117.2 total_elapsed 16534s
+big user 894 rows 193994 seconds 69.1 total_elapsed 16603s
+big user 903 rows 165885 seconds 65.2 total_elapsed 16669s
+big user 907 rows 230306 seconds 67.1 total_elapsed 16736s
+big user 917 rows 161080 seconds 74.5 total_elapsed 16810s
+big user 927 rows 800098 seconds 204.1 total_elapsed 17015s
+big user 932 rows 206836 seconds 44.9 total_elapsed 17060s
+big user 953 rows 487904 seconds 109.7 total_elapsed 17170s
+big user 968 rows 319086 seconds 104.9 total_elapsed 17275s
+big user 982 rows 153855 seconds 43.7 total_elapsed 17319s
+big user 985 rows 150898 seconds 53.6 total_elapsed 17372s
+big user 986 rows 182430 seconds 67.9 total_elapsed 17440s
+big user 988 rows 207602 seconds 63.2 total_elapsed 17503s
+big user 990 rows 141550 seconds 32.3 total_elapsed 17536s
+big user 992 rows 298292 seconds 83.6 total_elapsed 17619s
+{
+ "n_users": 1000,
+ "n_rows": 32668830,
+ "users": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119,
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129,
+  130,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  148,
+  149,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  170,
+  171,
+  172,
+  173,
+  174,
+  175,
+  176,
+  177,
+  178,
+  179,
+  180,
+  181,
+  182,
+  183,
+  184,
+  185,
+  186,
+  187,
+  188,
+  189,
+  190,
+  191,
+  192,
+  193,
+  194,
+  195,
+  196,
+  197,
+  198,
+  199,
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220,
+  221,
+  222,
+  223,
+  224,
+  225,
+  226,
+  227,
+  228,
+  229,
+  230,
+  231,
+  232,
+  233,
+  234,
+  235,
+  236,
+  237,
+  238,
+  239,
+  240,
+  241,
+  242,
+  243,
+  244,
+  245,
+  246,
+  247,
+  248,
+  249,
+  250,
+  251,
+  252,
+  253,
+  254,
+  255,
+  256,
+  257,
+  258,
+  259,
+  260,
+  261,
+  262,
+  263,
+  264,
+  265,
+  266,
+  267,
+  268,
+  269,
+  270,
+  271,
+  272,
+  273,
+  274,
+  275,
+  276,
+  277,
+  278,
+  279,
+  280,
+  281,
+  282,
+  283,
+  284,
+  285,
+  286,
+  287,
+  288,
+  289,
+  290,
+  291,
+  292,
+  293,
+  294,
+  295,
+  296,
+  297,
+  298,
+  299,
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319,
+  320,
+  321,
+  322,
+  323,
+  324,
+  325,
+  326,
+  327,
+  328,
+  329,
+  330,
+  331,
+  332,
+  333,
+  334,
+  335,
+  336,
+  337,
+  338,
+  339,
+  340,
+  341,
+  342,
+  343,
+  344,
+  345,
+  346,
+  347,
+  348,
+  349,
+  350,
+  351,
+  352,
+  353,
+  354,
+  355,
+  356,
+  357,
+  358,
+  359,
+  360,
+  361,
+  362,
+  363,
+  364,
+  365,
+  366,
+  367,
+  368,
+  369,
+  370,
+  371,
+  372,
+  373,
+  374,
+  375,
+  376,
+  377,
+  378,
+  379,
+  380,
+  381,
+  382,
+  383,
+  384,
+  385,
+  386,
+  387,
+  388,
+  389,
+  390,
+  391,
+  392,
+  393,
+  394,
+  395,
+  396,
+  397,
+  398,
+  399,
+  400,
+  401,
+  402,
+  403,
+  404,
+  405,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  413,
+  414,
+  415,
+  416,
+  417,
+  418,
+  419,
+  420,
+  421,
+  422,
+  423,
+  424,
+  425,
+  426,
+  427,
+  428,
+  429,
+  430,
+  431,
+  432,
+  433,
+  434,
+  435,
+  436,
+  437,
+  438,
+  439,
+  440,
+  441,
+  442,
+  443,
+  444,
+  445,
+  446,
+  447,
+  448,
+  449,
+  450,
+  451,
+  452,
+  453,
+  454,
+  455,
+  456,
+  457,
+  458,
+  459,
+  460,
+  461,
+  462,
+  463,
+  464,
+  465,
+  466,
+  467,
+  468,
+  469,
+  470,
+  471,
+  472,
+  473,
+  474,
+  475,
+  476,
+  477,
+  478,
+  479,
+  480,
+  481,
+  482,
+  483,
+  484,
+  485,
+  486,
+  487,
+  488,
+  489,
+  490,
+  491,
+  492,
+  493,
+  494,
+  495,
+  496,
+  497,
+  498,
+  499,
+  500,
+  501,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  508,
+  509,
+  510,
+  511,
+  512,
+  513,
+  514,
+  515,
+  516,
+  517,
+  518,
+  519,
+  520,
+  521,
+  522,
+  523,
+  524,
+  525,
+  526,
+  527,
+  528,
+  529,
+  530,
+  531,
+  532,
+  533,
+  534,
+  535,
+  536,
+  537,
+  538,
+  539,
+  540,
+  541,
+  542,
+  543,
+  544,
+  545,
+  546,
+  547,
+  548,
+  549,
+  550,
+  551,
+  552,
+  553,
+  554,
+  555,
+  556,
+  557,
+  558,
+  559,
+  560,
+  561,
+  562,
+  563,
+  564,
+  565,
+  566,
+  567,
+  568,
+  569,
+  570,
+  571,
+  572,
+  573,
+  574,
+  575,
+  576,
+  577,
+  578,
+  579,
+  580,
+  581,
+  582,
+  583,
+  584,
+  585,
+  586,
+  587,
+  588,
+  589,
+  590,
+  591,
+  592,
+  593,
+  594,
+  595,
+  596,
+  597,
+  598,
+  599,
+  600,
+  601,
+  602,
+  603,
+  604,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610,
+  611,
+  612,
+  613,
+  614,
+  615,
+  616,
+  617,
+  618,
+  619,
+  620,
+  621,
+  622,
+  623,
+  624,
+  625,
+  626,
+  627,
+  628,
+  629,
+  630,
+  631,
+  632,
+  633,
+  634,
+  635,
+  636,
+  637,
+  638,
+  639,
+  640,
+  641,
+  642,
+  643,
+  644,
+  645,
+  646,
+  647,
+  648,
+  649,
+  650,
+  651,
+  652,
+  653,
+  654,
+  655,
+  656,
+  657,
+  658,
+  659,
+  660,
+  661,
+  662,
+  663,
+  664,
+  665,
+  666,
+  667,
+  668,
+  669,
+  670,
+  671,
+  672,
+  673,
+  674,
+  675,
+  676,
+  677,
+  678,
+  679,
+  680,
+  681,
+  682,
+  683,
+  684,
+  685,
+  686,
+  687,
+  688,
+  689,
+  690,
+  691,
+  692,
+  693,
+  694,
+  695,
+  696,
+  697,
+  698,
+  699,
+  700,
+  701,
+  702,
+  703,
+  704,
+  705,
+  706,
+  707,
+  708,
+  709,
+  710,
+  711,
+  712,
+  713,
+  714,
+  715,
+  716,
+  717,
+  718,
+  719,
+  720,
+  721,
+  722,
+  723,
+  724,
+  725,
+  726,
+  727,
+  728,
+  729,
+  730,
+  731,
+  732,
+  733,
+  734,
+  735,
+  736,
+  737,
+  738,
+  739,
+  740,
+  741,
+  742,
+  743,
+  744,
+  745,
+  746,
+  747,
+  748,
+  749,
+  750,
+  751,
+  752,
+  753,
+  754,
+  755,
+  756,
+  757,
+  758,
+  759,
+  760,
+  761,
+  762,
+  763,
+  764,
+  765,
+  766,
+  767,
+  768,
+  769,
+  770,
+  771,
+  772,
+  773,
+  774,
+  775,
+  776,
+  777,
+  778,
+  779,
+  780,
+  781,
+  782,
+  783,
+  784,
+  785,
+  786,
+  787,
+  788,
+  789,
+  790,
+  791,
+  792,
+  793,
+  794,
+  795,
+  796,
+  797,
+  798,
+  799,
+  800,
+  801,
+  802,
+  803,
+  804,
+  805,
+  806,
+  807,
+  808,
+  809,
+  810,
+  811,
+  812,
+  813,
+  814,
+  815,
+  816,
+  817,
+  818,
+  819,
+  820,
+  821,
+  822,
+  823,
+  824,
+  825,
+  826,
+  827,
+  828,
+  829,
+  830,
+  831,
+  832,
+  833,
+  834,
+  835,
+  836,
+  837,
+  838,
+  839,
+  840,
+  841,
+  842,
+  843,
+  844,
+  845,
+  846,
+  847,
+  848,
+  849,
+  850,
+  851,
+  852,
+  853,
+  854,
+  855,
+  856,
+  857,
+  858,
+  859,
+  860,
+  861,
+  862,
+  863,
+  864,
+  865,
+  866,
+  867,
+  868,
+  869,
+  870,
+  871,
+  872,
+  873,
+  874,
+  875,
+  876,
+  877,
+  878,
+  879,
+  880,
+  881,
+  882,
+  883,
+  884,
+  885,
+  886,
+  887,
+  888,
+  889,
+  890,
+  891,
+  892,
+  893,
+  894,
+  895,
+  896,
+  897,
+  898,
+  899,
+  900,
+  901,
+  902,
+  903,
+  904,
+  905,
+  906,
+  907,
+  908,
+  909,
+  910,
+  911,
+  912,
+  913,
+  914,
+  915,
+  916,
+  917,
+  918,
+  919,
+  920,
+  921,
+  922,
+  923,
+  924,
+  925,
+  926,
+  927,
+  928,
+  929,
+  930,
+  931,
+  932,
+  933,
+  934,
+  935,
+  936,
+  937,
+  938,
+  939,
+  940,
+  941,
+  942,
+  943,
+  944,
+  945,
+  946,
+  947,
+  948,
+  949,
+  950,
+  951,
+  952,
+  953,
+  954,
+  955,
+  956,
+  957,
+  958,
+  959,
+  960,
+  961,
+  962,
+  963,
+  964,
+  965,
+  966,
+  967,
+  968,
+  969,
+  970,
+  971,
+  972,
+  973,
+  974,
+  975,
+  976,
+  977,
+  978,
+  979,
+  980,
+  981,
+  982,
+  983,
+  984,
+  985,
+  986,
+  987,
+  988,
+  989,
+  990,
+  991,
+  992,
+  993,
+  994,
+  995,
+  996,
+  997,
+  998,
+  999,
+  1000
+ ],
+ "table": {
+  "Online layer (ours, final)": {
+   "unweighted": 0.30485,
+   "weighted": 0.29991,
+   "auc_unweighted": 0.80134,
+   "auc_weighted": 0.79464
+  },
+  "GBDT (stage 1)": {
+   "unweighted": 0.30877,
+   "weighted": 0.30511,
+   "auc_unweighted": 0.7996,
+   "auc_weighted": 0.79004
+  },
+  "RWKV-Instant": {
+   "unweighted": 0.286,
+   "weighted": 0.28276,
+   "auc_unweighted": 0.83191,
+   "auc_weighted": 0.82646
+  },
+  "RWKV-Curve": {
+   "unweighted": 0.33017,
+   "weighted": 0.31425,
+   "auc_unweighted": 0.76654,
+   "auc_weighted": 0.77117
+  },
+  "FSRS-6": {
+   "unweighted": 0.35801,
+   "weighted": 0.33832,
+   "auc_unweighted": NaN,
+   "auc_weighted": NaN
+  }
+ },
+ "bootstrap": {
+  "online - GBDT (stage 1)": {
+   "mean": -0.00520017163195009,
+   "lo": -0.006692582685791368,
+   "hi": -0.004166446350980323,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 1000
+  },
+  "online - RWKV-Instant": {
+   "mean": 0.01714959622903544,
+   "lo": 0.015439821723420078,
+   "hi": 0.019084872034986915,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 1000
+  },
+  "online - RWKV-Curve": {
+   "mean": -0.014341404781254799,
+   "lo": -0.019450189167903007,
+   "hi": -0.01006928008078697,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 1000
+  },
+  "online - FSRS-6": {
+   "mean": -0.038414985306330224,
+   "lo": -0.044247127978119034,
+   "hi": -0.033308910449619804,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 1000
+  }
+ },
+ "ci": 0.99,
+ "setting": [
+  "B",
+  0.003
+ ],
+ "gbdt_checked_users": 1000,
+ "elapsed_min": 293.66,
+ "peak_rss_gb_parent": 5.45
+}
+EXIT 0

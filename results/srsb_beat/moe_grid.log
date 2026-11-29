@@ -1,0 +1,25 @@
+global best_iter 933
+cell 0 (form 0, gap 0): fit rows 528495, iters 101
+cell 1 (form 0, gap 1): fit rows 651015, iters 187
+cell 2 (form 0, gap 2): fit rows 159953, iters 54
+cell 3 (form 1, gap 0): fit rows 417636, iters 15
+cell 4 (form 1, gap 1): fit rows 644372, iters 39
+cell 5 (form 1, gap 2): fit rows 277457, iters 1
+cell 6 (form 2, gap 0): fit rows 362300, iters 5
+cell 7 (form 2, gap 1): fit rows 668577, iters 1
+cell 8 (form 2, gap 2): fit rows 308587, iters 5
+val users 100
+rwkv               LL_w 0.29660  LL_u 0.26831
+global             LL_w 0.31360  LL_u 0.28757
+global+online      LL_w 0.30945  LL_u 0.28373
+hard_grid          LL_w 0.31399  LL_u 0.28772
+hard_grid+online   LL_w 0.30951  LL_u 0.28371
+soft_gate          LL_w 0.31451  LL_u 0.28806
+soft_gate+online   LL_w 0.30977  LL_u 0.28419
+hard_grid minus global: +0.00039 [+0.00008, +0.00079]
+soft_gate minus global: +0.00091 [+0.00004, +0.00173]
+soft_gate+online minus global+online: +0.00033 [+0.00010, +0.00055]
+hard_grid+online minus global+online: +0.00006 [-0.00004, +0.00017]
+soft_gate+online minus rwkv: +0.01318 [+0.01059, +0.01633]
+global+online minus rwkv: +0.01285 [+0.01024, +0.01594]
+EXIT 0

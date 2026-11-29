@@ -1,0 +1,71 @@
+probe user 8001 (1/50), test rows 263495
+probe user 8002 (2/50), test rows 2415
+probe user 8003 (3/50), test rows 203450
+probe user 8004 (4/50), test rows 1920
+probe user 8005 (5/50), test rows 81905
+probe user 8006 (6/50), test rows 86250
+probe user 8007 (7/50), test rows 8865
+probe user 8008 (8/50), test rows 52455
+probe user 8009 (9/50), test rows 85580
+probe user 8010 (10/50), test rows 97645
+probe user 8011 (11/50), test rows 820
+probe user 8012 (12/50), test rows 107475
+probe user 8013 (13/50), test rows 9070
+probe user 8014 (14/50), test rows 5900
+probe user 8015 (15/50), test rows 4820
+probe user 8016 (16/50), test rows 3570
+probe user 8017 (17/50), test rows 29025
+probe user 8018 (18/50), test rows 11280
+probe user 8019 (19/50), test rows 1795
+probe user 8020 (20/50), test rows 32550
+probe user 8021 (21/50), test rows 5530
+probe user 8022 (22/50), test rows 18315
+probe user 8023 (23/50), test rows 178845
+probe user 8024 (24/50), test rows 3125
+probe user 8025 (25/50), test rows 7345
+probe user 8026 (26/50), test rows 7735
+probe user 8027 (27/50), test rows 34240
+probe user 8028 (28/50), test rows 2185
+probe user 8029 (29/50), test rows 2430
+probe user 8030 (30/50), test rows 3305
+probe user 8031 (31/50), test rows 17980
+probe user 8032 (32/50), test rows 23905
+probe user 8033 (33/50), test rows 2540
+probe user 8034 (34/50), test rows 60255
+probe user 8035 (35/50), test rows 1365
+probe user 8036 (36/50), test rows 22080
+probe user 8037 (37/50), test rows 38240
+probe user 8038 (38/50), test rows 61355
+probe user 8039 (39/50), test rows 2210
+probe user 8040 (40/50), test rows 1795
+probe user 8041 (41/50), test rows 4400
+probe user 8042 (42/50), test rows 35335
+probe user 8043 (43/50), test rows 14385
+probe user 8044 (44/50), test rows 15315
+probe user 8045 (45/50), test rows 1585
+probe user 8046 (46/50), test rows 29845
+probe user 8047 (47/50), test rows 51035
+probe user 8048 (48/50), test rows 84925
+probe user 8049 (49/50), test rows 1980
+probe user 8050 (50/50), test rows 23585
+
+rows 1847455, users 50, plain GBDT log loss (row-weighted) 0.29547
+
+log-loss GAIN over plain GBDT when adding the attribute (cross-fitted by user; positive = helps):
+  user_resid_ewm200      +0.00205
+  ALL_NEW                +0.00177
+  user_resid_ewm20       +0.00094
+  again_before_grad      +0.00013
+  lastday_n              +0.00012
+  card_last_state        +0.00009
+  card_relapses          +0.00004
+  lastday_last_rating    +0.00003
+  today_pos              -0.00000
+  card_resid_ewm         -0.00001
+  user_again_last20      -0.00002
+  lastday_again          -0.00004
+  elo_card               -0.00021
+  card_first_rating      -0.00035
+  elo_p                  -0.00036
+  elo_user               -0.00073
+EXIT 143

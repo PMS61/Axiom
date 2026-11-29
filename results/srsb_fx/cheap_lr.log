@@ -1,0 +1,4 @@
+models [('base', 78), ('top10', 10), ('top20', 20), ('top30', 30), ('top50', 50)]; columns loaded 117 (33 mega)
+fit rows 3462289, holdout rows 537566, matrix (3462289, 117) (1.5 GB), 1.7 min
+/home/amal/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

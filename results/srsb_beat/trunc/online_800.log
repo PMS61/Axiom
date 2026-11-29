@@ -1,0 +1,178 @@
+featurized user 8001 (1/100), elapsed 58s
+featurized user 8002 (2/100), elapsed 59s
+featurized user 8003 (3/100), elapsed 98s
+featurized user 8004 (4/100), elapsed 98s
+featurized user 8005 (5/100), elapsed 119s
+featurized user 8006 (6/100), elapsed 140s
+featurized user 8007 (7/100), elapsed 143s
+featurized user 8008 (8/100), elapsed 159s
+featurized user 8009 (9/100), elapsed 175s
+featurized user 8010 (10/100), elapsed 197s
+featurized user 8011 (11/100), elapsed 197s
+featurized user 8012 (12/100), elapsed 223s
+featurized user 8013 (13/100), elapsed 226s
+featurized user 8014 (14/100), elapsed 228s
+featurized user 8015 (15/100), elapsed 231s
+featurized user 8016 (16/100), elapsed 231s
+featurized user 8017 (17/100), elapsed 237s
+featurized user 8018 (18/100), elapsed 245s
+featurized user 8019 (19/100), elapsed 246s
+featurized user 8020 (20/100), elapsed 254s
+featurized user 8021 (21/100), elapsed 256s
+featurized user 8022 (22/100), elapsed 260s
+featurized user 8023 (23/100), elapsed 301s
+featurized user 8024 (24/100), elapsed 302s
+featurized user 8025 (25/100), elapsed 305s
+featurized user 8026 (26/100), elapsed 308s
+featurized user 8027 (27/100), elapsed 329s
+featurized user 8028 (28/100), elapsed 330s
+featurized user 8029 (29/100), elapsed 333s
+featurized user 8030 (30/100), elapsed 334s
+featurized user 8031 (31/100), elapsed 340s
+featurized user 8032 (32/100), elapsed 344s
+featurized user 8033 (33/100), elapsed 345s
+featurized user 8034 (34/100), elapsed 352s
+featurized user 8035 (35/100), elapsed 353s
+featurized user 8036 (36/100), elapsed 359s
+featurized user 8037 (37/100), elapsed 370s
+featurized user 8038 (38/100), elapsed 386s
+featurized user 8039 (39/100), elapsed 387s
+featurized user 8040 (40/100), elapsed 387s
+featurized user 8041 (41/100), elapsed 388s
+featurized user 8042 (42/100), elapsed 398s
+featurized user 8043 (43/100), elapsed 402s
+featurized user 8044 (44/100), elapsed 406s
+featurized user 8045 (45/100), elapsed 408s
+featurized user 8046 (46/100), elapsed 421s
+featurized user 8047 (47/100), elapsed 431s
+featurized user 8048 (48/100), elapsed 474s
+featurized user 8049 (49/100), elapsed 474s
+featurized user 8050 (50/100), elapsed 482s
+featurized user 8051 (51/100), elapsed 483s
+featurized user 8052 (52/100), elapsed 483s
+featurized user 8053 (53/100), elapsed 486s
+featurized user 8054 (54/100), elapsed 487s
+featurized user 8055 (55/100), elapsed 488s
+featurized user 8056 (56/100), elapsed 514s
+featurized user 8057 (57/100), elapsed 521s
+featurized user 8058 (58/100), elapsed 523s
+featurized user 8059 (59/100), elapsed 525s
+featurized user 8060 (60/100), elapsed 607s
+featurized user 8061 (61/100), elapsed 631s
+featurized user 8062 (62/100), elapsed 643s
+featurized user 8063 (63/100), elapsed 667s
+featurized user 8064 (64/100), elapsed 687s
+featurized user 8065 (65/100), elapsed 688s
+featurized user 8066 (66/100), elapsed 704s
+featurized user 8067 (67/100), elapsed 706s
+featurized user 8068 (68/100), elapsed 764s
+featurized user 8069 (69/100), elapsed 766s
+featurized user 8070 (70/100), elapsed 769s
+featurized user 8071 (71/100), elapsed 787s
+featurized user 8072 (72/100), elapsed 790s
+featurized user 8073 (73/100), elapsed 794s
+featurized user 8074 (74/100), elapsed 796s
+featurized user 8075 (75/100), elapsed 798s
+featurized user 8076 (76/100), elapsed 804s
+featurized user 8077 (77/100), elapsed 805s
+featurized user 8078 (78/100), elapsed 806s
+featurized user 8079 (79/100), elapsed 820s
+featurized user 8080 (80/100), elapsed 824s
+featurized user 8081 (81/100), elapsed 825s
+featurized user 8082 (82/100), elapsed 826s
+featurized user 8083 (83/100), elapsed 828s
+featurized user 8084 (84/100), elapsed 830s
+featurized user 8085 (85/100), elapsed 831s
+featurized user 8086 (86/100), elapsed 834s
+featurized user 8087 (87/100), elapsed 857s
+featurized user 8088 (88/100), elapsed 874s
+featurized user 8089 (89/100), elapsed 875s
+featurized user 8090 (90/100), elapsed 884s
+featurized user 8091 (91/100), elapsed 891s
+featurized user 8092 (92/100), elapsed 917s
+featurized user 8093 (93/100), elapsed 920s
+featurized user 8094 (94/100), elapsed 921s
+featurized user 8095 (95/100), elapsed 966s
+featurized user 8096 (96/100), elapsed 970s
+featurized user 8097 (97/100), elapsed 975s
+featurized user 8098 (98/100), elapsed 979s
+featurized user 8099 (99/100), elapsed 983s
+featurized user 8100 (100/100), elapsed 986s
+{
+ "selection_users": "8001-8050",
+ "chosen": "B_lr0.003",
+ "selection_wLL": {
+  "A_lr0.003": 0.2935768705631903,
+  "A_lr0.01": 0.29377704924077036,
+  "A_lr0.03": 0.29520713535295473,
+  "B_lr0.003": 0.292304244180683,
+  "B_lr0.01": 0.29311176891016716,
+  "B_lr0.03": 0.29698877931669215
+ },
+ "lambda_": 0.001,
+ "lrs": [
+  0.003,
+  0.01,
+  0.03
+ ],
+ "extra_features": [
+  "log_el_frac",
+  "ewm50",
+  "f_logitR",
+  "rate_today"
+ ],
+ "8051-8100": {
+  "GBDT": {
+   "unweighted": 0.28136,
+   "weighted": 0.33139
+  },
+  "online": {
+   "unweighted": 0.27752,
+   "weighted": 0.32661
+  },
+  "diff_vs_GBDT": {
+   "mean": -0.004780475208785445,
+   "lo": -0.007250691796278358,
+   "hi": -0.0025585710756325327,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 50
+  },
+  "diff_vs_RWKV-Instant": {
+   "mean": 0.01183038476148697,
+   "lo": 0.009415046854356044,
+   "hi": 0.01569388564372955,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 50
+  },
+  "n_users": 50
+ },
+ "8001-8100": {
+  "GBDT": {
+   "unweighted": 0.28792,
+   "weighted": 0.31396
+  },
+  "online": {
+   "unweighted": 0.28443,
+   "weighted": 0.30993
+  },
+  "diff_vs_GBDT": {
+   "mean": -0.004030668748172555,
+   "lo": -0.005841244485390969,
+   "hi": -0.002661740652144629,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 100
+  },
+  "diff_vs_RWKV-Instant": {
+   "mean": 0.01332905781135547,
+   "lo": 0.01090831956378256,
+   "hi": 0.01680840953481978,
+   "ci": 0.99,
+   "n_boot": 1000,
+   "n_users": 100
+  },
+  "n_users": 100
+ }
+}

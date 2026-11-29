@@ -1,0 +1,5 @@
+fit rows 3462289, holdout rows 537566, base features 78, new columns 4
+base: LogLoss_w 0.3138  AUC_w 0.7605  best_iter 598
+new: LogLoss_w 0.3137  AUC_w 0.7611  best_iter 811
+new - base (LogLoss, size-weighted, 99% CI): {'diff': -0.0001, 'lo': -0.00048, 'hi': 0.00036, 'n_users': 100, 'wins_b': 57}
+gain rank of new columns: {'el_over_gap1': 63, 'el_over_maxgap': 13, 'el_over_last_success_gap': 43, 'gap_ratio12': 51} of 82

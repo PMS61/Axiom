@@ -1,0 +1,13 @@
+features: with FSRS 78 | without 69
+with_fsrs best_iter 933
+no_fsrs best_iter 855
+with_fsrs_gbdt {'LL_w': 0.3136, 'LL_u': 0.28757}
+with_fsrs_online {'LL_w': 0.30945, 'LL_u': 0.28373}
+no_fsrs_gbdt {'LL_w': 0.31523, 'LL_u': 0.28946}
+no_fsrs_online {'LL_w': 0.31036, 'LL_u': 0.28469}
+rwkv {'LL_w': 0.2966, 'LL_u': 0.26831}
+noFSRS_minus_withFSRS_gbdt {'mean': 0.00163, 'lo': 0.00083, 'hi': 0.00252}
+noFSRS_minus_withFSRS_online {'mean': 0.00091, 'lo': 0.00033, 'hi': 0.00143}
+with_online_minus_RWKV {'mean': 0.01285, 'lo': 0.01032, 'hi': 0.01608}
+no_online_minus_RWKV {'mean': 0.01376, 'lo': 0.01134, 'hi': 0.01734}
+EXIT 0

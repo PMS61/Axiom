@@ -1,0 +1,16 @@
+train users 300 (fit 270, hold 30), fit rows 4018392, val users 100
+global best_iter 933
+bucket thresholds on u_rate (train rows): [0.816  0.9127]
+bucket 0: fit rows 1339463, hard iter 733, warm iter 284
+bucket 1: fit rows 1339465, hard iter 278, warm iter 19
+bucket 2: fit rows 1339464, hard iter 186, warm iter 17
+global  8001-8050  users  50  LL_w 0.29540  gap_vs_RWKV-Instant_w +0.01801  LL_u 0.29421  AUC_u 0.7779
+global  8051-8100  users  50  LL_w 0.33084  gap_vs_RWKV-Instant_w +0.01606  LL_u 0.28093  AUC_u 0.8040
+global  all        users 100  LL_w 0.31360  gap_vs_RWKV-Instant_w +0.01701  LL_u 0.28757  AUC_u 0.7908
+hard    8001-8050  users  50  LL_w 0.29715  gap_vs_RWKV-Instant_w +0.01975  LL_u 0.29614  AUC_u 0.7750
+hard    8051-8100  users  50  LL_w 0.33209  gap_vs_RWKV-Instant_w +0.01731  LL_u 0.28183  AUC_u 0.8024
+hard    all        users 100  LL_w 0.31510  gap_vs_RWKV-Instant_w +0.01850  LL_u 0.28899  AUC_u 0.7886
+warm    8001-8050  users  50  LL_w 0.29576  gap_vs_RWKV-Instant_w +0.01836  LL_u 0.29441  AUC_u 0.7776
+warm    8051-8100  users  50  LL_w 0.33103  gap_vs_RWKV-Instant_w +0.01624  LL_u 0.28099  AUC_u 0.8041
+warm    all        users 100  LL_w 0.31387  gap_vs_RWKV-Instant_w +0.01727  LL_u 0.28770  AUC_u 0.7907
+EXIT 0
